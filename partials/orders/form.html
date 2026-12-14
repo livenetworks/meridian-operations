@@ -1,0 +1,24 @@
+<header class="page-header">
+	<nav aria-label="Breadcrumb">
+		<ol>
+			<li><a href="/">Dashboard</a></li>
+			<li><a href="/orders">Orders</a></li>
+			<li aria-current="page">Order Editor</li>
+		</ol>
+	</nav>
+	<hgroup>
+		<h1>Order Form</h1>
+		<p>Shared route shell for <code>/orders/new</code> and <code>/orders/:id/edit</code> (repeater &amp; autosave wired in Phase 5).</p>
+	</hgroup>
+	<a href="/orders" class="btn btn-ghost">Back to Orders</a>
+</header>
+
+<section class="section-card">
+	<header>
+		<h2>Order Line-Item Editor Shell</h2>
+		<span class="badge neutral">Phase 5 Target</span>
+	</header>
+	<main>
+		<p>Static specificity check: <code>/orders/new</code> resolves cleanly ahead of <code>/orders/:id</code>, and <code>/orders/:id/edit</code> resolves to this editor shell.</p>
+	</main>
+</section>

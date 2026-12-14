@@ -1,0 +1,25 @@
+{
+  "name": "meridian-operations",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Meridian Operations — Enterprise Operations Management reference demo application built with @livenetworks/ashlar",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/livenetworks/meridian-operations.git"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "dependencies": {
+    "@livenetworks/ashlar": "file:../ln-ashlar"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.4",
+    "puppeteer-core": "^25.1.0",
+    "sass-embedded": "^1.83.0"
+  }
+}

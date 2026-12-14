@@ -1,0 +1,40 @@
+@use 'theme/config/mixins' as *;
+
+// ─── Meridian Operations — Shell Layout & Single-Instance Hooks ─────────────
+
+#meridian-brand-link {
+	@include inline-flex;
+	@include items-center;
+	gap: var(--size-xs-up);
+	color: var(--fg-default);
+	text-decoration: none;
+	@include typography(title-sm);
+	@include font-semibold;
+	letter-spacing: var(--tracking-tight);
+
+	> .ashlar-icon {
+		color: var(--color-accent);
+	}
+}
+
+// ─── View Transitions for SPA Route Swaps ────────────────────────────────────
+
+@include motion-safe {
+	::view-transition-old(root) {
+		animation: meridian-fade-out var(--transition-fast) ease-out;
+	}
+
+	::view-transition-new(root) {
+		animation: meridian-fade-in var(--transition-fast) ease-in;
+	}
+}
+
+@keyframes meridian-fade-out {
+	from { opacity: 1; }
+	to { opacity: 0; }
+}
+
+@keyframes meridian-fade-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}

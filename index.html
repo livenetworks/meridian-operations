@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-ashlar-mode="light" data-ashlar-skin="enterprise-edge" data-ashlar-density="compact">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<base href="/">
+	<title>Meridian Operations — Enterprise Operations Management</title>
+	<meta name="description" content="Meridian Operations — Enterprise B2B Distribution & Operations Management System built on Ashlar.">
+	<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
+	<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=2">
+	<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png?v=2">
+	<link rel="shortcut icon" href="assets/favicon.ico?v=2">
+	<link rel="stylesheet" href="dist/ashlar.css">
+	<link rel="stylesheet" href="dist/app.css">
+	<script src="dist/ashlar.iife.js" defer></script>
+	<script src="coordinators/shell-coordinator.js" defer></script>
+</head>
+<body>
+	<div class="app-wrapper" id="meridian-shell">
+		<header class="app-header" id="app-header" data-ashlar-route-keep></header>
+
+		<main class="app-main" id="app-main" data-ashlar-ui-coordinator>
+			<aside class="app-sidebar"
+			       id="main-sidebar"
+			       data-ashlar-toggle="open"
+			       data-ashlar-persist="meridian-sidebar"
+			       data-ashlar-route-keep
+			       aria-label="Primary navigation"></aside>
+
+			<section id="app-workspace">
+				<div class="app-content-wrapper" id="app-outlet" data-ashlar-outlet></div>
+			</section>
+
+			<footer class="app-footer" id="app-footer">
+				<span>Meridian Operations &bull; Enterprise B2B Distribution &amp; Services</span>
+				<span>Operations Desk: <a data-ashlar-obfuscator href="znvygb:bcf-fhccbeg@zrevqvna.rknzcyr">bcf-fhccbeg@zrevqvna.rknzcyr</a></span>
+			</footer>
+
+			<div class="app-scrim" data-ashlar-toggle-for="main-sidebar" data-ashlar-toggle-action="close"></div>
+		</main>
+
+		<div id="app-notifications" data-ashlar-route-keep></div>
+	</div>
+
+	<!-- Persistent Keep-Region Shell Templates (mounted once at boot via include + router) -->
+	<template data-ashlar-route="*" data-ashlar-route-target="app-header" data-ashlar-include="partials/shell/header.html"></template>
+	<template data-ashlar-route="*" data-ashlar-route-target="main-sidebar" data-ashlar-include="partials/shell/sidebar.html"></template>
+	<template data-ashlar-route="*" data-ashlar-route-target="app-notifications" data-ashlar-include="partials/shell/notifications.html"></template>
+
+	<!-- Primary SPA Route Templates (swapped into #app-outlet by ashlar-router) -->
+	<template data-ashlar-route="/" data-ashlar-route-title="Dashboard — Meridian Operations" data-ashlar-include="partials/dashboard/index.html"></template>
+	<template data-ashlar-route="/customers" data-ashlar-route-title="Customers — Meridian Operations" data-ashlar-include="partials/customers/index.html"></template>
+	<template data-ashlar-route="/customers/:id" data-ashlar-route-title="Customer Detail — Meridian Operations" data-ashlar-include="partials/customers/detail.html"></template>
+	<template data-ashlar-route="/products" data-ashlar-route-title="Products — Meridian Operations" data-ashlar-include="partials/products/index.html"></template>
+	<template data-ashlar-route="/products/:id" data-ashlar-route-title="Product Detail — Meridian Operations" data-ashlar-include="partials/products/detail.html"></template>
+	<template data-ashlar-route="/orders" data-ashlar-route-title="Orders — Meridian Operations" data-ashlar-include="partials/orders/index.html"></template>
+	<template data-ashlar-route="/orders/new" data-ashlar-route-title="New Order — Meridian Operations" data-ashlar-include="partials/orders/form.html"></template>
+	<template data-ashlar-route="/orders/:id" data-ashlar-route-title="Order Detail — Meridian Operations" data-ashlar-include="partials/orders/detail.html"></template>
+	<template data-ashlar-route="/orders/:id/edit" data-ashlar-route-title="Edit Order — Meridian Operations" data-ashlar-include="partials/orders/form.html"></template>
+	<template data-ashlar-route="/payments" data-ashlar-route-title="Payments — Meridian Operations" data-ashlar-include="partials/payments/index.html"></template>
+	<template data-ashlar-route="/payments/:id" data-ashlar-route-title="Payment Detail — Meridian Operations" data-ashlar-include="partials/payments/detail.html"></template>
+	<template data-ashlar-route="/projects" data-ashlar-route-title="Projects — Meridian Operations" data-ashlar-include="partials/projects/index.html"></template>
+	<template data-ashlar-route="/projects/:id" data-ashlar-route-title="Project Detail — Meridian Operations" data-ashlar-include="partials/projects/detail.html"></template>
+	<template data-ashlar-route="/employees" data-ashlar-route-title="Employees — Meridian Operations" data-ashlar-include="partials/employees/index.html"></template>
+	<template data-ashlar-route="/employees/:id" data-ashlar-route-title="Employee Detail — Meridian Operations" data-ashlar-include="partials/employees/detail.html"></template>
+	<template data-ashlar-route="/reports" data-ashlar-route-title="Reports — Meridian Operations" data-ashlar-include="partials/reports/index.html"></template>
+	<template data-ashlar-route="*" data-ashlar-route-title="Page Not Found — Meridian Operations" data-ashlar-include="partials/not-found.html"></template>
+</body>
+</html>

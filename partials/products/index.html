@@ -1,0 +1,39 @@
+<header class="page-header">
+	<nav aria-label="Breadcrumb">
+		<ol>
+			<li><a href="/">Dashboard</a></li>
+			<li aria-current="page">Products</li>
+		</ol>
+	</nav>
+	<hgroup>
+		<h1>Products &amp; Categories</h1>
+		<p>B2B product catalog, SKU registry, and inventory thresholds (UI module scheduled in Phase 4).</p>
+	</hgroup>
+	<a href="/products/prd-001" class="btn">Sample Product Detail</a>
+</header>
+
+<section class="section-card">
+	<header>
+		<h2>Products Module Shell</h2>
+		<span class="badge neutral">Phase 4 Target</span>
+	</header>
+	<main>
+		<section id="products-tabs" data-ashlar-tabs data-ashlar-tabs-default="catalog">
+			<nav aria-label="Products sections">
+				<a href="#products-tabs:catalog" data-ashlar-tab>Product Catalog</a>
+				<a href="#products-tabs:categories" data-ashlar-tab>Categories</a>
+			</nav>
+			<section data-ashlar-panel="catalog">
+				<div data-ashlar-empty-state="no-data">
+					<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
+					<h3>Product Catalog Shell Ready</h3>
+					<p>Catalog table, stock indicators, and SKU uniqueness rules will be connected in Phase 4.</p>
+					<a href="/products/prd-001" class="btn">Open Product Detail (/products/prd-001)</a>
+				</div>
+			</section>
+			<section data-ashlar-panel="categories" class="hidden">
+				<p>Product categories register shell (Phase 4).</p>
+			</section>
+		</section>
+	</main>
+</section>

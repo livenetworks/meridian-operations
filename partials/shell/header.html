@@ -1,0 +1,60 @@
+<div class="header-left">
+	<button type="button" class="menu-toggle" data-ashlar-toggle-for="main-sidebar" aria-label="Toggle navigation">
+		<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg>
+	</button>
+	<a href="/" id="meridian-brand-link">
+		<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-building-skyscraper"></use></svg>
+		<strong>Meridian Operations</strong>
+	</a>
+	<span class="badge info">Enterprise B2B</span>
+</div>
+
+<div class="header-right">
+	<ul class="header-actions">
+		<li>
+			<div data-ashlar-dropdown data-ashlar-dropdown-position="bottom-end">
+				<button type="button" data-ashlar-toggle-for="shell-quick-nav">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
+					<span>Quick Jump</span>
+					<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-chevron-down"></use></svg>
+				</button>
+				<ul id="shell-quick-nav" data-ashlar-toggle="close" class="dropdown">
+					<li><a href="/orders/new">New Order Form</a></li>
+					<li><a href="/customers">Customers Directory</a></li>
+					<li><a href="/products">Product Catalog</a></li>
+					<li><a href="/payments">Payments Ledger</a></li>
+					<li><a href="/projects">Active Projects</a></li>
+					<li><hr></li>
+					<li><a href="/reports">Operations Reports</a></li>
+				</ul>
+			</div>
+		</li>
+		<li>
+			<a href="#system-info-modal">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg>
+				<span>System Status</span>
+			</a>
+		</li>
+		<li>
+			<button type="button" data-ashlar-popover-for="operator-profile-popover" aria-label="Operator session details">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-user-circle"></use></svg>
+				<span>Elena Kostova</span>
+			</button>
+		</li>
+	</ul>
+
+	<div data-ashlar-popover id="operator-profile-popover" data-ashlar-popover-position="bottom-end">
+		<p>
+			<strong>Elena Kostova</strong><br>
+			<small>Operations Director &bull; Meridian Group</small>
+		</p>
+		<hr>
+		<nav aria-label="Operator menu">
+			<ul>
+				<li><a href="/employees">Team Directory</a></li>
+				<li><a href="/reports">Operations Reports</a></li>
+				<li><a href="#system-info-modal">System &amp; Storage Status</a></li>
+			</ul>
+		</nav>
+	</div>
+</div>

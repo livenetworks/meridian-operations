@@ -1,0 +1,62 @@
+<header class="page-header">
+	<nav aria-label="Breadcrumb">
+		<ol>
+			<li aria-current="page">Dashboard</li>
+		</ol>
+	</nav>
+	<hgroup>
+		<h1>Operations Dashboard</h1>
+		<p>Enterprise overview shell — connected to Ashlar router, include, and hash-state primitives.</p>
+	</hgroup>
+	<menu>
+		<li><a href="/orders/new" class="btn">New Order</a></li>
+		<li><a href="/reports" class="btn btn-ghost">Reports</a></li>
+	</menu>
+</header>
+
+<section class="section-card">
+	<header>
+		<h2>Application Shell Readiness</h2>
+		<span class="badge success">Phase 1 Active</span>
+	</header>
+	<main>
+		<section id="shell-overview-tabs" data-ashlar-tabs data-ashlar-tabs-default="modules">
+			<nav aria-label="Shell overview sections">
+				<a href="#shell-overview-tabs:modules" data-ashlar-tab>Module Routes</a>
+				<a href="#shell-overview-tabs:diagnostics" data-ashlar-tab>Shell Verification</a>
+			</nav>
+
+			<section data-ashlar-panel="modules">
+				<p>Navigate across all Meridian Operations routes without full-page reloads:</p>
+				<dl class="meta-grid">
+					<dt>Customers</dt>
+					<dd><a href="/customers">/customers</a> &bull; <a href="/customers/cus-001">/customers/cus-001</a></dd>
+					<dt>Products</dt>
+					<dd><a href="/products">/products</a> &bull; <a href="/products/prd-001">/products/prd-001</a></dd>
+					<dt>Orders</dt>
+					<dd><a href="/orders">/orders</a> &bull; <a href="/orders/new">/orders/new</a> &bull; <a href="/orders/ord-001">/orders/ord-001</a> &bull; <a href="/orders/ord-001/edit">/orders/ord-001/edit</a></dd>
+					<dt>Payments</dt>
+					<dd><a href="/payments">/payments</a> &bull; <a href="/payments/pay-001">/payments/pay-001</a></dd>
+					<dt>Projects</dt>
+					<dd><a href="/projects">/projects</a> &bull; <a href="/projects/prj-001">/projects/prj-001</a></dd>
+					<dt>Employees</dt>
+					<dd><a href="/employees">/employees</a> &bull; <a href="/employees/emp-001">/employees/emp-001</a></dd>
+					<dt>Reports</dt>
+					<dd><a href="/reports">/reports</a></dd>
+				</dl>
+			</section>
+
+			<section data-ashlar-panel="diagnostics" class="hidden">
+				<p>Shell primitives active on this view:</p>
+				<dl class="meta-grid">
+					<dt>External Partials</dt>
+					<dd>Loaded via <code>include</code> with boot gating before router mount.</dd>
+					<dt>Keep Regions</dt>
+					<dd><code>#app-header</code>, <code>#main-sidebar</code>, and <code>#app-notifications</code> remain mounted across route transitions.</dd>
+					<dt>Hash Deep-Linking</dt>
+					<dd>Tabs (<code>#shell-overview-tabs:diagnostics</code>) and modals (<a href="#system-info-modal">#system-info-modal</a>) coexist via compound hash state.</dd>
+				</dl>
+			</section>
+		</section>
+	</main>
+</section>
