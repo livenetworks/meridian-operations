@@ -1,65 +1,74 @@
-# Phase 2 — Data Layer (Stores, Seed Data, Coordinators, IndexedDB, Demo Reset)
+# Phase 2 — Data Layer (Isolated IndexedDB Stores, Seed JSON, Domain Models, Coordinators, Demo Reset)
 
-> **Session Scope:** Only the data layer, the initial 990 relational records, IndexedDB persistence, business synchronization, and global Demo Reset. **DO NOT implement** UI tables/forms for Customers, Products, Orders, Payments, Employees, Projects, Dashboard, or Reports in this phase.
+> **Session Scope:** Only the local-first data layer, the initial 990 relational records (`data/*.json`), isolated IndexedDB persistence inside `ashlar_data_store`, pure domain rollup models (`models/*.js`), thin event-driven coordinators (`coordinators/*.js`), and Meridian-scoped Demo Reset. **DO NOT implement** UI tables/forms for Customers, Products, Orders, Payments, Employees, Projects, Dashboard, or Reports in this phase.
 
 ---
 
 ## 1. Mandatory MCP Consultation Before Work
 
-Before modifying code, read via `ln-ashlar` MCP (`version: "next"`):
-- `get_component` and `get_markup`: `data-store`, `data-coordinator`, `modal`, `toast`
-- `get_doctrine`: `data-layer`, `data-flow`, `write-workflow`, `reactive-architecture`, `coordinator-authoring`
+Before modifying code, consult `ln-ashlar` MCP (`version: "next"`):
+- `get_component` and `get_markup`: `data-store`, `data-coordinator`, `autosave`, `persist`, `core`, `modal`, `toast`
+- `get_doctrine`: `data-layer`, `data-flow`, `write-workflow`, `reactive-architecture`, `coordinator-authoring`, `custom-coordinator`, `js-component-model`
 
 ---
 
-## 2. Files to Create / Modify
+## 2. IndexedDB Architecture & Multi-App Isolation Contract
 
-1. **[index.html](../index.html)** — Outside `#app-outlet` (permanently mounted for the full SPA lifecycle):
-   - 10 `<div data-ashlar-data-coordinator="<entity>" id="<entity>-coordinator">` containers each nesting `<div data-ashlar-data-store id="<entity>" data-ashlar-data-store-db="meridian-operations-v1" data-ashlar-data-store-name="<entity>" data-ashlar-data-store-stale="never"></div>` for:
-     `customers`, `product_categories`, `products`, `orders`, `order_items`, `payments`, `employees`, `projects`, `tasks`, `activity_logs`.
-   - Inert template for seed data: `<template id="meridian-seed-data" data-ashlar-include="data/seed-data.html"></template>` (outside every `data-store`!).
-   - Include `<script src="coordinators/data-engine.js" defer></script>` immediately after `dist/ashlar.iife.js`.
-2. **[data/seed-data.html](../data/seed-data.html)** (and optionally a `scripts/generate-seed.mjs` script for deterministic generation and mathematical verification):
-   - Contains 10 `<script type="application/json" data-meridian-seed="<entity>">` blocks with a total of **990 linked records**:
-     - `customers`: **32** (`cus-001`..`cus-032`)
-     - `product_categories`: **8** (`cat-001`..`cat-008`)
-     - `products`: **85** (`prd-001`..`prd-085`)
-     - `orders`: **120** (`ord-001`..`ord-120`)
-     - `order_items`: **420** (`itm-001`..`itm-420`)
-     - `payments`: **90** (`pay-001`..`pay-090`)
-     - `employees`: **12** (`emp-001`..`emp-012`)
-     - `projects`: **8** (`prj-001`..`prj-008`)
-     - `tasks`: **65** (`tsk-001`..`tsk-065`)
-     - `activity_logs`: **150** (`act-001`..`act-150`)
-   - **Mandatory specific scenarios from §6 in the seed data:**
-     - **Customers:** a customer with exactly 14 orders (`cus-001`); a customer with multiple unpaid orders (`cus-002`); a customer with status `Suspended` (`cus-003`); a customer with a high credit limit (`cus-004`); a customer with 0 orders (`cus-032`).
-     - **Orders:** an order with exactly 12 line items (`ord-001`); a partially paid order; a fully paid order; an unpaid order; `Pending`, `Completed`, and `Cancelled` orders.
-     - **Products:** low-stock products (`0 < stock_qty <= min_stock_qty`), out-of-stock products (`stock_qty === 0`), a high-selling-price product, `Inactive` and `Discontinued` products.
-     - **Projects:** an active project with exactly **75% progress** (e.g., 6 of 8 tasks `Completed`, `prj-001`); an overdue project (`due_date` in the past with incomplete tasks); a `Completed` project (100% completed tasks); an `On Hold` project.
-     - **Employees:** an employee with multiple active tasks; an employee with no assigned tasks (`0`); an employee with a mix of completed and active tasks.
-   - All derived fields in the seed (`subtotal`, `tax`, `total`, `paid_amount`, `outstanding_amount`, `orders_count`, `total_ordered`, `total_paid`, `open_receivables`, `stock_state`, `progress`, `active_tasks_count`) must **100% mathematically match** the line items, payments, and tasks.
-3. **[coordinators/data-engine.js](../coordinators/data-engine.js)** (IIFE, documented per §9.5):
-   - **Problem:** Maintains initial IndexedDB hydration without overwriting changes on reload, wires relational `setPresenters` across the 10 stores, computes rollups (`subtotal`/`tax`/`total`/`paid`/`outstanding`, `customer` balances, `project.progress`, `employee` workload, `product.stock_state`), enforces shared business rules (§7), records `activity_logs`, and executes an atomic Demo Reset.
-   - **Mechanics:**
-     - Listens to `ashlar-data-store:initialized`: if `!e.detail.hasCache`, parses the corresponding JSON block from `document.getElementById('meridian-seed-data').content` and dispatches `ashlar-data-store:request-apply-sync` with `{ records, deletedIds: [], syncedAt }`.
-     - Registers `setPresenters` on relational coordinators (e.g., `products` receives `category_name`; `orders` receives `customer_name`, `customer_status`; `order_items` receives `order_number`, `product_name`, `product_sku`; `payments` receives `customer_name`, `order_number`; `employees` receives `manager_name`; `projects` receives `customer_name`, `manager_name`; `tasks` receives `project_name`, `assignee_name`; `activity_logs` receives `actor_name`).
-     - Via batch reaction to `ashlar-data-store:created|updated|deleted`, refreshes dependent tables/lists (e.g., a change to `customers` re-evaluates `orders`, `payments`, `projects`) and updates rollups via `ashlar-data-coordinator:request-update`.
-     - Listens to `submit` on `#reset-demo-modal form`: calls `window.Ashlar.ashlarDataStore.clearAll()`, repopulates all 10 stores with the initial 990 records via `request-apply-sync`, logs an activity/toast from the HTML dictionary (`buildDict`), and closes the modal (`ashlar-modal:request-close`).
-     - Exposes only the helper read-only/domain CQS surface on `window.MeridianData` (no private store, strictly reading via `dataStore.getAll` / `getById` and mutating strictly via `ashlar-data-coordinator:request-*`).
-4. **[partials/shell/notifications.html](../partials/shell/notifications.html) & [partials/shell/header.html](../partials/shell/header.html):**
-   - Add an HTML dictionary (`<ul id="meridian-data-dict" hidden><li data-meridian-dict="...">...</li></ul>`) for system/reset/validation toast messages (**Zero JS Display Text**).
-   - Add `<dialog class="ashlar-modal" data-ashlar-modal id="reset-demo-modal">` (with a direct `<form method="dialog">` — a high-risk operation, so it must use a modal rather than inline `confirm`!) and `<a href="#reset-demo-modal">` in the header/System Status modal; in `#system-info-modal`, add an overview of the record count per store.
-5. **`tests/meridian-data-layer.test.js`:**
-   - Unit + `fake-indexeddb` tests for all 990 records, referential integrity (0 orphans), presence of all scenarios from §6, mathematical consistency, persistence, and full Demo Reset.
+1. **Fixed IndexedDB Database (`ashlar_data_store`):**
+   - In `@livenetworks/ashlar` v3, `data-store` always opens the fixed origin-level database `ashlar_data_store` and names each Object Store after the store element's `id`. Attributes such as `data-ashlar-data-store-db` or `data-ashlar-data-store-name` **do not exist** in `VALID_ATTRIBUTES`.
+2. **Decoupled Coordinator Scope vs. Namespaced Store ID:**
+   - Every entity pairs `<ul data-ashlar-data-coordinator="<entity>" data-ashlar-data-coordinator-mapper="<entity>" id="<entity>-coordinator" hidden>` with a child `<li data-ashlar-data-store id="meridian_<entity>" data-ashlar-data-store-stale="never" ...>` and `<li data-ashlar-api-connector data-ashlar-api-base-url="data" data-ashlar-api-path="/<entity>.json">`.
+   - Views, options, stats, and forms bind to the clean coordinator scope (`<entity>`), while IndexedDB Object Stores and `_meta` entries are strictly isolated under `meridian_<entity>`.
+3. **Meridian-Scoped Demo Reset & Autosave Cleanup (No Global `clearAll()`):**
+   - `window.Ashlar.ashlarDataStore.clearAll()` wipes **every** Object Store in `ashlar_data_store` across the origin and is therefore **forbidden** in Meridian.
+   - Demo Reset operates strictly via CQS events (`ashlar-data-store:request-bulk-delete` + `ashlar-data-store:request-force-sync`) on the 10 `[data-ashlar-data-store]` elements inside `#meridian-shell`, and purges only `meridian:id-seq` and `ashlar-autosave:{pathname}:meridian-*` keys in `localStorage`.
 
 ---
 
-## 3. Phase 2 Verification (Before Stopping)
+## 3. Architecture & File Responsibilities
 
-1. `node --test tests/meridian-shell.test.js tests/meridian-data-layer.test.js` — all tests must pass.
-2. `npm run sync:schemas:check` and `VALID_ATTRIBUTES` validation on all new HTML attributes.
-3. **Headless Chrome verification on `http://meridian-operations.test/`:**
-   - Verify that all 10 stores initialize and contain a total of 990 records in IndexedDB (`32, 8, 85, 120, 420, 90, 12, 8, 65, 150`).
-   - Update a record via the official `ashlar-data-coordinator:request-update`, run `page.reload()`, and confirm the change is persisted in IndexedDB (not overwritten by the seed).
-   - Open `#reset-demo-modal`, confirm Reset, run `page.reload()`, and confirm all 10 stores are restored to the exact 990 initial records, with 0 `console.error` and 0 `pageerror`.
-4. Present a report in Macedonian and **stop**.
+### A. Static Seed Files (`data/<entity>.json` + `scripts/generate-seed.mjs`)
+- 10 static JSON files hydrated natively by `api-connector` on cold boot (`hasCache === false`) and during Demo Reset, totaling **990 mathematically consistent records**:
+  - `customers.json`: **32** (`cus-001`..`cus-032`) — includes `cus-001` (14 orders), `cus-002` (multiple unpaid orders), `cus-003` (`Suspended`), `cus-004` (high credit limit), `cus-032` (0 orders).
+  - `product_categories.json`: **8** (`cat-001`..`cat-008`).
+  - `products.json`: **85** (`prd-001`..`prd-085`) — includes `in_stock`, `low_stock`, `out_of_stock`, `Inactive`, and `Discontinued` products.
+  - `orders.json`: **120** (`ord-001`..`ord-120`) — includes `ord-001` (12 line items), unpaid, partial, paid, `Pending`, `Completed`, and `Cancelled` orders.
+  - `order_items.json`: **420** (`itm-001`..`itm-420`) — preserves historical `unit_price`.
+  - `payments.json`: **90** (`pay-001`..`pay-090`) — `Completed`, `Pending`, `Failed`, `Refunded`.
+  - `employees.json`: **12** (`emp-001`..`emp-012`) — acyclic `manager_id` hierarchy, idle through overloaded workloads.
+  - `projects.json`: **8** (`prj-001`..`prj-008`) — includes `prj-001` (exact 75% progress), overdue project, 100% completed project, and `On Hold` project.
+  - `tasks.json`: **65** (`tsk-001`..`tsk-065`).
+  - `activity_logs.json`: **150** (`act-001`..`act-150`).
+
+### B. Pure Stateless Domain Models (`models/*.js` — Zero DOM / Zero IndexedDB)
+1. **[models/persistence-model.js](../models/persistence-model.js):** `meridian_<entity>` store-ID mapping, numeric/integer coercion (`coercePayload`), entity default records (`createDefaults`), monotonic ID high-water mark calculation across active records + `activity_logs` + persisted `meridian:id-seq` (`computeEntityMaxSeq`), and `isMeridianAutosaveKey`.
+2. **[models/catalog-model.js](../models/catalog-model.js):** `computeStockState` and `reconcileCatalogRollups` (`products.stock_state`, `product_categories.products_count`).
+3. **[models/ledger-model.js](../models/ledger-model.js):** `round2`, `computeLineTotal`, `computeOrderFinancials` (subtotal, 18% VAT, discounts, partial payments, refunds, cancelled-order receivables exclusion, overpayment clamping, zero-total status), `computeCustomerBalance`, and `reconcileLedgerRollups`.
+4. **[models/delivery-model.js](../models/delivery-model.js):** `isTaskOverdue`, `calculateProjectProgress`, `computeWorkloadLevel`, `calculateEmployeeWorkload`, and `reconcileDeliveryRollups`.
+
+### C. Seven Thin Layer-2 Coordinators (`coordinators/*.js`, `<script type="module">`)
+All coordinators register via `registerComponent` with typed `ATTRIBUTES` (`attrSpec` + `defineAttrs`), implement `prototype.destroy()`, document all 5 points of §9.5, and scope strictly to `this.dom` (zero `document.*` queries, zero `window.Meridian*` globals, zero hardcoded UI text):
+1. **[coordinators/local-persistence.js](../coordinators/local-persistence.js)** (`#meridian-data-layer[data-meridian-local-persistence]`): Registers egress mappers, synchronizes monotonic ID high-water marks so deleted IDs are never reused after reload, and adapts outbound `ashlar-api-connector:request-create|update|delete|bulk-delete|query` events on static hosting while leaving `request-sync` to native `api-connector`.
+2. **[coordinators/relations-coordinator.js](../coordinators/relations-coordinator.js)** (`#meridian-data-layer[data-meridian-relations]`): Maintains lookup `Map`s and attaches cross-store `setPresenters` (`customer_name`, `category_name`, `product_name`, `order_number`, `manager_name`, `project_name`, `assignee_name`, `actor_name`), cascading presenter refreshes on upstream edits without denormalizing IndexedDB records.
+3. **[coordinators/catalog-rollups.js](../coordinators/catalog-rollups.js)** (`#meridian-catalog-domain[data-meridian-catalog-rollups]`): Event wrapper applying `reconcileCatalogRollups` patches via `ashlar-data-coordinator:request-update`.
+4. **[coordinators/ledger-rollups.js](../coordinators/ledger-rollups.js)** (`#meridian-ledger-domain[data-meridian-ledger-rollups]`): Event wrapper applying `reconcileLedgerRollups` patches via `ashlar-data-coordinator:request-update`.
+5. **[coordinators/delivery-rollups.js](../coordinators/delivery-rollups.js)** (`#meridian-delivery-domain[data-meridian-delivery-rollups]`): Event wrapper applying `reconcileDeliveryRollups` patches via `ashlar-data-coordinator:request-update`.
+6. **[coordinators/activity-logger.js](../coordinators/activity-logger.js)** (`#meridian-data-layer[data-meridian-activity-logger]`): Appends audit entries to `activity_logs` from the HTML dictionary whenever authored business fields change (ignoring derived rollup updates).
+7. **[coordinators/demo-reset.js](../coordinators/demo-reset.js)** (`#meridian-shell[data-meridian-demo-reset]`): Mediates `#reset-demo-modal` confirmation, resets only the 10 `meridian_*` stores via CQS events (`request-bulk-delete` + `request-force-sync`), clears only Meridian autosave drafts and `meridian:id-seq`, closes the modal, and enqueues a dictionary toast.
+
+---
+
+## 4. Phase 2 Verification Suite
+
+1. `npm run build` — syncs `@livenetworks/ashlar/dist` and compiles SCSS with 0 raw hex colors.
+2. `npm test` — executes:
+   - `tests/meridian-shell.test.js` (`VALID_ATTRIBUTES` and shell structure),
+   - `tests/meridian-models.test.js` (pure unit tests for financial, catalog, delivery, ID high-water mark, and autosave-isolation models),
+   - `tests/meridian-data-layer.test.js` (990 seed records, 0 orphan FKs, §6 scenarios, accounting identities, and `fake-indexeddb` persistence).
+3. `npm run test:headless` (`node tests/headless-phase2.mjs`) — headless Chromium (`puppeteer-core`) integration verification against the live HTTP server covering:
+   - Native `api-connector` hydration of all 10 `meridian_*` Object Stores (990 records),
+   - Cross-store `setPresenters` and `#system-info-modal` live `data-ashlar-stat` counters,
+   - CRUD + native `_temp_*` → `cus-033` ID swap + Catalog/Ledger/Delivery rollups + Activity Logger,
+   - Non-reuse of deleted IDs across reload (`cus-033` deleted → reload → next create allocates `cus-034`),
+   - Reload persistence (`0` `.json` network fetches on reload),
+   - Isolated Demo Reset preserving co-hosted foreign Object Stores in `ashlar_data_store` and foreign `ashlar-autosave:` drafts in `localStorage`, with `0` HTTP errors, `0` `console.error`, and `0` `pageerror`.

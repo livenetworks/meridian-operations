@@ -38,20 +38,7 @@ const EXPECTED_COUNTS = {
 };
 
 async function resolveBaseUrl() {
-	const laragonUrl = 'http://meridian-operations.test/';
-	try {
-		const ctrl = new AbortController();
-		const timer = setTimeout(() => ctrl.abort(), 1500);
-		const res = await fetch(laragonUrl, { signal: ctrl.signal });
-		clearTimeout(timer);
-		if (res.ok) {
-			const html = await res.text();
-			if (html.includes('data-meridian-local-persistence')) {
-				return { url: laragonUrl, close: async () => {} };
-			}
-		}
-	} catch (_) {}
-
+	// Always spin up an isolated ephemeral localhost origin so IndexedDB starts clean and reproducible
 	const server = createAppServer();
 	await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 	const addr = server.address();
@@ -90,7 +77,7 @@ async function readStoreCounts(page) {
 		const counts = {};
 		let total = 0;
 		for (const name of entities) {
-			const store = document.getElementById(name)?.ashlarDataStore;
+			const store = document.getElementById('meridian_' + name)?.ashlarDataStore;
 			const c = store ? await store.count() : 0;
 			counts[name] = c;
 			total += c;
@@ -138,7 +125,8 @@ async function run() {
 		});
 		page.on('response', (res) => {
 			const url = res.url();
-			if (url.includes('/data/') && url.endsWith('.json')) {
+			const pathname = new URL(url).pathname;
+			if (pathname.includes('/data/') && pathname.endsWith('.json')) {
 				jsonFetches.push({ url, status: res.status() });
 			}
 			if (url.startsWith(target.url) && res.status() >= 400) {
@@ -146,10 +134,42 @@ async function run() {
 			}
 		});
 
+		// Pre-seed a co-hosted foreign Ashlar app Object Store (`cohosted_admin_tenants`) inside
+		// the shared `ashlar_data_store` IndexedDB database on a static non-HTML URL of the same origin
+		await page.goto(target.url + 'assets/favicon.svg', { waitUntil: 'domcontentloaded' });
+		await page.evaluate(async () => {
+			await new Promise((resolve, reject) => {
+				const req = indexedDB.open('ashlar_data_store', 1);
+				req.onupgradeneeded = () => {
+					const db = req.result;
+					if (!db.objectStoreNames.contains('_meta')) db.createObjectStore('_meta', { keyPath: 'key' });
+					if (!db.objectStoreNames.contains('cohosted_admin_tenants')) {
+						db.createObjectStore('cohosted_admin_tenants', { keyPath: 'id' });
+					}
+				};
+				req.onsuccess = () => {
+					const db = req.result;
+					const tx = db.transaction(['cohosted_admin_tenants', '_meta'], 'readwrite');
+					tx.objectStore('cohosted_admin_tenants').put({ id: 'ten-001', name: 'Co-Hosted Admin Tenant' });
+					tx.objectStore('_meta').put({ key: 'cohosted_admin_tenants', schema_version: '1.0', has_cache: true, record_count: 1 });
+					tx.oncomplete = () => { db.close(); resolve(); };
+					tx.onabort = () => { db.close(); reject(tx.error); };
+				};
+				req.onerror = () => reject(req.error);
+			});
+
+			localStorage.setItem('ashlar-autosave:/admin/tenants:foreign-tenant-form', JSON.stringify({ name: 'Keep Foreign Draft' }));
+			localStorage.setItem('ashlar-autosave:/customers:meridian-customer-form', JSON.stringify({ company_name: 'Meridian Draft To Purge' }));
+		});
+
+		jsonFetches = [];
+		failedHttpRequests.length = 0;
+		consoleErrors.length = 0;
+
 		await page.goto(target.url, { waitUntil: 'domcontentloaded' });
 		await waitForDataLayerReady(page);
 
-		// Verify all 7 coordinators mounted on their DOM elements via registerComponent
+		// Verify all 7 coordinators mounted via registerComponent and no global pollution exists
 		const mountedInstances = await page.evaluate(() => ({
 			demoReset: Boolean(document.getElementById('meridian-shell')?.meridianDemoReset),
 			localPersistence: Boolean(document.getElementById('meridian-data-layer')?.meridianLocalPersistence),
@@ -166,14 +186,14 @@ async function run() {
 		assert.equal(jsonFetches.length, 10, `Expected 10 api-connector GET fetches for data/*.json on initial boot, got ${jsonFetches.length}`);
 		console.log('  [ok] All 7 Ashlar coordinators mounted and api-connector fetched all 10 data/*.json files');
 
-		// 1. Verify all 10 stores initialized with exact 990 records
+		// 1. Verify all 10 isolated `meridian_*` stores initialized with exact 990 records
 		const counts = await readStoreCounts(page);
 		assert.deepEqual(counts, EXPECTED_COUNTS, 'Initial IndexedDB store counts must equal exact 990 baseline');
-		console.log('  [ok] All 10 IndexedDB stores hydrated via api-connector with 990 records');
+		console.log('  [ok] All 10 isolated meridian_* IndexedDB stores hydrated with 990 records');
 
 		// 2. Verify cross-store setPresenters directly via storeEl.ashlarDataStore.getById()
 		const domainProbe = await page.evaluate(async () => {
-			const byId = (entity, id) => document.getElementById(entity).ashlarDataStore.getById(id);
+			const byId = (entity, id) => document.getElementById('meridian_' + entity).ashlarDataStore.getById(id);
 			const [ord001, prd001, prj001, emp002, act001] = await Promise.all([
 				byId('orders', 'ord-001'),
 				byId('products', 'prd-001'),
@@ -191,7 +211,7 @@ async function run() {
 		assert.ok(domainProbe.act001.actor_name.length > 0);
 		console.log('  [ok] Cross-store relational setPresenters verified');
 
-		// 3. Open #system-info-modal and verify live [data-ashlar-stat] counters
+		// 3. Open #system-info-modal and verify live [data-ashlar-stat="<entity>"] counters bind to coordinator names
 		await page.click('#app-header a[href="#system-info-modal"]');
 		await page.waitForFunction(() => {
 			const dlg = document.getElementById('system-info-modal');
@@ -204,8 +224,8 @@ async function run() {
 
 		// 4. Mutate across Ledger, Delivery, and Catalog subtrees via official CQS events
 		const beforeMut = await page.evaluate(async () => {
-			const byId = (entity, id) => document.getElementById(entity).ashlarDataStore.getById(id);
-			const allTasks = (await document.getElementById('tasks').ashlarDataStore.getAll({})).data;
+			const byId = (entity, id) => document.getElementById('meridian_' + entity).ashlarDataStore.getById(id);
+			const allTasks = (await document.getElementById('meridian_tasks').ashlarDataStore.getAll({})).data;
 			const openPrj1Task = allTasks.find((t) => t.project_id === 'prj-001' && t.status !== 'Completed');
 			return {
 				ord001: await byId('orders', 'ord-001'),
@@ -221,15 +241,10 @@ async function run() {
 					new CustomEvent('ashlar-data-coordinator:request-' + op, { bubbles: true, detail })
 				);
 			};
-			// Scenario A: rename customer
 			send('customers', 'update', { id: 'cus-001', data: { company_name: 'Nordic Steelworks Reloaded AB' } });
-			// Scenario D: refund payment -> updates order & customer rollups
 			send('payments', 'update', { id: 'pay-001', data: { status: 'Refunded' } });
-			// Scenario E: complete task -> updates project progress (75 -> 88) & employee active_tasks_count
 			send('tasks', 'update', { id: openTaskId, data: { status: 'Completed' } });
-			// Catalog rollup: zero stock -> stock_state becomes out_of_stock
 			send('products', 'update', { id: 'prd-001', data: { stock_qty: '0' } });
-			// Create new customer -> native data-coordinator swaps _temp_* to cus-033
 			send('customers', 'create', {
 				data: {
 					company_name: 'Baltic Precision Logistics OU',
@@ -245,7 +260,7 @@ async function run() {
 		await waitForDataLayerReady(page);
 
 		const afterMut = await page.evaluate(async (assigneeId) => {
-			const byId = (entity, id) => document.getElementById(entity).ashlarDataStore.getById(id);
+			const byId = (entity, id) => document.getElementById('meridian_' + entity).ashlarDataStore.getById(id);
 			return {
 				cus001: await byId('customers', 'cus-001'),
 				cus033: await byId('customers', 'cus-033'),
@@ -269,28 +284,57 @@ async function run() {
 		assert.equal(countsAfterMut.activity_logs, 155, '5 business mutations must append exactly 5 activity_logs (0 spurious rollup logs)');
 		console.log('  [ok] Catalog, Ledger, Delivery rollups, native id-swap, and Activity Logger verified');
 
-		// 5. Reload page: verify 0 JSON fetches (stale="never") and 100% IndexedDB persistence!
+		// 5. Delete newly created highest-ID record `cus-033`, reload, create another customer -> must allocate `cus-034`!
+		await page.evaluate(() => {
+			document.getElementById('customers-coordinator').dispatchEvent(
+				new CustomEvent('ashlar-data-coordinator:request-delete', { bubbles: true, detail: { id: 'cus-033' } })
+			);
+		});
+		await waitForDataLayerReady(page);
+
 		jsonFetches = [];
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await waitForDataLayerReady(page);
 
 		assert.equal(jsonFetches.length, 0, `Expected 0 data/*.json fetches on reload with stale="never", got ${jsonFetches.length}`);
-		const afterReload = await page.evaluate(async () => {
-			const byId = (entity, id) => document.getElementById(entity).ashlarDataStore.getById(id);
+
+		await page.evaluate(() => {
+			document.getElementById('customers-coordinator').dispatchEvent(
+				new CustomEvent('ashlar-data-coordinator:request-create', {
+					bubbles: true,
+					detail: {
+						data: {
+							company_name: 'Adriatic Industrial Freight d.o.o.',
+							contact_person: 'Marko Horvat',
+							email: 'ops@adriatic-freight.example',
+							country: 'Croatia',
+							city: 'Rijeka',
+							credit_limit: '90000'
+						}
+					}
+				})
+			);
+		});
+		await waitForDataLayerReady(page);
+
+		const afterReloadAndCreate = await page.evaluate(async () => {
+			const byId = (entity, id) => document.getElementById('meridian_' + entity).ashlarDataStore.getById(id);
 			return {
 				cus001: await byId('customers', 'cus-001'),
 				cus033: await byId('customers', 'cus-033'),
+				cus034: await byId('customers', 'cus-034'),
 				ord001: await byId('orders', 'ord-001'),
 				prj001: await byId('projects', 'prj-001')
 			};
 		});
-		assert.equal(afterReload.cus001.company_name, 'Nordic Steelworks Reloaded AB');
-		assert.equal(afterReload.ord001.customer_name, 'Nordic Steelworks Reloaded AB');
-		assert.ok(afterReload.cus033);
-		assert.equal(afterReload.prj001.progress, 88);
-		console.log('  [ok] Reload persistence verified (0 network fetches on reload, all IndexedDB edits intact)');
+		assert.equal(afterReloadAndCreate.cus001.company_name, 'Nordic Steelworks Reloaded AB');
+		assert.equal(afterReloadAndCreate.ord001.customer_name, 'Nordic Steelworks Reloaded AB');
+		assert.equal(afterReloadAndCreate.cus033, null, 'Deleted cus-033 must never be resurrected or reused');
+		assert.ok(afterReloadAndCreate.cus034, 'Post-reload customer creation must advance high-water mark to cus-034');
+		assert.equal(afterReloadAndCreate.prj001.progress, 88);
+		console.log('  [ok] Reload persistence (0 fetches) and monotonic deleted-ID high-water mark (cus-034) verified');
 
-		// 6. Open #reset-demo-modal, confirm Demo Reset -> clearAll() + api-connector force-sync!
+		// 6. Open #reset-demo-modal, confirm Demo Reset -> verify Meridian restores 990 records WHILE preserving co-hosted app data!
 		jsonFetches = [];
 		await page.click('#app-header a[href="#reset-demo-modal"]');
 		await page.waitForFunction(() => {
@@ -309,22 +353,52 @@ async function run() {
 		assert.equal(jsonFetches.length, 10, `Expected 10 api-connector GET fetches during Demo Reset, got ${jsonFetches.length}`);
 		assert.deepEqual(await readStoreCounts(page), EXPECTED_COUNTS);
 
+		const isolationCheck = await page.evaluate(async () => {
+			const foreignRecord = await new Promise((resolve, reject) => {
+				const req = indexedDB.open('ashlar_data_store');
+				req.onsuccess = () => {
+					const db = req.result;
+					const tx = db.transaction('cohosted_admin_tenants', 'readonly');
+					const getReq = tx.objectStore('cohosted_admin_tenants').get('ten-001');
+					getReq.onsuccess = () => { db.close(); resolve(getReq.result || null); };
+					getReq.onerror = () => { db.close(); reject(getReq.error); };
+				};
+				req.onerror = () => reject(req.error);
+			});
+			return {
+				foreignRecord,
+				foreignDraft: localStorage.getItem('ashlar-autosave:/admin/tenants:foreign-tenant-form'),
+				meridianDraft: localStorage.getItem('ashlar-autosave:/customers:meridian-customer-form'),
+				meridianSeq: localStorage.getItem('meridian:id-seq')
+			};
+		});
+
+		assert.deepEqual(isolationCheck.foreignRecord, { id: 'ten-001', name: 'Co-Hosted Admin Tenant' },
+			'Demo Reset must NOT wipe co-hosted Object Stores inside ashlar_data_store');
+		assert.equal(isolationCheck.foreignDraft, JSON.stringify({ name: 'Keep Foreign Draft' }),
+			'Demo Reset must NOT delete non-Meridian ashlar-autosave:* keys');
+		assert.equal(isolationCheck.meridianDraft, null,
+			'Demo Reset must purge Meridian ashlar-autosave:*:meridian-* drafts');
+		console.log('  [ok] Multi-app IndexedDB Object Store & localStorage autosave isolation verified during Demo Reset');
+
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await waitForDataLayerReady(page);
 
 		assert.deepEqual(await readStoreCounts(page), EXPECTED_COUNTS);
 		const afterResetReload = await page.evaluate(async () => {
-			const byId = (entity, id) => document.getElementById(entity).ashlarDataStore.getById(id);
+			const byId = (entity, id) => document.getElementById('meridian_' + entity).ashlarDataStore.getById(id);
 			return {
 				cus001: await byId('customers', 'cus-001'),
 				cus033: await byId('customers', 'cus-033'),
+				cus034: await byId('customers', 'cus-034'),
 				prj001: await byId('projects', 'prj-001')
 			};
 		});
 		assert.equal(afterResetReload.cus001.company_name, 'Nordic Steelworks Logistics AB');
 		assert.equal(afterResetReload.cus033, null);
+		assert.equal(afterResetReload.cus034, null);
 		assert.equal(afterResetReload.prj001.progress, 75);
-		console.log('  [ok] Demo Reset via clearAll() + api-connector force-sync + reload verified');
+		console.log('  [ok] Post-reset reload verified exact 990 baseline restoration');
 
 		assert.deepEqual(failedHttpRequests, [], `Unexpected HTTP 4xx/5xx responses: ${JSON.stringify(failedHttpRequests)}`);
 		assert.deepEqual(consoleErrors, [], `Unexpected console.error messages: ${JSON.stringify(consoleErrors)}`);

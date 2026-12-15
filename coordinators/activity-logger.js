@@ -5,15 +5,17 @@
  * 1. Problem it solves: Tracks changes to authored business fields across the 9 domain stores and
  *    automatically records audit trail entries in `activity_logs` using templates from a local HTML dictionary.
  * 2. Why declarative HTML is not enough: `data-store` is orthogonal to other stores and does not
- *    generate audit logs on its own.
+ *    generate cross-entity audit logs on its own.
  * 3. Events listened to (on `this.dom`): `ashlar-data-store:created`, `ashlar-data-store:updated`,
- *    `ashlar-data-store:deleted`, `ashlar-data-coordinator:request-delete` (to preserve the title before deletion).
+ *    `ashlar-data-store:deleted`, `ashlar-data-coordinator:request-delete` (to snapshot the label before deletion).
  * 4. Commands and events dispatched (CQS): `ashlar-data-coordinator:request-create` to
  *    `[data-ashlar-data-coordinator="activity_logs"]`.
  * 5. Strict boundaries: Compares only authored business fields (`BUSINESS_FIELDS`), so rollup
  *    updates from other coordinators are naturally ignored without shared state.
  *    Zero `document.*` calls, zero hardcoded UI text in JS.
  */
+import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
+
 (function () {
 	'use strict';
 
@@ -80,7 +82,7 @@
 		this._on('ashlar-data-store:updated', (e) => this._onUpdated(e));
 		this._on('ashlar-data-store:deleted', (e) => this._onDeleted(e));
 		this._on('ashlar-data-store:mutation-error', (e) => {
-			if (e.detail && e.detail.store === 'activity_logs') this._ack();
+			if (entityFromStoreId(e.detail && e.detail.store) === 'activity_logs') this._ack();
 		});
 	}
 
@@ -126,7 +128,7 @@
 		const id = e && e.detail && e.detail.id;
 		if (!entity || !BUSINESS_FIELDS[entity] || !id) return;
 
-		const store = this.dom.querySelector('[data-ashlar-data-store]#' + entity)?.ashlarDataStore;
+		const store = this.dom.querySelector('[data-ashlar-data-store]#' + storeIdFor(entity))?.ashlarDataStore;
 		if (store) {
 			store.getById(id).then((rec) => {
 				if (this._alive() && rec) this._deletedLabels.set(entity + ':' + id, rec);
@@ -169,22 +171,23 @@
 
 	MeridianActivityLogger.prototype._onCreated = function (e) {
 		const d = (e && e.detail) || {};
+		const entity = entityFromStoreId(d.store);
 		const rec = d.record;
-		if (!rec) return;
-		if (d.store === 'activity_logs') {
+		if (!entity || !rec) return;
+		if (entity === 'activity_logs') {
 			if (!String(rec.id).startsWith('_temp_')) this._ack();
 			return;
 		}
 		if (String(rec.id).startsWith('_temp_')) return;
-		this._append(d.store, 'created', rec, rec.id);
+		this._append(entity, 'created', rec, rec.id);
 	};
 
 	MeridianActivityLogger.prototype._onUpdated = function (e) {
 		const d = (e && e.detail) || {};
-		const entity = d.store;
+		const entity = entityFromStoreId(d.store);
 		const rec = d.record;
 		const prev = d.previous || {};
-		if (!rec) return;
+		if (!entity || !rec) return;
 
 		if (entity === 'activity_logs') {
 			this._ack();
@@ -194,13 +197,11 @@
 		const fields = BUSINESS_FIELDS[entity];
 		if (!fields || String(rec.id).startsWith('_temp_')) return;
 
-		// Rekey completion (`_temp_<uuid>` -> `cus-033`) logs once as `created`
 		if (prev.id && String(prev.id).startsWith('_temp_')) {
 			this._append(entity, 'created', rec, rec.id);
 			return;
 		}
 
-		// Like Ashlar's task-coordinator.js: skip rollup-only updates where no business field changed
 		const changed = fields.some((name) => rec[name] !== prev[name]);
 		if (changed) {
 			this._append(entity, 'updated', rec, rec.id);
@@ -208,9 +209,10 @@
 	};
 
 	MeridianActivityLogger.prototype._onDeleted = function (e) {
+		if (this._isResetting()) return;
 		const d = (e && e.detail) || {};
-		const entity = d.store;
-		if (!BUSINESS_FIELDS[entity] || d.missing) return;
+		const entity = entityFromStoreId(d.store);
+		if (!entity || !BUSINESS_FIELDS[entity] || d.missing) return;
 
 		const ids = d.ids || (d.id != null ? [d.id] : []);
 		for (const id of ids) {
@@ -223,7 +225,7 @@
 
 	MeridianActivityLogger.prototype._waitSettled = async function () {
 		while (this._inflight.length) await Promise.all(this._inflight.slice());
-		const actStore = this.dom.querySelector('#activity_logs')?.ashlarDataStore;
+		const actStore = this.dom.querySelector('#' + storeIdFor('activity_logs'))?.ashlarDataStore;
 		if (actStore && actStore.settled) await actStore.settled;
 	};
 

@@ -61,9 +61,9 @@ Read plans/00-MASTER-PLAN.md and plans/02-data-layer.md and implement ONLY that 
 
 These 6 facts have been verified directly in the Ashlar source code and must be respected across all phases:
 
-1. **Native `api-connector` hydration with persistence across reloads:**
+1. **Native `api-connector` hydration, store isolation, and persistence across reloads:**
    - An inline `<script type="application/json">` inside `[data-ashlar-data-store]` executes `_commit(..., { reset: true })` on every reload (for SSR pages).
-   - **Solution:** The initial 990 records live in 10 separate static JSON files (`data/<entity>.json`). Each `data-coordinator` nests a `data-store` (`data-ashlar-data-store-stale="never"`) and `data-ashlar-api-connector` (`data-ashlar-api-base-url="data"`, `data-ashlar-api-path="/<entity>.json"`). On initial boot (`hasCache === false`) and on Demo Reset (`clearAll()` + `request-force-sync`), the native `data-coordinator` + `api-connector` fetches the JSON files and writes them to IndexedDB, while on `reload` (`hasCache === true` + `stale="never"`) it performs no network fetch and preserves local changes!
+   - **Solution:** The initial 990 records live in 10 separate static JSON files (`data/<entity>.json`). Each `data-coordinator` (`data-ashlar-data-coordinator="<entity>"`, which views bind to via `data-ashlar-table-source="<entity>"` / `data-ashlar-options="<entity>"` / `data-ashlar-stat="<entity>"`) nests an isolated `data-store` (`id="meridian_<entity>"`, `data-ashlar-data-store-stale="never"`) inside Ashlar's fixed `ashlar_data_store` IndexedDB database, alongside `data-ashlar-api-connector` (`data-ashlar-api-base-url="data"`, `data-ashlar-api-path="/<entity>.json"`). On initial boot (`hasCache === false`) the native `data-coordinator` + `api-connector` fetches the JSON files and writes them to `meridian_<entity>`; on `reload` (`hasCache === true` + `stale="never"`) it performs zero network fetches and preserves local changes; and on Demo Reset (`demo-reset.js`), only the 10 `meridian_<entity>` stores and `ashlar-autosave:*:meridian-*` form drafts are reset via CQS events (never calling global `clearAll()`, so co-hosted Ashlar apps on the same origin remain untouched).
 2. **Order of `getAll()` vs `setPresenters` (`components/data-store/src/data-store-model.js`):**
    - `filter` → `search` → `sort` execute on the stored IndexedDB records **before** `setPresenters`.
    - Therefore, derived figures/statuses needed for sorting and filtering (`subtotal`, `tax`, `total`, `paid_amount`, `outstanding_amount`, `orders_count`, `total_ordered`, `total_paid`, `open_receivables`, `stock_state`, `progress`, `active_tasks_count`) are updated on the records in IndexedDB via `ashlar-data-coordinator:request-update`, while relational labels (`customer_name`, `category_name`, `product_name`, `manager_name`, `assignee_name`, `order_number`) are resolved dynamically in `setPresenters` so that any rename is immediately reflected everywhere (Scenarios A and C).
@@ -71,8 +71,9 @@ These 6 facts have been verified directly in the Ashlar source code and must be 
    - `@include modal-panel` applies exclusively to `.ashlar-modal > form`. Every `<dialog class="ashlar-modal" data-ashlar-modal>` **must** contain a direct `<form>` child (`method="dialog"` for informational/confirmation modals).
 4. **Hash deep-link form population on Edit (`docs/architecture/hash-state.md` Rule 4):**
    - `ui-coordinator` opens `#modal-id:<id>` both on boot and during SPA navigation, while field population is handled by a coordinator listening to `ashlar-modal:open`, reading `hashGet(modal.id)`, fetching the record from the corresponding `data-store`, setting `data-ashlar-modal-mode="edit"`, and calling `window.Ashlar.ashlarFill`.
-5. **Modular single-purpose Ashlar coordinators (Layer 2):**
-   - Instead of a single monolithic data script file, the data layer is split into 7 small `registerComponent` coordinators scoped strictly to their `this.dom` subtree (no `document.*` calls and no `window.*` globals): `local-persistence.js` (egress mappers and adapter for local CRUD records to static `.json` connectors with native `_temp_*` -> `cus-033` id-swap), `relations-coordinator.js` (`setPresenters`), `catalog-rollups.js`, `ledger-rollups.js`, `delivery-rollups.js`, `activity-logger.js`, and `demo-reset.js`. Module CRUD coordinators in Phases 3–8 listen to `ashlar-data-store:created|updated|deleted` to close the modal, clear `autosave`, and display a toast message from an HTML dictionary.
+5. **Two-Tier pure domain models + modular single-purpose Ashlar coordinators (Layer 2):**
+   - Pure domain math, payload normalization, monotonic ID high-water marks (preventing reuse of deleted IDs across reloads), and rollup reconcilers live in zero-DOM ESM modules under `models/` (`persistence-model.js`, `catalog-model.js`, `ledger-model.js`, `delivery-model.js`) with standalone unit tests.
+   - Thin event-driven `registerComponent` coordinators (`<script type="module">`, scoped strictly to their `this.dom` subtree with zero `document.*` calls and zero `window.*` globals) connect the DOM and stores to those models: `local-persistence.js` (egress mappers, high-water ID allocation, and static `.json` write transport adapter with native `_temp_*` -> `cus-033` id-swap), `relations-coordinator.js` (`setPresenters`), `catalog-rollups.js`, `ledger-rollups.js`, `delivery-rollups.js`, `activity-logger.js`, and `demo-reset.js`. Module CRUD coordinators in Phases 3–8 listen to `ashlar-data-store:created|updated|deleted` to close the modal, clear `autosave`, and display a toast message from an HTML dictionary.
 6. **View Transitions in `router.js`:**
    - During headless Chrome testing on `http://meridian-operations.test/`, after clicking an SPA route, wait for `document.getAnimations({ subtree: true }).length === 0` (`~250ms` view-transition) before clicking header overlays.
 
@@ -80,20 +81,20 @@ These 6 facts have been verified directly in the Ashlar source code and must be 
 
 ## 5. Unified Data Model (10 Entities, 990 Records)
 
-Database: `data-ashlar-data-store-db="meridian-operations-v1"`. All primary keys are string IDs for 100% consistency with URL routes (`/customers/cus-001`, `/orders/ord-001`, etc.).
+Ashlar `data-store` uses a single origin-scoped IndexedDB database named `ashlar_data_store` (there is no `data-ashlar-data-store-db` attribute in `VALID_ATTRIBUTES`). To guarantee multi-app isolation on shared origins, every Meridian Object Store is namespaced via `id="meridian_<entity>"` while its parent `<ul data-ashlar-data-coordinator="<entity>">` exposes the clean `<entity>` scope name for views and forms. All primary keys are canonical string IDs (`cus-001`, `ord-001`, etc.) with monotonic high-water allocation so deleted IDs are never reused after reload.
 
-| # | Store / Scope | ID Format | Record Count | Foreign Keys | Persisted Derived Fields (Rollups) | Dynamic `setPresenters` Fields |
-|---|---|---|---:|---|---|---|
-| 1 | `customers` | `cus-001..032` | 32 | — | `orders_count`, `total_ordered`, `total_paid`, `open_receivables` | — |
-| 2 | `product_categories` | `cat-001..008` | 8 | — | `products_count` | — |
-| 3 | `products` | `prd-001..085` | 85 | `category_id` → `product_categories` | `stock_state` (`in_stock \| low_stock \| out_of_stock`) | `category_name`, `category_code` |
-| 4 | `orders` | `ord-001..120` | 120 | `customer_id` → `customers` | `items_count`, `subtotal`, `tax`, `total`, `paid_amount`, `outstanding_amount`, `refunded_amount` | `customer_name`, `customer_status` |
-| 5 | `order_items` | `itm-001..420` | 420 | `order_id` → `orders`, `product_id` → `products` | `unit_price` (historical!), `line_total` | `order_number`, `product_name`, `product_sku` |
-| 6 | `payments` | `pay-001..090` | 90 | `customer_id` → `customers`, `order_id` → `orders` | — | `customer_name`, `order_number` |
-| 7 | `employees` | `emp-001..012` | 12 | `manager_id` → `employees` (nullable) | `active_tasks_count`, `completed_tasks_count`, `projects_count`, `workload_level` | `manager_name` |
-| 8 | `projects` | `prj-001..008` | 8 | `customer_id` → `customers`, `manager_id` → `employees` | `tasks_count`, `completed_tasks_count`, `overdue_tasks_count`, `progress` | `customer_name`, `manager_name` |
-| 9 | `tasks` | `tsk-001..065` | 65 | `project_id` → `projects`, `assignee_id` → `employees` (nullable) | `is_overdue` (also refreshed against current date) | `project_name`, `assignee_name` |
-| 10 | `activity_logs` | `act-001..150` | 150 | `entity_type`, `entity_id`, `actor_employee_id` | — | `actor_name` |
+| # | Coordinator Scope | IndexedDB Object Store (`id`) | ID Format | Record Count | Foreign Keys | Persisted Derived Fields (Rollups) | Dynamic `setPresenters` Fields |
+|---|---|---|---|---:|---|---|---|
+| 1 | `customers` | `meridian_customers` | `cus-001..032` | 32 | — | `orders_count`, `active_orders_count`, `total_ordered`, `total_paid`, `open_receivables` | — |
+| 2 | `product_categories` | `meridian_product_categories` | `cat-001..008` | 8 | — | `products_count` | — |
+| 3 | `products` | `meridian_products` | `prd-001..085` | 85 | `category_id` → `product_categories` | `stock_state` (`in_stock \| low_stock \| out_of_stock`) | `category_name`, `category_code` |
+| 4 | `orders` | `meridian_orders` | `ord-001..120` | 120 | `customer_id` → `customers` | `items_count`, `subtotal`, `tax`, `total`, `paid_amount`, `outstanding_amount`, `refunded_amount`, `payment_status` | `customer_name`, `customer_status` |
+| 5 | `order_items` | `meridian_order_items` | `itm-001..420` | 420 | `order_id` → `orders`, `product_id` → `products` | `unit_price` (historical!), `line_total` | `order_number`, `order_status`, `product_name`, `product_sku` |
+| 6 | `payments` | `meridian_payments` | `pay-001..090` | 90 | `customer_id` → `customers`, `order_id` → `orders` | — | `customer_name`, `order_number` |
+| 7 | `employees` | `meridian_employees` | `emp-001..012` | 12 | `manager_id` → `employees` (nullable) | `active_tasks_count`, `completed_tasks_count`, `overdue_tasks_count`, `projects_count`, `workload_level` | `manager_name` |
+| 8 | `projects` | `meridian_projects` | `prj-001..008` | 8 | `customer_id` → `customers`, `manager_id` → `employees` | `tasks_count`, `completed_tasks_count`, `overdue_tasks_count`, `progress` | `customer_name`, `manager_name` |
+| 9 | `tasks` | `meridian_tasks` | `tsk-001..065` | 65 | `project_id` → `projects`, `assignee_id` → `employees` (nullable) | `is_overdue` (refreshed against current ISO date) | `project_name`, `assignee_name` |
+| 10 | `activity_logs` | `meridian_activity_logs` | `act-001..150` | 150 | `entity_type`, `entity_id`, `actor_employee_id` | — | `actor_name` |
 
 ---
 

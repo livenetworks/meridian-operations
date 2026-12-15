@@ -2,18 +2,21 @@
  * Meridian Operations — Project Delivery & Workforce Rollups Coordinator (`data-meridian-delivery-rollups`)
  *
  * §9.5 Architectural Contract (5 Mandatory Points):
- * 1. Problem it solves: Maintains operational rollups in the delivery subtree:
- *    `tasks.is_overdue` -> `projects.tasks_count|completed_tasks_count|overdue_tasks_count|progress`
- *    and `employees.projects_count|active_tasks_count|completed_tasks_count|overdue_tasks_count|workload_level` (Scenario E).
- * 2. Why declarative HTML is not enough: Project progress is computed exclusively from
- *    tasks (no manual field), and employee workload depends on active (`!= Completed`) tasks.
+ * 1. Problem it solves: Bridges delivery store mutations to pure operational calculations in
+ *    `models/delivery-model.js`, maintaining `tasks.is_overdue`, `projects.progress` & task counters,
+ *    and `employees.workload_level` & task/project counters (Scenario E).
+ * 2. Why declarative HTML is not enough: Project progress is computed strictly from tasks
+ *    (no manual input), and employee workload depends on active (`!= Completed`) tasks.
  * 3. Events listened to (only within `#meridian-delivery-domain` `this.dom`):
  *    `ashlar-data-store:created`, `ashlar-data-store:updated`, `ashlar-data-store:deleted`.
  * 4. Commands and events dispatched (CQS): `ashlar-data-coordinator:request-update` only for
  *    records with changed derived fields (idempotent).
- * 5. Strict boundaries: Operates exclusively on `employees`, `projects`, and `tasks` within its own
- *    `this.dom` subtree. Zero `document.*` selectors/listeners, zero UI rendering.
+ * 5. Strict boundaries: Thin event mediator over `reconcileDeliveryRollups`. Operates exclusively on
+ *    `employees`, `projects`, and `tasks` within `this.dom`. Zero `document.*` calls.
  */
+import { storeIdFor } from '../models/persistence-model.js';
+import { reconcileDeliveryRollups } from '../models/delivery-model.js';
+
 (function () {
 	'use strict';
 
@@ -32,14 +35,6 @@
 	};
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
-	function computeWorkloadLevel(activeTasksCount) {
-		const count = Math.max(0, Math.trunc(Number(activeTasksCount) || 0));
-		if (count === 0) return 'Idle';
-		if (count <= 3) return 'Balanced';
-		if (count <= 6) return 'High';
-		return 'Overloaded';
-	}
-
 	function MeridianDeliveryRollups(dom) {
 		this.dom = dom;
 		defineAttrs(this, dom, ATTR_SPEC);
@@ -48,17 +43,14 @@
 		this._listeners = [];
 		this._pending = false;
 		this._chain = Promise.resolve();
-		this._inflight = [];
 
 		this._schedule = createBatcher(() => {
 			if (this._alive()) this._enqueue();
 		});
 
-		this._on('ashlar-data-coordinator:request-update', () => this._track(), true);
 		this._on('ashlar-data-store:created', (e) => this._onChange(e));
-		this._on('ashlar-data-store:updated', (e) => { this._ack(); this._onChange(e); });
+		this._on('ashlar-data-store:updated', (e) => this._onChange(e));
 		this._on('ashlar-data-store:deleted', (e) => this._onChange(e));
-		this._on('ashlar-data-store:mutation-error', () => this._ack());
 	}
 
 	Object.defineProperty(MeridianDeliveryRollups.prototype, 'settled', {
@@ -75,27 +67,15 @@
 		return Boolean(this.dom.closest('[data-meridian-demo-reset-busy]'));
 	};
 
-	MeridianDeliveryRollups.prototype._on = function (name, handler, useCapture) {
-		const cap = Boolean(useCapture);
+	MeridianDeliveryRollups.prototype._on = function (name, handler) {
 		const listener = (e) => {
 			if (!this._alive()) return;
 			if (e.target && typeof e.target.closest === 'function' && e.target.closest('[' + DOM_SELECTOR + ']') === this.dom) {
 				handler(e);
 			}
 		};
-		this.dom.addEventListener(name, listener, cap);
-		this._listeners.push([name, listener, cap]);
-	};
-
-	MeridianDeliveryRollups.prototype._track = function () {
-		let resolveFn;
-		const p = new Promise((r) => { resolveFn = r; });
-		p._resolve = resolveFn;
-		this._inflight.push(p);
-	};
-
-	MeridianDeliveryRollups.prototype._ack = function () {
-		if (this._inflight.length) this._inflight.shift()._resolve();
+		this.dom.addEventListener(name, listener);
+		this._listeners.push([name, listener]);
 	};
 
 	MeridianDeliveryRollups.prototype._onChange = function (e) {
@@ -106,8 +86,7 @@
 		this._schedule();
 	};
 
-	MeridianDeliveryRollups.prototype._drain = async function () {
-		while (this._inflight.length) await Promise.all(this._inflight.slice());
+	MeridianDeliveryRollups.prototype._drainStores = async function () {
 		const stores = [];
 		for (const el of this.dom.querySelectorAll('[data-ashlar-data-store]')) {
 			if (el.ashlarDataStore && el.ashlarDataStore.settled) stores.push(el.ashlarDataStore.settled);
@@ -119,12 +98,12 @@
 		const run = async () => {
 			this._pending = false;
 			if (!this._alive() || this._isResetting()) return;
-			await this._drain();
+			await this._drainStores();
 			if (!this._alive() || this._isResetting()) return;
 
-			const empStore = this.dom.querySelector('#employees')?.ashlarDataStore;
-			const prjStore = this.dom.querySelector('#projects')?.ashlarDataStore;
-			const tskStore = this.dom.querySelector('#tasks')?.ashlarDataStore;
+			const empStore = this.dom.querySelector('#' + storeIdFor('employees'))?.ashlarDataStore;
+			const prjStore = this.dom.querySelector('#' + storeIdFor('projects'))?.ashlarDataStore;
+			const tskStore = this.dom.querySelector('#' + storeIdFor('tasks'))?.ashlarDataStore;
 			if (!empStore || !prjStore || !tskStore) return;
 
 			const [empRes, prjRes, tskRes] = await Promise.all([
@@ -132,92 +111,30 @@
 				prjStore.getAll({}),
 				tskStore.getAll({})
 			]);
-			if (!this._alive()) return;
+			if (!this._alive() || this._isResetting()) return;
 
-			const today = new Date().toISOString().slice(0, 10);
+			const todayIso = new Date().toISOString().slice(0, 10);
+			const { taskPatches, projectPatches, employeePatches } = reconcileDeliveryRollups({
+				employees: empRes.data,
+				projects: prjRes.data,
+				tasks: tskRes.data
+			}, todayIso);
+
 			const tskCoord = this.dom.querySelector('[data-ashlar-data-coordinator="tasks"]');
 			const prjCoord = this.dom.querySelector('[data-ashlar-data-coordinator="projects"]');
 			const empCoord = this.dom.querySelector('[data-ashlar-data-coordinator="employees"]');
 
-			const tasksByProject = new Map();
-			const tasksByAssignee = new Map();
-
-			for (const tsk of tskRes.data) {
-				if (String(tsk.id).startsWith('_temp_')) continue;
-				const is_overdue = Boolean(tsk.status !== 'Completed' && tsk.due_date && tsk.due_date < today);
-				if (tsk.is_overdue !== is_overdue && tskCoord) {
-					dispatch(tskCoord, 'ashlar-data-coordinator:request-update', { id: tsk.id, data: { is_overdue } });
-				}
-				const effective = { ...tsk, is_overdue };
-				const pList = tasksByProject.get(tsk.project_id) || [];
-				pList.push(effective);
-				tasksByProject.set(tsk.project_id, pList);
-
-				if (tsk.assignee_id) {
-					const aList = tasksByAssignee.get(tsk.assignee_id) || [];
-					aList.push(effective);
-					tasksByAssignee.set(tsk.assignee_id, aList);
-				}
+			if (tskCoord) {
+				for (const patch of taskPatches) dispatch(tskCoord, 'ashlar-data-coordinator:request-update', patch);
+			}
+			if (prjCoord) {
+				for (const patch of projectPatches) dispatch(prjCoord, 'ashlar-data-coordinator:request-update', patch);
+			}
+			if (empCoord) {
+				for (const patch of employeePatches) dispatch(empCoord, 'ashlar-data-coordinator:request-update', patch);
 			}
 
-			const cleanProjects = prjRes.data.filter((p) => !String(p.id).startsWith('_temp_'));
-			for (const prj of cleanProjects) {
-				const pTasks = tasksByProject.get(prj.id) || [];
-				const tasks_count = pTasks.length;
-				const completed_tasks_count = pTasks.filter((t) => t.status === 'Completed').length;
-				const overdue_tasks_count = pTasks.filter((t) => t.is_overdue).length;
-				const progress = tasks_count === 0 ? 0 : Math.round((completed_tasks_count / tasks_count) * 100);
-
-				if (
-					prj.tasks_count !== tasks_count ||
-					prj.completed_tasks_count !== completed_tasks_count ||
-					prj.overdue_tasks_count !== overdue_tasks_count ||
-					prj.progress !== progress
-				) {
-					if (prjCoord) {
-						dispatch(prjCoord, 'ashlar-data-coordinator:request-update', {
-							id: prj.id,
-							data: { tasks_count, completed_tasks_count, overdue_tasks_count, progress }
-						});
-					}
-				}
-			}
-
-			for (const emp of empRes.data) {
-				if (String(emp.id).startsWith('_temp_')) continue;
-				const eTasks = tasksByAssignee.get(emp.id) || [];
-				const active_tasks_count = eTasks.filter((t) => t.status !== 'Completed').length;
-				const completed_tasks_count = eTasks.filter((t) => t.status === 'Completed').length;
-				const overdue_tasks_count = eTasks.filter((t) => t.is_overdue).length;
-
-				const projSet = new Set();
-				for (const prj of cleanProjects) {
-					if (prj.manager_id === emp.id) projSet.add(prj.id);
-				}
-				for (const tsk of eTasks) {
-					if (tsk.project_id) projSet.add(tsk.project_id);
-				}
-
-				const projects_count = projSet.size;
-				const workload_level = computeWorkloadLevel(active_tasks_count);
-
-				if (
-					emp.projects_count !== projects_count ||
-					emp.active_tasks_count !== active_tasks_count ||
-					emp.completed_tasks_count !== completed_tasks_count ||
-					emp.overdue_tasks_count !== overdue_tasks_count ||
-					emp.workload_level !== workload_level
-				) {
-					if (empCoord) {
-						dispatch(empCoord, 'ashlar-data-coordinator:request-update', {
-							id: emp.id,
-							data: { projects_count, active_tasks_count, completed_tasks_count, overdue_tasks_count, workload_level }
-						});
-					}
-				}
-			}
-
-			await this._drain();
+			await this._drainStores();
 		};
 		this._chain = this._chain.then(run, run);
 	};
@@ -226,21 +143,20 @@
 		let guard = 0;
 		do {
 			if (this._pending) await new Promise((r) => queueMicrotask(r));
-			await this._drain();
+			await this._drainStores();
 			await this._chain;
 			guard++;
-		} while ((this._pending || this._inflight.length > 0) && guard < 10);
-		await this._drain();
+		} while (this._pending && guard < 10);
+		await this._drainStores();
 	};
 
 	MeridianDeliveryRollups.prototype.destroy = function () {
 		if (this._destroyed) return;
 		this._destroyed = true;
-		for (const [name, listener, cap] of this._listeners) {
-			this.dom.removeEventListener(name, listener, cap);
+		for (const [name, listener] of this._listeners) {
+			this.dom.removeEventListener(name, listener);
 		}
 		this._listeners = [];
-		while (this._inflight.length) this._inflight.shift()._resolve();
 		delete this.dom[DOM_ATTRIBUTE];
 	};
 

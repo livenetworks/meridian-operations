@@ -75,13 +75,13 @@ test('Phase 2 Architecture: 10 api-connector + data-store pairs and 7 idiomatic 
 	const indexHtml = fs.readFileSync(INDEX_HTML, 'utf8');
 	const notificationsHtml = fs.readFileSync(NOTIFICATIONS_HTML, 'utf8');
 
-	// All 10 coordinators + stores + api-connectors declared outside #app-outlet
+	// All 10 coordinators + namespaced meridian_* stores + api-connectors declared outside #app-outlet
 	for (const entity of Object.keys(EXPECTED_COUNTS)) {
 		const coordRe = new RegExp(`data-ashlar-data-coordinator="${entity}"[^>]*id="${entity}-coordinator"`);
-		const storeRe = new RegExp(`<li\\s+data-ashlar-data-store[\\s\\S]*?id="${entity}"[\\s\\S]*?data-ashlar-data-store-stale="never"[\\s\\S]*?><\\/li>`);
+		const storeRe = new RegExp(`<li\\s+data-ashlar-data-store[\\s\\S]*?id="meridian_${entity}"[\\s\\S]*?data-ashlar-data-store-stale="never"[\\s\\S]*?><\\/li>`);
 		const connRe = new RegExp(`<li\\s+data-ashlar-api-connector[\\s\\S]*?data-ashlar-api-base-url="data"[\\s\\S]*?data-ashlar-api-path="\\/${entity}\\.json"\\s*><\\/li>`);
 		assert.match(indexHtml, coordRe, `Missing data-coordinator for ${entity}`);
-		assert.match(indexHtml, storeRe, `Missing data-store (stale="never") for ${entity}`);
+		assert.match(indexHtml, storeRe, `Missing namespaced data-store (id="meridian_${entity}", stale="never") for ${entity}`);
 		assert.match(indexHtml, connRe, `Missing api-connector pointing to data/${entity}.json`);
 	}
 
@@ -102,6 +102,8 @@ test('Phase 2 Architecture: 10 api-connector + data-store pairs and 7 idiomatic 
 			`${fileName} must be strictly subtree-scoped to this.dom (no document.* queries/listeners or createElement)`);
 		assert.equal(/\bwindow\.Meridian/.test(codeOnly), false,
 			`${fileName} must not pollute window with global Meridian singletons`);
+		assert.equal(/\.clearAll\s*\(/.test(codeOnly), false,
+			`${fileName} must never invoke global ashlarDataStore.clearAll() (preserve co-hosted app stores)`);
 	}
 
 	// Reset modal & authored HTML dictionaries (Zero Display Text in JS)

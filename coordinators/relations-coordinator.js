@@ -15,6 +15,8 @@
  * 5. Strict boundaries: Performs no IndexedDB writes, knows nothing about rollup formulas, modals, or toasts.
  *    Zero `document.*` selectors/listeners, zero hardcoded UI text in JS.
  */
+import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
+
 (function () {
 	'use strict';
 
@@ -96,8 +98,8 @@
 		this._listeners.push([name, listener, cap]);
 	};
 
-	MeridianRelations.prototype._store = function (name) {
-		const el = this.dom.querySelector('[data-ashlar-data-store]#' + name);
+	MeridianRelations.prototype._store = function (entity) {
+		const el = this.dom.querySelector('[data-ashlar-data-store]#' + storeIdFor(entity));
 		return (el && el.ashlarDataStore) ? el.ashlarDataStore : null;
 	};
 
@@ -149,7 +151,8 @@
 
 	MeridianRelations.prototype._attachAvailable = function () {
 		for (const el of this.dom.querySelectorAll('[data-ashlar-data-store]')) {
-			if (el.id) this._attach(el.id);
+			const entity = entityFromStoreId(el.id);
+			if (entity) this._attach(entity);
 		}
 	};
 
@@ -182,12 +185,13 @@
 	};
 
 	MeridianRelations.prototype._onReadyCapture = function (e) {
-		const entity = e && e.detail && e.detail.store;
-		this._attach(entity);
+		const entity = entityFromStoreId(e && e.detail && e.detail.store);
+		if (entity) this._attach(entity);
 	};
 
 	MeridianRelations.prototype._onReadyBubble = function (e) {
-		const entity = e && e.detail && e.detail.store;
+		const entity = entityFromStoreId(e && e.detail && e.detail.store);
+		if (!entity) return;
 		this._attach(entity);
 		if (this._index[entity]) {
 			this._hydrateOne(entity).then(() => this._queueDependents(entity));
@@ -197,14 +201,15 @@
 	MeridianRelations.prototype._onSynced = function (e) {
 		const detail = (e && e.detail) || {};
 		if (detail.meta && detail.meta.presenterRefresh) return;
-		if (this._index[detail.store]) {
-			this._hydrateOne(detail.store).then(() => this._queueDependents(detail.store));
+		const entity = entityFromStoreId(detail.store);
+		if (entity && this._index[entity]) {
+			this._hydrateOne(entity).then(() => this._queueDependents(entity));
 		}
 	};
 
 	MeridianRelations.prototype._onMutated = function (e, kind) {
 		const detail = (e && e.detail) || {};
-		const entity = detail.store;
+		const entity = entityFromStoreId(detail.store);
 		const map = entity && this._index[entity];
 		if (!map) return;
 
@@ -239,7 +244,7 @@
 			const coordEl = this.dom.querySelector('[data-ashlar-data-coordinator="' + dep + '"]');
 			if (coordEl) {
 				dispatch(coordEl, 'ashlar-data-store:synced', {
-					store: dep,
+					store: storeIdFor(dep),
 					added: 0,
 					deleted: 0,
 					changed: true,

@@ -48,8 +48,9 @@ npm start
 # (Optional with Laragon Apache + .htaccess):
 # → http://meridian-operations.test/
 
-# 4. Run unit tests
+# 4. Run unit tests and headless Chromium integration tests
 npm test
+npm run test:headless
 ```
 
 ---
@@ -60,7 +61,8 @@ npm test
 meridian-operations/
 ├── index.html               # Main SPA shell and declarative route templates
 ├── partials/                # External HTML partials (shell + modules + not-found)
-├── coordinators/            # Minimal event-driven IIFE coordinators
+├── models/                  # Pure stateless domain & rollup calculation models (zero DOM/IDB)
+├── coordinators/            # Thin event-driven Layer-2 Ashlar coordinators
 ├── scss/                    # Local Enterprise Edge styles (tokens & mixins from Ashlar)
 ├── assets/                  # Favicons and static assets
 ├── tests/                   # Unit tests for attributes, routes, and business rules
