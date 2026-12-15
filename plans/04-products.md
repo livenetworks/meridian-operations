@@ -1,36 +1,36 @@
-# Фаза 4 — Products & Product Categories модул
+# Phase 4 — Products & Product Categories Module
 
-> **Опсег на сесијата:** **Products** и посебните **Product Categories** записи (`/products`, `/products/:id`, `#product-modal`, `#category-modal`).
-
----
-
-## 1. Задолжителна MCP консултација пред работа
-
-Преку `ln-ashlar` MCP (`version: "next"`):
-- `get_component` и `get_markup`: `table`, `table-coordinator`, `tabs`, `options`, `form`, `validate`, `autosave`, `modal`, `confirm`, `search`, `filter`, `sort`, `number`, `status-badge`, `empty-state`.
+> **Session Scope:** **Products** and separate **Product Categories** records (`/products`, `/products/:id`, `#product-modal`, `#category-modal`).
 
 ---
 
-## 2. Податочни полиња (§4.3)
+## 1. Mandatory MCP Consultation Before Work
+
+Via `ln-ashlar` MCP (`version: "next"`):
+- `get_component` and `get_markup`: `table`, `table-coordinator`, `tabs`, `options`, `form`, `validate`, `autosave`, `modal`, `confirm`, `search`, `filter`, `sort`, `number`, `status-badge`, `empty-state`.
+
+---
+
+## 2. Data Fields (§4.3)
 
 - **Product Categories (`product_categories`):** `id`, `name` (required, unique), `code` (required), `description`.
-- **Products (`products`):** `id`, `name` (required), `sku` (required, **unique**), `category_id` (required → `product_categories`), `description`, `sale_price` (`>= 0`), `cost_price` (`>= 0`), `stock_qty` (integer `>= 0`), `min_stock_qty` (integer `>= 0`), `status` (`Active | Inactive | Discontinued`), пресметан `stock_state` (`in_stock | low_stock | out_of_stock`).
+- **Products (`products`):** `id`, `name` (required), `sku` (required, **unique**), `category_id` (required → `product_categories`), `description`, `sale_price` (`>= 0`), `cost_price` (`>= 0`), `stock_qty` (integer `>= 0`), `min_stock_qty` (integer `>= 0`), `status` (`Active | Inactive | Discontinued`), computed `stock_state` (`in_stock | low_stock | out_of_stock`).
 
 ---
 
-## 3. Имплементација и деловни правила (§7)
+## 3. Implementation and Business Rules (§7)
 
 1. **`partials/products/index.html`:**
-   - Hash-адресибилен `<section id="products-tabs" data-ashlar-tabs data-ashlar-tabs-default="catalog">`:
-     - **Tab 1 (`catalog`):** Табела на производи со search (`name`, `sku`), филтри по `category_id`, `status` (`Active`, `Inactive`, `Discontinued`), и `stock_state` (`In Stock`, `Low Stock`, `Out of Stock`) со hash зачувување; сортирање по име, SKU, цена, залиха; јасни статусни беџови за **Low Stock** (`0 < stock_qty <= min_stock_qty`, `.badge.warning`) и **Out of Stock** (`stock_qty === 0`, `.badge.error`), и индикација за `Inactive`/`Discontinued`.
-     - **Tab 2 (`categories`):** Посебна CRUD табела/листа за `product_categories` (`#category-modal`, креирање, измена, Two-Element `confirm` бришење со заштита доколку има производи во категоријата).
-   - `#product-modal`: Динамички `<select name="category_id" data-ashlar-options="product_categories">` со `data-ashlar-validate` и `data-ashlar-autosave="meridian-product-form"`.
+   - Hash-addressable `<section id="products-tabs" data-ashlar-tabs data-ashlar-tabs-default="catalog">`:
+     - **Tab 1 (`catalog`):** Products table with search (`name`, `sku`), filters by `category_id`, `status` (`Active`, `Inactive`, `Discontinued`), and `stock_state` (`In Stock`, `Low Stock`, `Out of Stock`) with hash persistence; sorting by name, SKU, price, stock; clear status badges for **Low Stock** (`0 < stock_qty <= min_stock_qty`, `.badge.warning`) and **Out of Stock** (`stock_qty === 0`, `.badge.error`), and indication for `Inactive`/`Discontinued`.
+     - **Tab 2 (`categories`):** Separate CRUD table/list for `product_categories` (`#category-modal`, create, edit, Two-Element `confirm` delete with protection if the category contains products).
+   - `#product-modal`: Dynamic `<select name="category_id" data-ashlar-options="product_categories">` with `data-ashlar-validate` and `data-ashlar-autosave="meridian-product-form"`.
 2. **`partials/products/detail.html` (`/products/:id`):**
-   - Основни податоци, категорија (од `product_categories`), маржа/набавна vs продажна цена (`data-ashlar-number`), залиха vs минимална количина со статусна индикација, и преглед на нарачки каде што се појавува производот (со приказ на историската `unit_price` од `order_items`).
-3. **Координација и деловни правила (`coordinators/products-coordinator.js`, документирано по §9.5):**
-   - **SKU уникатност:** Пред зачувување (`before-create` / `before-update` или `validate`), провери дали постои друг запис во `products` со ист `sku.trim().toLowerCase()`. Ако постои, откажи го записот и постави inline грешка на `sku` полето (`ashlar-validate:set-custom`).
-   - **Не-негативна залиха:** Осигурај `stock_qty >= 0` и `min_stock_qty >= 0`; автоматски пресметај `stock_state`: `stock_qty === 0 ? 'out_of_stock' : (stock_qty <= min_stock_qty ? 'low_stock' : 'in_stock')`.
-   - **Заштита при бришење:** Не дозволувај бришење категорија што содржи производи, ниту бришење производ што е референциран во постојни `order_items`.
-   - **Сценарио C:** При промена на име на производ се освежуваат каталогот и presenters (вклучително во `order_items` приказот); при промена на `sale_price` се менува само цената на производот, а **веќе зачуваните `order_items.unit_price` остануваат непроменети**.
-4. **Тестови (`tests/meridian-products.test.js` + headless Chrome):**
-   - Провери CRUD за категории и производи, одбивање дупликат SKU, блокирање `stock_qty < 0`, филтри за Low Stock / Out of Stock / Inactive, и Сценарио C (историската цена во постојна нарачка останува зачувана).
+   - Core details, category (from `product_categories`), margin/cost vs sale price (`data-ashlar-number`), stock vs minimum quantity with status indication, and an overview of orders containing the product (showing the historical `unit_price` from `order_items`).
+3. **Coordination and business rules (`coordinators/products-coordinator.js`, documented per §9.5):**
+   - **SKU uniqueness:** Before saving (`before-create` / `before-update` or `validate`), check whether another record exists in `products` with the same `sku.trim().toLowerCase()`. If so, cancel the save and set an inline error on the `sku` field (`ashlar-validate:set-custom`).
+   - **Non-negative stock:** Ensure `stock_qty >= 0` and `min_stock_qty >= 0`; automatically compute `stock_state`: `stock_qty === 0 ? 'out_of_stock' : (stock_qty <= min_stock_qty ? 'low_stock' : 'in_stock')`.
+   - **Deletion protection:** Disallow deleting a category that contains products, and disallow deleting a product referenced by existing `order_items`.
+   - **Scenario C:** Changing a product's name refreshes the catalog and presenters (including in the `order_items` display); changing `sale_price` updates only the product's price, while **already saved `order_items.unit_price` values remain unchanged**.
+4. **Tests (`tests/meridian-products.test.js` + headless Chrome):**
+   - Verify CRUD for categories and products, duplicate SKU rejection, blocking `stock_qty < 0`, filters for Low Stock / Out of Stock / Inactive, and Scenario C (historical price in an existing order remains preserved).

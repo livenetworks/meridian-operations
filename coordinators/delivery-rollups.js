@@ -2,17 +2,17 @@
  * Meridian Operations — Project Delivery & Workforce Rollups Coordinator (`data-meridian-delivery-rollups`)
  *
  * §9.5 Architectural Contract (5 Mandatory Points):
- * 1. Проблем што го решава: Ги одржува оперативните ролупи во поддрвото за испорака:
+ * 1. Problem it solves: Maintains operational rollups in the delivery subtree:
  *    `tasks.is_overdue` -> `projects.tasks_count|completed_tasks_count|overdue_tasks_count|progress`
- *    и `employees.projects_count|active_tasks_count|completed_tasks_count|overdue_tasks_count|workload_level` (Сценарио E).
- * 2. Зошто не е доволен декларативен HTML: Прогресот на проектот се пресметува исклучиво од
- *    задачите (нема рачно поле), а оптоварувањето на вработените зависи од активните (`!= Completed`) задачи.
- * 3. Настани што ги слуша (само во `#meridian-delivery-domain` `this.dom`):
+ *    and `employees.projects_count|active_tasks_count|completed_tasks_count|overdue_tasks_count|workload_level` (Scenario E).
+ * 2. Why declarative HTML is not enough: Project progress is computed exclusively from
+ *    tasks (no manual field), and employee workload depends on active (`!= Completed`) tasks.
+ * 3. Events listened to (only within `#meridian-delivery-domain` `this.dom`):
  *    `ashlar-data-store:created`, `ashlar-data-store:updated`, `ashlar-data-store:deleted`.
- * 4. Команди и настани што ги испраќа (CQS): `ashlar-data-coordinator:request-update` само за
- *    записи со променети изведени полиња (идемпотентно).
- * 5. Строги граници: Оперира исклучиво врз `employees`, `projects` и `tasks` во сопственото
- *    `this.dom` поддрво. Нула `document.*` селектори/слушатели, нула UI рендерирање.
+ * 4. Commands and events dispatched (CQS): `ashlar-data-coordinator:request-update` only for
+ *    records with changed derived fields (idempotent).
+ * 5. Strict boundaries: Operates exclusively on `employees`, `projects`, and `tasks` within its own
+ *    `this.dom` subtree. Zero `document.*` selectors/listeners, zero UI rendering.
  */
 (function () {
 	'use strict';

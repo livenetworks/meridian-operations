@@ -2,21 +2,21 @@
  * Meridian Operations — Local Persistence & Mapper Adapter (`data-meridian-local-persistence`)
  *
  * §9.5 Architectural Contract (5 Mandatory Points):
- * 1. Проблем што го решава: Регистрира нумерички egress мапери за 10-те stores и ги адаптира
- *    излезните write настани (`ashlar-api-connector:request-create|update|delete|query`) за
- *    статички `.json` хостинг, оставајќи ја `request-sync` хидратацијата 100% на нативниот `api-connector`.
- * 2. Зошто не е доволен декларативен HTML: На статички сервер (`data/*.json`), `GET` sync работи
- *    нативно преку `api-connector`, но `POST/PUT/DELETE` кон `.json` фајл би вратил `405` и би
- *    предизвикал optimistic rollback во `data-coordinator`.
- * 3. Настани што ги слуша (на `this.dom`): `ashlar-data-store:ready`, `ashlar-data-store:sync-error`,
- *    `ashlar-data-store:initialization-error`, `meridian-demo-reset:completed`, и во capture фаза:
+ * 1. Problem it solves: Registers numeric egress mappers for the 10 stores and adapts
+ *    outgoing write events (`ashlar-api-connector:request-create|update|delete|query`) for
+ *    static `.json` hosting, leaving `request-sync` hydration 100% to the native `api-connector`.
+ * 2. Why declarative HTML is not enough: On a static server (`data/*.json`), `GET` sync works
+ *    natively via `api-connector`, but `POST/PUT/DELETE` to a `.json` file would return `405` and
+ *    trigger an optimistic rollback in `data-coordinator`.
+ * 3. Events listened to (on `this.dom`): `ashlar-data-store:ready`, `ashlar-data-store:sync-error`,
+ *    `ashlar-data-store:initialization-error`, `meridian-demo-reset:completed`, and in capture phase:
  *    `ashlar-api-connector:request-query|request-create|request-update|request-delete|request-bulk-delete`,
- *    како и `ashlar-data-coordinator:request-*` за следење на `settled`.
- * 4. Команди и настани што ги испраќа (CQS): Стандардни конекторски одговори `ashlar-api-connector:created`
- *    (со што нативниот `data-coordinator` сам прави `_temp_*` -> `cus-033` id-swap!), `:updated`,
- *    `:deleted`, `:bulk-deleted` и известување `meridian-data:ready`.
- * 5. Строги граници: Не прави рачна хидратација, не пресметува ролупи, не пишува `activity_logs`,
- *    не управува со модали или тостови. Нула `document.*` повици, нула хардкодиран UI текст.
+ *    as well as `ashlar-data-coordinator:request-*` for tracking `settled`.
+ * 4. Commands and events dispatched (CQS): Standard connector responses `ashlar-api-connector:created`
+ *    (so native `data-coordinator` performs `_temp_*` -> `cus-033` id-swap itself!), `:updated`,
+ *    `:deleted`, `:bulk-deleted`, and the `meridian-data:ready` notification.
+ * 5. Strict boundaries: Performs no manual hydration, computes no rollups, writes no `activity_logs`,
+ *    and manages no modals or toasts. Zero `document.*` calls, zero hardcoded UI text.
  */
 (function () {
 	'use strict';

@@ -1,79 +1,79 @@
 # Meridian Operations — Ashlar Demo Application
 
-> **Meridian Operations** е референтна **Enterprise Operations Management System** демо-апликација за **[Ashlar (`@livenetworks/ashlar`)](https://ashlar.software/)** ([`livenetworks/ln-ashlar`](https://github.com/livenetworks/ln-ashlar)), создадена да демонстрира како комплексни, долготрајни B2B деловни апликации се градат со Ashlar DOM-first архитектурата без SPA JavaScript framework-ови.
+> **Meridian Operations** is a reference **Enterprise Operations Management System** demo application for **[Ashlar (`@livenetworks/ashlar`)](https://ashlar.software/)** ([`livenetworks/ln-ashlar`](https://github.com/livenetworks/ln-ashlar)), built to demonstrate how complex, long-lived B2B business applications are constructed with the Ashlar DOM-first architecture without SPA JavaScript frameworks.
 
 ---
 
-## Зошто постои ова демо?
+## Why Does This Demo Exist?
 
-Оваа апликација демонстрира реални деловни текови со **Ashlar 3.0 (`Enterprise Edge` · `Light` · `Compact`)**:
+This application demonstrates real-world business workflows with **Ashlar 3.0 (`Enterprise Edge` · `Light` · `Compact`)**:
 
-- **Декларативен HTML + SPA навигација:** `include` и `router` управуваат со постојан app shell (`data-ashlar-route-keep` header, sidebar, notifications) и route outlet (`#app-outlet`) со History API и deep-link URL рути.
-- **Compound `#hash` состојба и форми:** hash deep-linking за модали (`#system-info-modal`, `#...-modal:id`) и табови (`#...-tabs:panel`), search/filter/sort преку hash, `validate` и `autosave` на форми.
-- **Локален податочен слој (IndexedDB):** `data-store` и `data-coordinator` ги чуваат податоците локално, одржуваат конзистентност низ модулите без reload и овозможуваат целосен Demo Reset.
-- **Минимален JavaScript:** само мали, event-driven IIFE координатори каде што деловните правила ги надминуваат декларативните можности на компонентите.
-
----
-
-## Бизнис домен и модули
-
-Meridian Operations моделира B2B компанија за дистрибуција на производи и деловни услуги преку **8 поврзани модули** и **10 релациони ентитети** (990 почетни записи):
-
-1. **Dashboard (`/`)** — Реални KPI бројки, приходи по месеци, статус на нарачки/проекти, топ клиенти, ниска залиха и последни активности.
-2. **Customers (`/customers`, `/customers/:id`)** — Корпоративни клиенти, кредитни лимити, историја на нарачки, побарувања и заштита при бришење.
-3. **Products (`/products`, `/products/:id`)** — Каталог на производи и одделни категории, уникатен SKU, следење на залиха и историски цени во нарачки.
-4. **Orders (`/orders`, `/orders/new`, `/orders/:id`, `/orders/:id/edit`)** — Нарачки со динамички ставки (`repeater`), пресметки, правила за `Suspended` клиенти и статуси.
-5. **Payments (`/payments`, `/payments/:id`)** — Евиденција на плаќања поврзани со нарачки, заштита од прекумерно плаќање и `Refunded` влијание врз салдото.
-6. **Employees (`/employees`, `/employees/:id`)** — Директориум на вработени, менаџмент хиерархија, доделени проекти/задачи и работно оптоварување.
-7. **Projects & Tasks (`/projects`, `/projects/:id`)** — Проекти, задачи, доделување вработени, рокови и прогрес пресметан од задачите.
-8. **Reports (`/reports`)** — 8 извештаи базирани врз истите IndexedDB податоци како останатите модули.
+- **Declarative HTML + SPA Navigation:** `include` and `router` manage a persistent app shell (`data-ashlar-route-keep` header, sidebar, notifications) and route outlet (`#app-outlet`) with the History API and deep-link URL routes.
+- **Compound `#hash` State & Forms:** Hash deep-linking for modals (`#system-info-modal`, `#...-modal:id`) and tabs (`#...-tabs:panel`), search/filter/sort via hash, `validate`, and `autosave` on forms.
+- **Local Data Layer (IndexedDB):** `data-store` and `data-coordinator` persist data locally, maintain consistency across modules without reloads, and support a full Demo Reset.
+- **Minimal JavaScript:** Only small, event-driven IIFE coordinators where business rules go beyond the declarative capabilities of the components.
 
 ---
 
-## Инсталација и локално стартување
+## Business Domain & Modules
 
-Предуслов: [Node.js](https://nodejs.org/) v20+ и соседниот `@livenetworks/ashlar` пакет (`../ln-ashlar`, референциран преку `"@livenetworks/ashlar": "file:../ln-ashlar"`).
+Meridian Operations models a B2B product distribution and business services company across **8 interconnected modules** and **10 relational entities** (990 initial records):
+
+1. **Dashboard (`/`)** — Live KPI metrics, monthly revenue, order/project status, top customers, low stock alerts, and recent activity.
+2. **Customers (`/customers`, `/customers/:id`)** — Corporate customers, credit limits, order history, receivables, and delete protection.
+3. **Products (`/products`, `/products/:id`)** — Product catalog and separate categories, unique SKU, stock tracking, and historical prices in orders.
+4. **Orders (`/orders`, `/orders/new`, `/orders/:id`, `/orders/:id/edit`)** — Orders with dynamic line items (`repeater`), calculations, rules for `Suspended` customers, and statuses.
+5. **Payments (`/payments`, `/payments/:id`)** — Payment records linked to orders, overpayment protection, and `Refunded` impact on balance.
+6. **Employees (`/employees`, `/employees/:id`)** — Employee directory, management hierarchy, assigned projects/tasks, and workload.
+7. **Projects & Tasks (`/projects`, `/projects/:id`)** — Projects, tasks, employee assignments, deadlines, and progress computed from tasks.
+8. **Reports (`/reports`)** — 8 reports based on the same IndexedDB data as the other modules.
+
+---
+
+## Installation & Local Startup
+
+Prerequisites: [Node.js](https://nodejs.org/) v20+ and the sibling `@livenetworks/ashlar` package (`../ln-ashlar`, referenced via `"@livenetworks/ashlar": "file:../ln-ashlar"`).
 
 ```bash
-# 1. Инсталирај зависности (повлекува @livenetworks/ashlar од ../ln-ashlar)
+# 1. Install dependencies (pulls @livenetworks/ashlar from ../ln-ashlar)
 npm install
 
-# 2. Копирај ги Ashlar dist пакетите и компајлирај dist/app.css од scss/main.scss
+# 2. Copy Ashlar dist packages and compile dist/app.css from scss/main.scss
 npm run build
 
-# 3. Стартувај локален Node сервер со SPA deep-link поддршка
+# 3. Start local Node server with SPA deep-link support
 npm start
 # → http://127.0.0.1:3000/
 
-# (Опционално со Laragon Apache + .htaccess):
+# (Optional with Laragon Apache + .htaccess):
 # → http://meridian-operations.test/
 
-# 4. Пушти unit тестови
+# 4. Run unit tests
 npm test
 ```
 
 ---
 
-## Структура на проектот и план за развој
+## Project Structure & Development Plan
 
 ```text
 meridian-operations/
-├── index.html               # Главен SPA shell и декларативни route шаблони
-├── partials/                # Надворешни HTML partials (shell + модули + not-found)
-├── coordinators/            # Минимални event-driven IIFE координатори
-├── scss/                    # Локални Enterprise Edge стилови (tokens & mixins од Ashlar)
-├── assets/                  # Фавикони и статички средства
-├── tests/                   # Unit тестови за атрибути, рути и бизнис правила
-├── plans/                   # План по фази (00-MASTER-PLAN + Фази 2–11)
-├── build.mjs                # Sync на @livenetworks/ashlar/dist + SCSS build
-├── server.mjs               # Статичен Node HTTP сервер со SPA fallback
+├── index.html               # Main SPA shell and declarative route templates
+├── partials/                # External HTML partials (shell + modules + not-found)
+├── coordinators/            # Minimal event-driven IIFE coordinators
+├── scss/                    # Local Enterprise Edge styles (tokens & mixins from Ashlar)
+├── assets/                  # Favicons and static assets
+├── tests/                   # Unit tests for attributes, routes, and business rules
+├── plans/                   # Phased plan (00-MASTER-PLAN + Phases 2–11)
+├── build.mjs                # Sync @livenetworks/ashlar/dist + SCSS build
+├── server.mjs               # Static Node HTTP server with SPA fallback
 └── package.json
 ```
 
-Деталната спецификација за преостанатите фази (Фази 2–11) е зачувана во [`plans/00-MASTER-PLAN.md`](./plans/00-MASTER-PLAN.md).
+The detailed specification for the phases (Phases 2–11) is stored in [`plans/00-MASTER-PLAN.md`](./plans/00-MASTER-PLAN.md).
 
 ---
 
-## Лиценца
+## License
 
-Референтна демо-апликација за [@livenetworks/ashlar](https://github.com/livenetworks/ln-ashlar) (GPL-3.0-or-later).
+Reference demo application for [@livenetworks/ashlar](https://github.com/livenetworks/ln-ashlar) (GPL-3.0-or-later).

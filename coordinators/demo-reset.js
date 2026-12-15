@@ -2,17 +2,17 @@
  * Meridian Operations — Demo Reset UI Coordinator (`data-meridian-demo-reset`)
  *
  * §9.5 Architectural Contract (5 Mandatory Points):
- * 1. Проблем што го решава: Го поврзува потврдниот модал `#reset-demo-modal` со нативниот Ashlar
- *    sync механизам (`clearAll()` + `ashlar-data-store:request-force-sync` кон `api-connector`),
- *    ги чисти `autosave` драфтовите, го затвора модалот и прикажува тост порака од HTML речникот.
- * 2. Зошто не е доволен декларативен HTML: Бришењето на целата IndexedDB база и повторното
- *    вчитување на 10-те `.json` ентитети преку `api-connector` е високо-ризична асинхрона операција.
- * 3. Настани што ги слуша (на `this.dom`): `submit` (од `#reset-demo-modal form`), и привремено
- *    за време на ресет: `ashlar-data-store:ready` и `ashlar-data-store:sync-error`.
- * 4. Команди и настани што ги испраќа (CQS): `ashlar-data-store:request-force-sync`,
+ * 1. Problem it solves: Connects the `#reset-demo-modal` confirmation modal to the native Ashlar
+ *    sync mechanism (`clearAll()` + `ashlar-data-store:request-force-sync` to `api-connector`),
+ *    clears `autosave` drafts, closes the modal, and shows a toast message from the HTML dictionary.
+ * 2. Why declarative HTML is not enough: Clearing the entire IndexedDB database and reloading
+ *    the 10 `.json` entities via `api-connector` is a high-risk asynchronous operation.
+ * 3. Events listened to (on `this.dom`): `submit` (from `#reset-demo-modal form`), and temporarily
+ *    during reset: `ashlar-data-store:ready` and `ashlar-data-store:sync-error`.
+ * 4. Commands and events dispatched (CQS): `ashlar-data-store:request-force-sync`,
  *    `ashlar-modal:request-close`, `ashlar-toast:enqueue`, `meridian-demo-reset:completed`.
- * 5. Строги граници: Не парсира JSON, не знае за шемите на ентитетите, ролупите или presenters.
- *    Нула `document.*` повици, нула хардкодиран UI текст во JS.
+ * 5. Strict boundaries: Does not parse JSON, has no knowledge of entity schemas, rollups, or presenters.
+ *    Zero `document.*` calls, zero hardcoded UI text in JS.
  */
 (function () {
 	'use strict';

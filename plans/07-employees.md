@@ -1,39 +1,39 @@
-# Фаза 7 — Employees модул
+# Phase 7 — Employees Module
 
-> **Опсег на сесијата:** **Employees** (`/employees`, `/employees/:id`, `#employee-modal`).
-
----
-
-## 1. Задолжителна MCP консултација пред работа
-
-Преку `ln-ashlar` MCP (`version: "next"`):
-- `get_component` и `get_markup`: `table`, `table-coordinator`, `options`, `form`, `validate`, `autosave`, `modal`, `confirm`, `tabs`, `date`, `obfuscator`, `progress`, `empty-state`.
+> **Session Scope:** **Employees** (`/employees`, `/employees/:id`, `#employee-modal`).
 
 ---
 
-## 2. Податочни полиња (§4.7)
+## 1. Mandatory MCP Consultation Before Work
 
-- **Полиња:** `id`, `full_name` (required), `position` (required), `department` (required), `email` (required; `data-ashlar-obfuscator` во прикази), `phone` (`data-ashlar-obfuscator` во прикази), `hire_date`, `status` (`Active | Inactive | On Leave`), `manager_id` (self-referencing → `employees`, nullable).
-- **Изведени полиња за оптоварување (§7):** `projects_count` (доделени проекти како менаџер или учесник преку задачи), `active_tasks_count` (само задачи со статус `!= 'Completed'`), `completed_tasks_count`, `overdue_tasks_count`, `workload_level` (`Idle | Balanced | High | Overloaded` пресметано од `active_tasks_count`).
+Via `ln-ashlar` MCP (`version: "next"`):
+- `get_component` and `get_markup`: `table`, `table-coordinator`, `options`, `form`, `validate`, `autosave`, `modal`, `confirm`, `tabs`, `date`, `obfuscator`, `progress`, `empty-state`.
 
 ---
 
-## 3. Имплементација
+## 2. Data Fields (§4.7)
+
+- **Fields:** `id`, `full_name` (required), `position` (required), `department` (required), `email` (required; `data-ashlar-obfuscator` in views), `phone` (`data-ashlar-obfuscator` in views), `hire_date`, `status` (`Active | Inactive | On Leave`), `manager_id` (self-referencing → `employees`, nullable).
+- **Derived Workload Fields (§7):** `projects_count` (assigned projects as manager or participant via tasks), `active_tasks_count` (only tasks with status `!= 'Completed'`), `completed_tasks_count`, `overdue_tasks_count`, `workload_level` (`Idle | Balanced | High | Overloaded` calculated from `active_tasks_count`).
+
+---
+
+## 3. Implementation
 
 1. **`partials/employees/index.html` (`/employees`):**
-   - Директориум на вработени (`table` + `table-coordinator` поврзана со `employees` store), пребарување по име/позиција/оддел, hash-адресибилни филтри по `department` и `status` (`Active`, `Inactive`, `On Leave`), сортирање по име, датум на вработување и `active_tasks_count`.
-   - Визуелен индикатор за оптоварување (`active_tasks_count` + `workload_level` badge / `progress`) за секој вработен (покривајќи ги вработените без задачи vs вработен со многу активни задачи).
-   - `#employee-modal` (`<form data-ashlar-validate data-ashlar-autosave="meridian-employee-form">`) со динамички `<select name="manager_id" data-ashlar-options="employees">` (со опција `None / Top-level`).
+   - Employee directory (`table` + `table-coordinator` connected to the `employees` store), search by name/position/department, hash-addressable filters by `department` and `status` (`Active`, `Inactive`, `On Leave`), sorting by name, hire date, and `active_tasks_count`.
+   - Visual workload indicator (`active_tasks_count` + `workload_level` badge / `progress`) for each employee (covering employees with no tasks vs an employee with many active tasks).
+   - `#employee-modal` (`<form data-ashlar-validate data-ashlar-autosave="meridian-employee-form">`) with dynamic `<select name="manager_id" data-ashlar-options="employees">` (with a `None / Top-level` option).
 2. **`partials/employees/detail.html` (`/employees/:id`):**
-   - Профил картичка (позиција, оддел, статус, менаџер линк `/employees/{{manager_id}}`, обфускиран е-маил и телефон, `<time data-ashlar-date>` за `hire_date`).
-   - KPI лента: `Active Tasks`, `Overdue Tasks`, `Completed Tasks`, `Assigned Projects`, `Workload Level`.
+   - Profile card (position, department, status, manager link `/employees/{{manager_id}}`, obfuscated email and phone, `<time data-ashlar-date>` for `hire_date`).
+   - KPI bar: `Active Tasks`, `Overdue Tasks`, `Completed Tasks`, `Assigned Projects`, `Workload Level`.
    - `<section id="employee-tabs" data-ashlar-tabs data-ashlar-tabs-default="tasks">`:
-     - **Tasks:** задачи доделени на овој вработен (активни и завршени, со линк до `/projects/:id` и ознака за рок).
-     - **Projects:** проекти каде што вработениот е Project Manager или има доделени задачи.
-     - **Overview & Direct Reports:** директно подредени вработени (ако е менаџер).
-     - **Activity:** последни активности.
-3. **Деловни правила:**
-   - Вработен не може да биде свој сопствен менаџер (`manager_id !== id`), ниту да се направи 2-чекорен циклус во менаџмент хиерархијата.
-   - Не дозволувај бришење вработен што раководи со активен проект или има доделени задачи без прво префрлање (Two-Element `confirm` со заштита и јасна порака од речникот).
-4. **Тестови (`tests/meridian-employees.test.js` + headless Chrome):**
-   - CRUD операции на вработен, проверка на менаџер релација (`manager_name`), приказ на вработен без доделени задачи vs со активни/завршени задачи, детални табови со URL hash и reload перзистенција.
+     - **Tasks:** tasks assigned to this employee (active and completed, with link to `/projects/:id` and due date indicator).
+     - **Projects:** projects where the employee is Project Manager or has assigned tasks.
+     - **Overview & Direct Reports:** directly reporting employees (if manager).
+     - **Activity:** recent activities.
+3. **Business Rules:**
+   - An employee cannot be their own manager (`manager_id !== id`), nor can a 2-step cycle be created in the management hierarchy.
+   - Do not allow deleting an employee who manages an active project or has assigned tasks without reassigning first (Two-Element `confirm` with protection and a clear message from the dictionary).
+4. **Tests (`tests/meridian-employees.test.js` + headless Chrome):**
+   - Employee CRUD operations, verification of manager relation (`manager_name`), display of an employee with no assigned tasks vs with active/completed tasks, detail tabs with URL hash and reload persistence.

@@ -1,20 +1,20 @@
 # Meridian Operations — Project Rules for AI Agents
 
-> Овој проект е референтна Enterprise демо-апликација изградена врз **`@livenetworks/ashlar`** (DOM-first frontend библиотека). Целосниот план по фази се наоѓа во [`plans/00-MASTER-PLAN.md`](./plans/00-MASTER-PLAN.md).
+> This project is a reference Enterprise demo application built on **`@livenetworks/ashlar`** (a DOM-first frontend library). The full phased plan is located in [`plans/00-MASTER-PLAN.md`](./plans/00-MASTER-PLAN.md).
 
-## 1. Задолжителна дисциплина по фази
-- Работи **строго една фаза / еден модул по сесија** според редоследот во `plans/02-data-layer.md` .. `plans/11-final-verification-and-cleanup.md`.
-- По завршување на договорената фаза, верификувај сè, прикажи структуриран македонски извештај (имплементирано, користени Ashlar компоненти, консултирани MCP документации, извршени тестови, преостанати прашања) и **застани**.
+## 1. Mandatory Phased Discipline
+- Work **strictly one phase / one module per session** following the order in `plans/02-data-layer.md` .. `plans/11-final-verification-and-cleanup.md`.
+- After completing the agreed phase, verify everything, present a structured report (implemented items, Ashlar components used, consulted MCP docs, executed tests, remaining questions), and **stop**.
 
-## 2. Секогаш консултирај го `ln-ashlar` MCP пред UI имплементација
-- Пред креирање/измена на HTML markup или координатори, консултирај `ln-ashlar` MCP (`get_component`, `get_markup`, `get_attribute`, `get_events`, `get_doctrine`, `version: "next"`).
-- Не измислувај компоненти, `data-ashlar-*` атрибути, настани или прототипски методи. Секој `data-ashlar-*` атрибут мора да постои во `@livenetworks/ashlar`'s `VALID_ATTRIBUTES`.
+## 2. Always Consult `ln-ashlar` MCP Before UI Implementation
+- Before creating or modifying HTML markup or coordinators, consult `ln-ashlar` MCP (`get_component`, `get_markup`, `get_attribute`, `get_events`, `get_doctrine`, `version: "next"`).
+- Do not invent components, `data-ashlar-*` attributes, events, or prototype methods. Every `data-ashlar-*` attribute must exist in `@livenetworks/ashlar`'s `VALID_ATTRIBUTES`.
 
-## 3. Ashlar DOM-First & Трислојна архитектура
-- **HTML е апликацијата:** UI структурите стојат во `<template data-ashlar-template="...">` + `fill()`, `table`, `list`. Забрането е градење DOM стебла со `createElement` во JS.
-- **Контролна површина на атрибути + Hash & Autosave:** Имплементирај URL hash deep-linking за модали (`#modal-id`, `#modal-id:id`), табови (`#tabs-id:panel`), и search/filter/sort (`data-ashlar-hash`), како и `data-ashlar-autosave` на форми каде што има смисла.
-- **Минимални Custom Coordinators:** Не создавај сопствен router, data store или state framework. Координатори се додаваат само каде што реално се потребни, како мали event-driven IIFE модули документирани со 5-те §9.5 точки, со строго Command & Query Separation (`ashlar-data-coordinator:request-*` / `setAttribute` за мутации).
-- **Zero Display Text in JS:** Забранет е хардкодиран UI текст во JavaScript. Сите пораки/етикети стојат во HTML преку `<ul hidden><li ...-dict="...">` (`buildDict`) или користат `Intl`.
-- **Безбедност и пристапност:** Јавните e-mail (`mailto:`) и телефонски (`tel:`) контакти користат `data-ashlar-obfuscator`. Single-item ниско-ризични акции користат Two-Element `data-ashlar-confirm`; масовни/високо-ризични акции (на пр. Demo Reset) користат `modal`.
-- **Дизајн и SCSS:** Enterprise Edge (`light` / `compact`), нула raw hex бои (`#fff`, `#000` се забранети), исклучиво `@use 'theme/config/mixins' as *;` и Ashlar токени.
-- **Глобални Ashlar правила:** Не користи browser subagent-и за верификација; за локална проверка на демо-серверот користи `tests/` и `puppeteer-core` скрипти. Не менувај фајлови во `../ln-ashlar` освен ако експлицитно не се договори.
+## 3. Ashlar DOM-First & Three-Layer Architecture
+- **HTML is the application:** UI structures live in `<template data-ashlar-template="...">` + `fill()`, `table`, `list`. Building DOM trees with `createElement` in JS is forbidden.
+- **Attribute Control Surface + Hash & Autosave:** Implement URL hash deep-linking for modals (`#modal-id`, `#modal-id:id`), tabs (`#tabs-id:panel`), and search/filter/sort (`data-ashlar-hash`), as well as `data-ashlar-autosave` on forms where appropriate.
+- **Minimal Custom Coordinators:** Do not create a custom router, data store, or state framework. Coordinators are added only where genuinely needed, as small event-driven IIFE modules documented with the 5 §9.5 points, with strict Command & Query Separation (`ashlar-data-coordinator:request-*` / `setAttribute` for mutations).
+- **Zero Display Text in JS:** Hardcoded UI text in JavaScript is forbidden. All messages/labels live in HTML via `<ul hidden><li ...-dict="...">` (`buildDict`) or use `Intl`.
+- **Security & Accessibility:** Public email (`mailto:`) and phone (`tel:`) contacts use `data-ashlar-obfuscator`. Single-item low-risk actions use Two-Element `data-ashlar-confirm`; bulk/high-risk actions (e.g., Demo Reset) use `modal`.
+- **Design & SCSS:** Enterprise Edge (`light` / `compact`), zero raw hex colors (`#fff`, `#000` are forbidden), exclusively `@use 'theme/config/mixins' as *;` and Ashlar tokens.
+- **Global Ashlar Rules:** Do not use browser subagents for verification; for local verification of the demo server use `tests/` and `puppeteer-core` scripts. Do not modify files in `../ln-ashlar` unless explicitly agreed.

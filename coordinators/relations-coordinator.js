@@ -2,18 +2,18 @@
  * Meridian Operations — Relational Presenters Coordinator (`data-meridian-relations`)
  *
  * §9.5 Architectural Contract (5 Mandatory Points):
- * 1. Проблем што го решава: Ги регистрира виртуелните релациони полиња (`setPresenters`) на
- *    stores што имаат надворешни клучеви (`category_name`, `customer_name`, `product_name`,
- *    `order_number`, `manager_name`, `project_name`, `assignee_name`, `actor_name`) и каскадно
- *    ги освежува врзаните прикази при промена на референциран запис (Сценарија A и C).
- * 2. Зошто не е доволен декларативен HTML: `data-store` извршува `decorateRecords` синхроно по
- *    store, па вкрстеното поврзување меѓу братски stores бара медијатор на заедничкото поддрво.
- * 3. Настани што ги слуша (на `this.dom`): `ashlar-data-store:ready` (capture & bubble),
+ * 1. Problem it solves: Registers virtual relational fields (`setPresenters`) on
+ *    stores that have foreign keys (`category_name`, `customer_name`, `product_name`,
+ *    `order_number`, `manager_name`, `project_name`, `assignee_name`, `actor_name`) and cascades
+ *    refreshes to bound views when a referenced record changes (Scenarios A and C).
+ * 2. Why declarative HTML is not enough: `data-store` executes `decorateRecords` synchronously per
+ *    store, so cross-linking between sibling stores requires a mediator on the shared subtree.
+ * 3. Events listened to (on `this.dom`): `ashlar-data-store:ready` (capture & bubble),
  *    `ashlar-data-store:loaded`, `ashlar-data-store:synced`, `ashlar-data-store:created`,
  *    `ashlar-data-store:updated`, `ashlar-data-store:deleted`, `meridian-data:ready`, `meridian-demo-reset:completed`.
- * 4. Команди и настани што ги испраќа (CQS): `ashlar-data-store:synced` со `meta: { presenterRefresh: true }`.
- * 5. Строги граници: Не прави никакви записи во IndexedDB, не знае за ролуп формули, модали или тостови.
- *    Нула `document.*` селектори/слушатели, нула хардкодиран UI текст во JS.
+ * 4. Commands and events dispatched (CQS): `ashlar-data-store:synced` with `meta: { presenterRefresh: true }`.
+ * 5. Strict boundaries: Performs no IndexedDB writes, knows nothing about rollup formulas, modals, or toasts.
+ *    Zero `document.*` selectors/listeners, zero hardcoded UI text in JS.
  */
 (function () {
 	'use strict';

@@ -2,18 +2,18 @@
  * Meridian Operations — Commercial & Ledger Rollups Coordinator (`data-meridian-ledger-rollups`)
  *
  * §9.5 Architectural Contract (5 Mandatory Points):
- * 1. Проблем што го решава: Ги одржува финансиските и сметководствените ролупи во комерцијалното
- *    поддрво (`order_items.line_total` -> `orders.items_count|subtotal|tax|total|paid_amount|refunded_amount|outstanding_amount|payment_status`
- *    -> `customers.orders_count|active_orders_count|total_ordered|total_paid|open_receivables`) за Сценарија B и D.
- * 2. Зошто не е доволен декларативен HTML: Вкупните износи, ДДВ (18%), наплатените средства
- *    (само `Completed` плаќања) и отворените побарувања (исклучувајќи `Cancelled` нарачки) мора
- *    да се перзистирани во IndexedDB за сортирање, филтрирање, Dashboard и Reports.
- * 3. Настани што ги слуша (само во `#meridian-ledger-domain` `this.dom`):
+ * 1. Problem it solves: Maintains financial and accounting rollups in the commercial
+ *    subtree (`order_items.line_total` -> `orders.items_count|subtotal|tax|total|paid_amount|refunded_amount|outstanding_amount|payment_status`
+ *    -> `customers.orders_count|active_orders_count|total_ordered|total_paid|open_receivables`) for Scenarios B and D.
+ * 2. Why declarative HTML is not enough: Totals, VAT (18%), collected funds
+ *    (`Completed` payments only), and open receivables (excluding `Cancelled` orders) must
+ *    be persisted in IndexedDB for sorting, filtering, Dashboard, and Reports.
+ * 3. Events listened to (only within `#meridian-ledger-domain` `this.dom`):
  *    `ashlar-data-store:created`, `ashlar-data-store:updated`, `ashlar-data-store:deleted`.
- * 4. Команди и настани што ги испраќа (CQS): `ashlar-data-coordinator:request-update` само за
- *    записи со променети изведени бројки (идемпотентно).
- * 5. Строги граници: Оперира исклучиво врз `customers`, `orders`, `order_items` и `payments` во
- *    сопственото `this.dom` поддрво. Нула `document.*` селектори/слушатели, нула UI рендерирање.
+ * 4. Commands and events dispatched (CQS): `ashlar-data-coordinator:request-update` only for
+ *    records with changed derived figures (idempotent).
+ * 5. Strict boundaries: Operates exclusively on `customers`, `orders`, `order_items`, and `payments` within
+ *    its own `this.dom` subtree. Zero `document.*` selectors/listeners, zero UI rendering.
  */
 (function () {
 	'use strict';

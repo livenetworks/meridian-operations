@@ -2,18 +2,18 @@
  * Meridian Operations — Catalog Rollups Coordinator (`data-meridian-catalog-rollups`)
  *
  * §9.5 Architectural Contract (5 Mandatory Points):
- * 1. Проблем што го решава: Ги одржува изведените полиња во каталошкото поддрво:
- *    `products.stock_state` (`in_stock | low_stock | out_of_stock`) и
- *    `product_categories.products_count` (вкупно производи по категорија).
- * 2. Зошто не е доволен декларативен HTML: `filter` и `sort` во `data-store` работат врз
- *    зачуваните IndexedDB полиња пред `setPresenters`, па `stock_state` и `products_count`
- *    мора да се перзистирани и синхронизирани при секоја промена на залиха или категорија.
- * 3. Настани што ги слуша (само во `#meridian-catalog-domain` `this.dom`):
+ * 1. Problem it solves: Maintains derived fields in the catalog subtree:
+ *    `products.stock_state` (`in_stock | low_stock | out_of_stock`) and
+ *    `product_categories.products_count` (total products per category).
+ * 2. Why declarative HTML is not enough: `filter` and `sort` in `data-store` operate on
+ *    persisted IndexedDB fields before `setPresenters`, so `stock_state` and `products_count`
+ *    must be persisted and synchronized on every stock or category change.
+ * 3. Events listened to (only within `#meridian-catalog-domain` `this.dom`):
  *    `ashlar-data-store:created`, `ashlar-data-store:updated`, `ashlar-data-store:deleted`.
- * 4. Команди и настани што ги испраќа (CQS): `ashlar-data-coordinator:request-update`
- *    исклучиво за записи чија пресметана вредност се разликува од зачуваната (идемпотентно).
- * 5. Строги граници: Оперира строго над `product_categories` и `products` во сопственото `this.dom`.
- *    Не пристапува кон нарачки, плаќања, проекти, модали или тостови. Нула `document.*` повици.
+ * 4. Commands and events dispatched (CQS): `ashlar-data-coordinator:request-update`
+ *    exclusively for records whose computed value differs from the stored value (idempotent).
+ * 5. Strict boundaries: Operates strictly on `product_categories` and `products` within its own `this.dom`.
+ *    Does not access orders, payments, projects, modals, or toasts. Zero `document.*` calls.
  */
 (function () {
 	'use strict';

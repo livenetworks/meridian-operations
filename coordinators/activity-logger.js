@@ -2,17 +2,17 @@
  * Meridian Operations — Audit Trail & Activity Logger Coordinator (`data-meridian-activity-logger`)
  *
  * §9.5 Architectural Contract (5 Mandatory Points):
- * 1. Проблем што го решава: Следи промени врз авторските бизнис-полиња низ 9-те доменски stores и
- *    автоматски запишува ревизиски траги во `activity_logs` користејќи шаблони од локален HTML речник.
- * 2. Зошто не е доволен декларативен HTML: `data-store` е ортогонален кон други stores и не
- *    генерира ревизиски логови сам по себе.
- * 3. Настани што ги слуша (на `this.dom`): `ashlar-data-store:created`, `ashlar-data-store:updated`,
- *    `ashlar-data-store:deleted`, `ashlar-data-coordinator:request-delete` (за зачувување наслов пред бришење).
- * 4. Команди и настани што ги испраќа (CQS): `ashlar-data-coordinator:request-create` кон
+ * 1. Problem it solves: Tracks changes to authored business fields across the 9 domain stores and
+ *    automatically records audit trail entries in `activity_logs` using templates from a local HTML dictionary.
+ * 2. Why declarative HTML is not enough: `data-store` is orthogonal to other stores and does not
+ *    generate audit logs on its own.
+ * 3. Events listened to (on `this.dom`): `ashlar-data-store:created`, `ashlar-data-store:updated`,
+ *    `ashlar-data-store:deleted`, `ashlar-data-coordinator:request-delete` (to preserve the title before deletion).
+ * 4. Commands and events dispatched (CQS): `ashlar-data-coordinator:request-create` to
  *    `[data-ashlar-data-coordinator="activity_logs"]`.
- * 5. Строги граници: Ги споредува само авторските бизнис-полиња (`BUSINESS_FIELDS`), па ролуп
- *    ажурирањата од другите координатори природно се игнорираат без споделена состојба.
- *    Нула `document.*` повици, нула хардкодиран UI текст во JS.
+ * 5. Strict boundaries: Compares only authored business fields (`BUSINESS_FIELDS`), so rollup
+ *    updates from other coordinators are naturally ignored without shared state.
+ *    Zero `document.*` calls, zero hardcoded UI text in JS.
  */
 (function () {
 	'use strict';
