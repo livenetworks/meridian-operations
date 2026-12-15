@@ -18,7 +18,7 @@
    - 10 `<div data-ashlar-data-coordinator="<entity>" id="<entity>-coordinator">` контейнери со вгнезден `<div data-ashlar-data-store id="<entity>" data-ashlar-data-store-db="meridian-operations-v1" data-ashlar-data-store-name="<entity>" data-ashlar-data-store-stale="never"></div>` за:
      `customers`, `product_categories`, `products`, `orders`, `order_items`, `payments`, `employees`, `projects`, `tasks`, `activity_logs`.
    - Инертен шаблон за почетните податоци: `<template id="meridian-seed-data" data-ashlar-include="data/seed-data.html"></template>` (надвор од секој `data-store`!).
-   - Вклучување на `<script src="coordinators/data-engine.js" defer></script>` веднаш по `shell-coordinator.js`.
+   - Вклучување на `<script src="coordinators/data-engine.js" defer></script>` веднаш по `dist/ashlar.iife.js`.
 2. **[data/seed-data.html](../data/seed-data.html)** (и по желба скрипта `scripts/generate-seed.mjs` за детерминистичко генерирање и математичка проверка):
    - Содржи 10 `<script type="application/json" data-meridian-seed="<entity>">` блокови со вкупно **990 поврзани записи**:
      - `customers`: **32** (`cus-001`..`cus-032`)

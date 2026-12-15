@@ -1,0 +1,268 @@
+/**
+ * Meridian Operations — Relational Presenters Coordinator (`data-meridian-relations`)
+ *
+ * §9.5 Architectural Contract (5 Mandatory Points):
+ * 1. Проблем што го решава: Ги регистрира виртуелните релациони полиња (`setPresenters`) на
+ *    stores што имаат надворешни клучеви (`category_name`, `customer_name`, `product_name`,
+ *    `order_number`, `manager_name`, `project_name`, `assignee_name`, `actor_name`) и каскадно
+ *    ги освежува врзаните прикази при промена на референциран запис (Сценарија A и C).
+ * 2. Зошто не е доволен декларативен HTML: `data-store` извршува `decorateRecords` синхроно по
+ *    store, па вкрстеното поврзување меѓу братски stores бара медијатор на заедничкото поддрво.
+ * 3. Настани што ги слуша (на `this.dom`): `ashlar-data-store:ready` (capture & bubble),
+ *    `ashlar-data-store:loaded`, `ashlar-data-store:synced`, `ashlar-data-store:created`,
+ *    `ashlar-data-store:updated`, `ashlar-data-store:deleted`, `meridian-data:ready`, `meridian-demo-reset:completed`.
+ * 4. Команди и настани што ги испраќа (CQS): `ashlar-data-store:synced` со `meta: { presenterRefresh: true }`.
+ * 5. Строги граници: Не прави никакви записи во IndexedDB, не знае за ролуп формули, модали или тостови.
+ *    Нула `document.*` селектори/слушатели, нула хардкодиран UI текст во JS.
+ */
+(function () {
+	'use strict';
+
+	if (typeof window === 'undefined' || !window.Ashlar) return;
+
+	const { registerComponent, defineAttrs, attrSpec, createBatcher, dispatch } = window.Ashlar;
+
+	const DOM_SELECTOR = 'data-meridian-relations';
+	const DOM_ATTRIBUTE = 'meridianRelations';
+
+	const LOOKUP_STORES = ['customers', 'product_categories', 'products', 'orders', 'employees', 'projects'];
+
+	const DEPENDENTS = {
+		customers: ['orders', 'payments', 'projects'],
+		product_categories: ['products'],
+		products: ['order_items'],
+		orders: ['order_items', 'payments'],
+		employees: ['employees', 'projects', 'tasks', 'activity_logs'],
+		projects: ['tasks']
+	};
+
+	const ATTRIBUTES = {
+		'data-meridian-relations': {
+			type: 'marker',
+			description: 'Attaches cross-store computed presenters and cascades presenter refreshes across sibling coordinators'
+		}
+	};
+	const ATTR_SPEC = attrSpec(ATTRIBUTES);
+
+	function MeridianRelations(dom) {
+		this.dom = dom;
+		defineAttrs(this, dom, ATTR_SPEC);
+
+		this._destroyed = false;
+		this._listeners = [];
+		this._attached = new Set();
+		this._dirtyDependents = new Set();
+		this._hydrating = Promise.resolve();
+
+		this._index = Object.create(null);
+		for (const name of LOOKUP_STORES) {
+			this._index[name] = new Map();
+		}
+
+		this._flushRefresh = createBatcher(() => this._emitPresenterRefresh());
+
+		this._on('ashlar-data-store:ready', (e) => this._onReadyCapture(e), true);
+		this._on('ashlar-data-store:ready', (e) => this._onReadyBubble(e));
+		this._on('ashlar-data-store:loaded', (e) => this._onReadyBubble(e));
+		this._on('ashlar-data-store:synced', (e) => this._onSynced(e));
+		this._on('ashlar-data-store:created', (e) => this._onMutated(e, 'created'));
+		this._on('ashlar-data-store:updated', (e) => this._onMutated(e, 'updated'));
+		this._on('ashlar-data-store:deleted', (e) => this._onMutated(e, 'deleted'));
+		this._on('meridian-data:ready', () => this._hydrateAllAndRefresh());
+		this._on('meridian-demo-reset:completed', () => this._hydrateAllAndRefresh());
+
+		this._attachAvailable();
+	}
+
+	Object.defineProperty(MeridianRelations.prototype, 'settled', {
+		get: function () {
+			return this._hydrating;
+		}
+	});
+
+	MeridianRelations.prototype._alive = function () {
+		return !this._destroyed && (!this.dom[DOM_ATTRIBUTE] || this.dom[DOM_ATTRIBUTE] === this);
+	};
+
+	MeridianRelations.prototype._on = function (name, handler, useCapture) {
+		const cap = Boolean(useCapture);
+		const listener = (e) => {
+			if (!this._alive()) return;
+			if (e.target && typeof e.target.closest === 'function' && e.target.closest('[' + DOM_SELECTOR + ']') === this.dom) {
+				handler(e);
+			}
+		};
+		this.dom.addEventListener(name, listener, cap);
+		this._listeners.push([name, listener, cap]);
+	};
+
+	MeridianRelations.prototype._store = function (name) {
+		const el = this.dom.querySelector('[data-ashlar-data-store]#' + name);
+		return (el && el.ashlarDataStore) ? el.ashlarDataStore : null;
+	};
+
+	MeridianRelations.prototype._presentersFor = function (entity) {
+		const idx = this._index;
+		if (entity === 'products') return {
+			category_name: (r) => idx.product_categories.get(r.category_id)?.name || '',
+			category_code: (r) => idx.product_categories.get(r.category_id)?.code || ''
+		};
+		if (entity === 'orders') return {
+			customer_name: (r) => idx.customers.get(r.customer_id)?.company_name || '',
+			customer_status: (r) => idx.customers.get(r.customer_id)?.status || ''
+		};
+		if (entity === 'order_items') return {
+			order_number: (r) => idx.orders.get(r.order_id)?.order_number || '',
+			order_status: (r) => idx.orders.get(r.order_id)?.status || '',
+			product_name: (r) => idx.products.get(r.product_id)?.name || '',
+			product_sku: (r) => idx.products.get(r.product_id)?.sku || ''
+		};
+		if (entity === 'payments') return {
+			customer_name: (r) => idx.customers.get(r.customer_id)?.company_name || '',
+			order_number: (r) => idx.orders.get(r.order_id)?.order_number || ''
+		};
+		if (entity === 'employees') return {
+			manager_name: (r) => (r.manager_id ? (idx.employees.get(r.manager_id)?.full_name || '') : '')
+		};
+		if (entity === 'projects') return {
+			customer_name: (r) => idx.customers.get(r.customer_id)?.company_name || '',
+			manager_name: (r) => idx.employees.get(r.manager_id)?.full_name || ''
+		};
+		if (entity === 'tasks') return {
+			project_name: (r) => idx.projects.get(r.project_id)?.name || '',
+			assignee_name: (r) => (r.assignee_id ? (idx.employees.get(r.assignee_id)?.full_name || '') : '')
+		};
+		if (entity === 'activity_logs') return {
+			actor_name: (r) => idx.employees.get(r.actor_employee_id)?.full_name || ''
+		};
+		return null;
+	};
+
+	MeridianRelations.prototype._attach = function (entity) {
+		if (!entity || this._attached.has(entity)) return;
+		const store = this._store(entity);
+		if (!store || typeof store.setPresenters !== 'function') return;
+		const computed = this._presentersFor(entity);
+		if (computed) store.setPresenters({ computed });
+		this._attached.add(entity);
+	};
+
+	MeridianRelations.prototype._attachAvailable = function () {
+		for (const el of this.dom.querySelectorAll('[data-ashlar-data-store]')) {
+			if (el.id) this._attach(el.id);
+		}
+	};
+
+	MeridianRelations.prototype._hydrateOne = function (name) {
+		if (!this._index[name]) return Promise.resolve();
+		const store = this._store(name);
+		if (!store) return Promise.resolve();
+		const job = store.getAll({}).then((res) => {
+			if (!this._alive() || !res || !Array.isArray(res.data)) return;
+			const map = this._index[name];
+			map.clear();
+			for (const rec of res.data) {
+				if (rec && rec.id != null) map.set(rec.id, rec);
+			}
+		}).catch(() => {});
+		this._hydrating = Promise.all([this._hydrating, job]).then(() => {});
+		return job;
+	};
+
+	MeridianRelations.prototype._hydrateAllAndRefresh = function () {
+		this._attachAvailable();
+		const jobs = LOOKUP_STORES.map((name) => this._hydrateOne(name));
+		this._hydrating = Promise.all(jobs).then(() => {
+			if (!this._alive()) return;
+			for (const list of Object.values(DEPENDENTS)) {
+				for (const dep of list) this._dirtyDependents.add(dep);
+			}
+			this._flushRefresh();
+		});
+	};
+
+	MeridianRelations.prototype._onReadyCapture = function (e) {
+		const entity = e && e.detail && e.detail.store;
+		this._attach(entity);
+	};
+
+	MeridianRelations.prototype._onReadyBubble = function (e) {
+		const entity = e && e.detail && e.detail.store;
+		this._attach(entity);
+		if (this._index[entity]) {
+			this._hydrateOne(entity).then(() => this._queueDependents(entity));
+		}
+	};
+
+	MeridianRelations.prototype._onSynced = function (e) {
+		const detail = (e && e.detail) || {};
+		if (detail.meta && detail.meta.presenterRefresh) return;
+		if (this._index[detail.store]) {
+			this._hydrateOne(detail.store).then(() => this._queueDependents(detail.store));
+		}
+	};
+
+	MeridianRelations.prototype._onMutated = function (e, kind) {
+		const detail = (e && e.detail) || {};
+		const entity = detail.store;
+		const map = entity && this._index[entity];
+		if (!map) return;
+
+		if (kind === 'deleted') {
+			const ids = detail.ids || (detail.id != null ? [detail.id] : []);
+			for (const id of ids) map.delete(id);
+		} else if (detail.record) {
+			if (detail.previous && detail.previous.id !== detail.record.id) {
+				map.delete(detail.previous.id);
+			}
+			if (!String(detail.record.id).startsWith('_temp_')) {
+				map.set(detail.record.id, { ...detail.record });
+			}
+		}
+
+		this._queueDependents(entity);
+	};
+
+	MeridianRelations.prototype._queueDependents = function (entity) {
+		const deps = DEPENDENTS[entity];
+		if (!deps) return;
+		for (const dep of deps) this._dirtyDependents.add(dep);
+		this._flushRefresh();
+	};
+
+	MeridianRelations.prototype._emitPresenterRefresh = function () {
+		if (!this._alive() || !this._dirtyDependents.size) return;
+		const targets = Array.from(this._dirtyDependents);
+		this._dirtyDependents.clear();
+
+		for (const dep of targets) {
+			const coordEl = this.dom.querySelector('[data-ashlar-data-coordinator="' + dep + '"]');
+			if (coordEl) {
+				dispatch(coordEl, 'ashlar-data-store:synced', {
+					store: dep,
+					added: 0,
+					deleted: 0,
+					changed: true,
+					meta: { presenterRefresh: true }
+				});
+			}
+		}
+	};
+
+	MeridianRelations.prototype.destroy = function () {
+		if (this._destroyed) return;
+		this._destroyed = true;
+		for (const [name, listener, cap] of this._listeners) {
+			this.dom.removeEventListener(name, listener, cap);
+		}
+		this._listeners = [];
+		for (const name of LOOKUP_STORES) this._index[name].clear();
+		this._attached.clear();
+		this._dirtyDependents.clear();
+		delete this.dom[DOM_ATTRIBUTE];
+	};
+
+	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, MeridianRelations, 'meridian-relations', {
+		attributes: ATTRIBUTES
+	});
+})();

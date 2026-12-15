@@ -13,10 +13,16 @@
 	<link rel="stylesheet" href="dist/ashlar.css">
 	<link rel="stylesheet" href="dist/app.css">
 	<script src="dist/ashlar.iife.js" defer></script>
-	<script src="coordinators/shell-coordinator.js" defer></script>
+	<script src="coordinators/local-persistence.js" defer></script>
+	<script src="coordinators/relations-coordinator.js" defer></script>
+	<script src="coordinators/catalog-rollups.js" defer></script>
+	<script src="coordinators/ledger-rollups.js" defer></script>
+	<script src="coordinators/delivery-rollups.js" defer></script>
+	<script src="coordinators/activity-logger.js" defer></script>
+	<script src="coordinators/demo-reset.js" defer></script>
 </head>
 <body>
-	<div class="app-wrapper" id="meridian-shell">
+	<div class="app-wrapper" id="meridian-shell" data-meridian-demo-reset>
 		<header class="app-header" id="app-header" data-ashlar-route-keep></header>
 
 		<main class="app-main" id="app-main" data-ashlar-ui-coordinator>
@@ -40,6 +46,142 @@
 		</main>
 
 		<div id="app-notifications" data-ashlar-route-keep></div>
+
+		<!-- Persistent Local-First Data Layer (10 IndexedDB Stores hydrated natively via api-connector) -->
+		<div id="meridian-data-layer"
+		     data-meridian-local-persistence
+		     data-meridian-relations
+		     data-meridian-activity-logger
+		     hidden
+		     aria-hidden="true">
+
+			<!-- Authored HTML Dictionary for Audit Trail Activity Logs (Zero Display Text in JS) -->
+			<ul hidden>
+				<li data-meridian-activity-dict="created">Created {entity} record {label} ({id}).</li>
+				<li data-meridian-activity-dict="updated">Updated {entity} record {label} ({id}).</li>
+				<li data-meridian-activity-dict="deleted">Deleted {entity} record {label} ({id}).</li>
+			</ul>
+
+			<!-- Domain Subtree 1: Catalog (Categories & Products) -->
+			<div id="meridian-catalog-domain" data-meridian-catalog-rollups>
+				<ul data-ashlar-data-coordinator="product_categories" data-ashlar-data-coordinator-mapper="product_categories" id="product_categories-coordinator" hidden>
+					<li data-ashlar-data-store
+					    id="product_categories"
+					    data-ashlar-data-store-stale="never"
+					    data-ashlar-data-store-indexes="code"
+					    data-ashlar-data-store-search-fields="id,name,code,description"></li>
+					<li data-ashlar-api-connector
+					    data-ashlar-api-base-url="data"
+					    data-ashlar-api-path="/product_categories.json"></li>
+				</ul>
+
+				<ul data-ashlar-data-coordinator="products" data-ashlar-data-coordinator-mapper="products" id="products-coordinator" hidden>
+					<li data-ashlar-data-store
+					    id="products"
+					    data-ashlar-data-store-stale="never"
+					    data-ashlar-data-store-indexes="category_id,status,stock_state,sku"
+					    data-ashlar-data-store-search-fields="id,name,sku,description"></li>
+					<li data-ashlar-api-connector
+					    data-ashlar-api-base-url="data"
+					    data-ashlar-api-path="/products.json"></li>
+				</ul>
+			</div>
+
+			<!-- Domain Subtree 2: Commercial & Receivables Ledger (Customers, Orders, Order Items, Payments) -->
+			<div id="meridian-ledger-domain" data-meridian-ledger-rollups>
+				<ul data-ashlar-data-coordinator="customers" data-ashlar-data-coordinator-mapper="customers" id="customers-coordinator" hidden>
+					<li data-ashlar-data-store
+					    id="customers"
+					    data-ashlar-data-store-stale="never"
+					    data-ashlar-data-store-indexes="status,country,registered_at"
+					    data-ashlar-data-store-search-fields="id,company_name,contact_person,email,city,country,tax_id"></li>
+					<li data-ashlar-api-connector
+					    data-ashlar-api-base-url="data"
+					    data-ashlar-api-path="/customers.json"></li>
+				</ul>
+
+				<ul data-ashlar-data-coordinator="orders" data-ashlar-data-coordinator-mapper="orders" id="orders-coordinator" hidden>
+					<li data-ashlar-data-store
+					    id="orders"
+					    data-ashlar-data-store-stale="never"
+					    data-ashlar-data-store-indexes="customer_id,status,payment_status,created_at"
+					    data-ashlar-data-store-search-fields="id,order_number,customer_id,status,notes"></li>
+					<li data-ashlar-api-connector
+					    data-ashlar-api-base-url="data"
+					    data-ashlar-api-path="/orders.json"></li>
+				</ul>
+
+				<ul data-ashlar-data-coordinator="order_items" data-ashlar-data-coordinator-mapper="order_items" id="order_items-coordinator" hidden>
+					<li data-ashlar-data-store
+					    id="order_items"
+					    data-ashlar-data-store-stale="never"
+					    data-ashlar-data-store-indexes="order_id,product_id"
+					    data-ashlar-data-store-search-fields="id,order_id,product_id"></li>
+					<li data-ashlar-api-connector
+					    data-ashlar-api-base-url="data"
+					    data-ashlar-api-path="/order_items.json"></li>
+				</ul>
+
+				<ul data-ashlar-data-coordinator="payments" data-ashlar-data-coordinator-mapper="payments" id="payments-coordinator" hidden>
+					<li data-ashlar-data-store
+					    id="payments"
+					    data-ashlar-data-store-stale="never"
+					    data-ashlar-data-store-indexes="customer_id,order_id,status,method,payment_date"
+					    data-ashlar-data-store-search-fields="id,payment_number,reference_number,customer_id,order_id,method,status"></li>
+					<li data-ashlar-api-connector
+					    data-ashlar-api-base-url="data"
+					    data-ashlar-api-path="/payments.json"></li>
+				</ul>
+			</div>
+
+			<!-- Domain Subtree 3: Delivery & Workforce (Employees, Projects, Tasks) -->
+			<div id="meridian-delivery-domain" data-meridian-delivery-rollups>
+				<ul data-ashlar-data-coordinator="employees" data-ashlar-data-coordinator-mapper="employees" id="employees-coordinator" hidden>
+					<li data-ashlar-data-store
+					    id="employees"
+					    data-ashlar-data-store-stale="never"
+					    data-ashlar-data-store-indexes="department,status,manager_id,workload_level"
+					    data-ashlar-data-store-search-fields="id,full_name,position,department,email"></li>
+					<li data-ashlar-api-connector
+					    data-ashlar-api-base-url="data"
+					    data-ashlar-api-path="/employees.json"></li>
+				</ul>
+
+				<ul data-ashlar-data-coordinator="projects" data-ashlar-data-coordinator-mapper="projects" id="projects-coordinator" hidden>
+					<li data-ashlar-data-store
+					    id="projects"
+					    data-ashlar-data-store-stale="never"
+					    data-ashlar-data-store-indexes="customer_id,manager_id,status,priority,due_date"
+					    data-ashlar-data-store-search-fields="id,name,description,status,priority"></li>
+					<li data-ashlar-api-connector
+					    data-ashlar-api-base-url="data"
+					    data-ashlar-api-path="/projects.json"></li>
+				</ul>
+
+				<ul data-ashlar-data-coordinator="tasks" data-ashlar-data-coordinator-mapper="tasks" id="tasks-coordinator" hidden>
+					<li data-ashlar-data-store
+					    id="tasks"
+					    data-ashlar-data-store-stale="never"
+					    data-ashlar-data-store-indexes="project_id,assignee_id,status,priority,due_date"
+					    data-ashlar-data-store-search-fields="id,title,description,status,priority"></li>
+					<li data-ashlar-api-connector
+					    data-ashlar-api-base-url="data"
+					    data-ashlar-api-path="/tasks.json"></li>
+				</ul>
+			</div>
+
+			<!-- Audit Trail Store -->
+			<ul data-ashlar-data-coordinator="activity_logs" data-ashlar-data-coordinator-mapper="activity_logs" id="activity_logs-coordinator" hidden>
+				<li data-ashlar-data-store
+				    id="activity_logs"
+				    data-ashlar-data-store-stale="never"
+				    data-ashlar-data-store-indexes="entity_type,entity_id,actor_employee_id,created_at"
+				    data-ashlar-data-store-search-fields="id,entity_type,entity_id,action,summary"></li>
+				<li data-ashlar-api-connector
+				    data-ashlar-api-base-url="data"
+				    data-ashlar-api-path="/activity_logs.json"></li>
+			</ul>
+		</div>
 	</div>
 
 	<!-- Persistent Keep-Region Shell Templates (mounted once at boot via include + router) -->

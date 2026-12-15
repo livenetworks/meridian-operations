@@ -17,7 +17,7 @@ const MIME_TYPES = {
 	'.woff2': 'font/woff2'
 };
 
-const BLOCKED_PREFIXES = ['/node_modules', '/scss', '/plans', '/tests', '/.git'];
+const BLOCKED_PREFIXES = ['/node_modules', '/scss', '/plans', '/tests', '/scripts', '/.git'];
 
 export function createAppServer(rootDir = __dirname) {
 	const resolvedRoot = path.resolve(rootDir);

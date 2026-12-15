@@ -78,7 +78,7 @@ test('Meridian Operations Phase 1: all data-ashlar-* attributes are in VALID_ATT
 	}
 });
 
-test('Meridian Operations Phase 1: SCSS has zero raw hex colors, builds dist/, and ships only shell-coordinator.js', () => {
+test('Meridian Operations Phase 1: SCSS has zero raw hex colors, builds dist/, and requires zero custom JS/CSS patches', () => {
 	const scssFiles = walkFiles(path.join(APP_DIR, 'scss'), '.scss');
 	assert.ok(scssFiles.length >= 3, 'Expected scss/main.scss, _layout.scss, and _components.scss');
 
@@ -92,24 +92,24 @@ test('Meridian Operations Phase 1: SCSS has zero raw hex colors, builds dist/, a
 		);
 	}
 
-	for (const rel of ['dist/app.css', 'dist/ashlar.css', 'dist/ashlar.iife.js']) {
+	for (const rel of ['dist/ashlar.css', 'dist/ashlar.iife.js']) {
 		const full = path.join(APP_DIR, rel);
 		assert.ok(fs.existsSync(full), `Expected built asset ${rel}`);
 		assert.ok(fs.statSync(full).size > 0, `Expected non-empty ${rel}`);
 	}
 
-	const jsFiles = walkFiles(path.join(APP_DIR, 'coordinators'), '.js');
-	assert.deepEqual(
-		jsFiles.map((f) => path.relative(APP_DIR, f).replace(/\\/g, '/')),
-		['coordinators/shell-coordinator.js'],
-		'Phase 1 must ship only coordinators/shell-coordinator.js'
+	assert.ok(fs.existsSync(path.join(APP_DIR, 'dist/app.css')), 'Expected built asset dist/app.css');
+	assert.equal(
+		fs.readFileSync(path.join(APP_DIR, 'dist/app.css'), 'utf8').trim(),
+		'',
+		'Phase 1 dist/app.css must contain zero per-project CSS patches (all shell styles come from Ashlar)'
 	);
 
-	const coordSrc = fs.readFileSync(jsFiles[0], 'utf8');
-	assert.match(coordSrc, /ashlar-router:navigated/);
-	assert.match(coordSrc, /ashlar-dropdown:request-close/);
-	assert.match(coordSrc, /ashlar-popover:request-close/);
-	assert.match(coordSrc, /ashlar-toggle:request-close/);
+	assert.equal(
+		fs.existsSync(path.join(APP_DIR, 'coordinators', 'shell-coordinator.js')),
+		false,
+		'Phase 1 shell must run natively on Ashlar ui-coordinator with zero custom shell coordinator JS'
+	);
 });
 
 test('Meridian Operations Phase 1: router root base normalization and keep-region planning work across routes', () => {

@@ -9,9 +9,9 @@
 | Фаза | Назив | Статус | Детален план |
 |---:|---|---|---|
 | 0 | Анализа и архитектонски план | Завршена | Одобрено од корисникот |
-| 1 | Application Shell + Ashlar `ui-coordinator` `#hash` modal boot fix | Завршена и верификувана | [index.html](../index.html) · [shell-coordinator.js](../coordinators/shell-coordinator.js) |
-| 2 | Data Layer (10 stores + 990 записи + IndexedDB + Demo Reset) | Следна | [02-data-layer.md](./02-data-layer.md) |
-| 3 | Customers (листа, CRUD модал, детал, деловни правила) | Планирана | [03-customers.md](./03-customers.md) |
+| 1 | Application Shell (100% нативен Ashlar `ui-coordinator` + `Enterprise Edge` без custom JS/CSS закрпи) | Завршена и верификувана | [index.html](../index.html) |
+| 2 | Data Layer (10 stores + 990 записи + IndexedDB + Demo Reset) | Завршена и верификувана | [02-data-layer.md](./02-data-layer.md) |
+| 3 | Customers (листа, CRUD модал, детал, деловни правила) | Следна | [03-customers.md](./03-customers.md) |
 | 4 | Products & Product Categories (каталог, SKU, залиха) | Планирана | [04-products.md](./04-products.md) |
 | 5 | Orders & Order Items (`repeater`, пресметки, историски цени) | Планирана | [05-orders.md](./05-orders.md) |
 | 6 | Payments (поврзување, прекумерно плаќање, `Refunded`) | Планирана | [06-payments.md](./06-payments.md) |
@@ -61,9 +61,9 @@
 
 Овие 6 факти се проверени директно во изворниот код на Ashlar и мора да се почитуваат во сите фази:
 
-1. **`data-store` inline seed стапица (`components/data-store/src/data-store.js` линија 481):**
-   - Ако внатре во `[data-ashlar-data-store]` се стави `<script type="application/json">` или `data-ashlar-data-store-seed`, `data-store` при **секој reload** извршува `_commit(..., { reset: true })` и ги брише корисничките промени од IndexedDB!
-   - **Решение:** Сите 10 почетни JSON блокови стојат во инертен `<template id="meridian-seed-data" data-ashlar-include="data/seed-data.html"></template>` (надвор од `data-store`), сите 10 `data-store` имаат `data-ashlar-data-store-stale="never"`, и при `ashlar-data-store:initialized` ако `e.detail.hasCache === false` се испраќа `ashlar-data-store:request-apply-sync`.
+1. **Нативна `api-connector` хидратација со перзистенција преку reload:**
+   - Инлајн `<script type="application/json">` внатре во `[data-ashlar-data-store]` при секој reload извршува `_commit(..., { reset: true })` (за SSR страници).
+   - **Решение:** Почетните 990 записи стојат во 10 одделни статички JSON фајлови (`data/<entity>.json`). Секој `data-coordinator` вгнездува `data-store` (`data-ashlar-data-store-stale="never"`) и `data-ashlar-api-connector` (`data-ashlar-api-base-url="data"`, `data-ashlar-api-path="/<entity>.json"`). На прв boot (`hasCache === false`) и при Demo Reset (`clearAll()` + `request-force-sync`), нативниот `data-coordinator` + `api-connector` ги повлекува JSON фајловите и ги запишува во IndexedDB, а при `reload` (`hasCache === true` + `stale="never"`) не прави мрежно преземање и ги чува локалните измени!
 2. **Редослед на `getAll()` vs `setPresenters` (`components/data-store/src/data-store-model.js`):**
    - `filter` → `search` → `sort` се извршуваат врз зачуваните IndexedDB записи **пред** `setPresenters`.
    - Затоа, изведените бројки/статуси потребни за сортирање и филтрирање (`subtotal`, `tax`, `total`, `paid_amount`, `outstanding_amount`, `orders_count`, `total_ordered`, `total_paid`, `open_receivables`, `stock_state`, `progress`, `active_tasks_count`) се ажурираат на записите во IndexedDB преку `ashlar-data-coordinator:request-update`, додека релационите ознаки (`customer_name`, `category_name`, `product_name`, `manager_name`, `assignee_name`, `order_number`) се решаваат динамички во `setPresenters` за секое преименување веднаш да се рефлектира секаде (Сценарија A и C).
@@ -71,8 +71,8 @@
    - `@include modal-panel` се однесува исклучиво на `.ashlar-modal > form`. Секој `<dialog class="ashlar-modal" data-ashlar-modal>` **мора** да содржи директен `<form>` потомок (`method="dialog"` за информативни/потврдни модали).
 4. **Hash deep-link полнење на форма при Edit (`docs/architecture/hash-state.md` Правило 4):**
    - `ui-coordinator` го отвора `#modal-id:<id>` и при boot и при SPA навигација, но полнењето на полињата го прави координатор што слуша `ashlar-modal:open`, го чита `hashGet(modal.id)`, го зема записот од соодветниот `data-store`, го поставува `data-ashlar-modal-mode="edit"` и повикува `window.Ashlar.ashlarFill`.
-5. **Local-first повратна информација (без `api-connector`):**
-   - Без `api-connector`, `data-coordinator` запишува локално во `data-store` и емитува `ashlar-data-store:created`, `:updated`, `:deleted` (а не `ashlar-ajax:success`). Затоа координаторот слуша на `ashlar-data-store:created|updated|deleted` за да го затвори активниот CRUD модал, да го исчисти `autosave`, да запише `activity_logs` запис и да испрати `ashlar-toast:enqueue` со порака од HTML речникот.
+5. **Модуларни еднонаменски Ashlar координатори (Layer 2):**
+   - Наместо еден монолитен податочен скриптен фајл, податочниот слој е поделен на 7 мали `registerComponent` координатори скопирани строго на нивното `this.dom` поддрво (без `document.*` повици и без `window.*` глобали): `local-persistence.js` (egress мапери и адаптер за локални CRUD записи кон статички `.json` конектори со нативен `_temp_*` -> `cus-033` id-swap), `relations-coordinator.js` (`setPresenters`), `catalog-rollups.js`, `ledger-rollups.js`, `delivery-rollups.js`, `activity-logger.js` и `demo-reset.js`. Модулските CRUD координатори во Фази 3–8 слушаат на `ashlar-data-store:created|updated|deleted` за затворање модал, чистење `autosave` и тост порака од HTML речник.
 6. **View Transitions во `router.js`:**
    - При headless Chrome тестирање на `http://meridian-operations.test/`, после клик на SPA рута почекај `document.getAnimations({ subtree: true }).length === 0` (`~250ms` view-transition) пред кликнување на header overlays.
 

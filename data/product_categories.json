@@ -1,0 +1,58 @@
+[
+	{
+		"id": "cat-001",
+		"name": "Industrial Automation",
+		"code": "AUT",
+		"description": "PLC controllers, servo drives, industrial HMI panels, and fieldbus gateways.",
+		"products_count": 11
+	},
+	{
+		"id": "cat-002",
+		"name": "Hydraulic Systems",
+		"code": "HYD",
+		"description": "High-pressure hydraulic pumps, proportional valves, manifolds, and actuators.",
+		"products_count": 11
+	},
+	{
+		"id": "cat-003",
+		"name": "Electrical Switchgear",
+		"code": "ELC",
+		"description": "Low- and medium-voltage circuit breakers, distribution cabinets, and relays.",
+		"products_count": 11
+	},
+	{
+		"id": "cat-004",
+		"name": "Precision Sensors",
+		"code": "SNS",
+		"description": "Optical encoders, pressure transducers, laser distance sensors, and vision units.",
+		"products_count": 11
+	},
+	{
+		"id": "cat-005",
+		"name": "Warehouse Robotics",
+		"code": "ROB",
+		"description": "Autonomous palletizers, conveyor drive modules, and smart sorting stations.",
+		"products_count": 11
+	},
+	{
+		"id": "cat-006",
+		"name": "Safety & Compliance",
+		"code": "SFT",
+		"description": "Light curtains, emergency stop relays, lockout hardware, and gas detectors.",
+		"products_count": 10
+	},
+	{
+		"id": "cat-007",
+		"name": "HVAC & Thermal Control",
+		"code": "HVC",
+		"description": "Industrial chillers, heat exchangers, VFD fan controllers, and air filtration.",
+		"products_count": 10
+	},
+	{
+		"id": "cat-008",
+		"name": "Packaging Machinery",
+		"code": "PKG",
+		"description": "Automated strapping heads, rotary stretch wrappers, and thermal case sealers.",
+		"products_count": 10
+	}
+]
