@@ -74,6 +74,16 @@ meridian-operations/
 
 The detailed specification for the phases (Phases 2–11) is stored in [`plans/00-MASTER-PLAN.md`](./plans/00-MASTER-PLAN.md).
 
+### Try the Customers module
+
+Open [the customer directory](http://127.0.0.1:3000/customers) to search, filter, sort or create an account. Copy the URL to reopen the same query. The [orders tab for cus-001](http://127.0.0.1:3000/customers/cus-001#customer-tabs:orders) shows 14 orders. The [edit link](http://127.0.0.1:3000/customers#customer-modal:cus-001) opens the same account from the directory.
+
+Changes persist in IndexedDB on the current origin. Drafts are local to the route and account. A confirmed deletion is blocked if the customer has orders or projects. The initial record `cus-032` has neither. Demo Reset restores the initial data and clears Meridian drafts.
+
+The two Customers routes mount [one shared dialog and dictionary](partials/customers/shared.html) in a separate router target. The [directory](partials/customers/index.html) keeps its table coordinator last in the outlet so Enterprise Edge owns scrolling and pins the footer. Keep templates inside the table host or in the shared fragment when extending this layout.
+
+Run `npm run test:customers` for the Customers browser checks alone. `npm run test:headless` runs both the data layer and Customers suites. They launch Chrome or Edge against isolated local servers and load the Ashlar icons from the configured CDN.
+
 ---
 
 ## License

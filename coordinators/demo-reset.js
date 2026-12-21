@@ -17,6 +17,7 @@
  *    Zero `document.*` calls, zero hardcoded UI text in JS.
  */
 import { SEQ_STORAGE_KEY, isMeridianAutosaveKey } from '../models/persistence-model.js';
+import { message } from '../models/messages.js';
 
 (function () {
 	'use strict';
@@ -65,16 +66,6 @@ import { SEQ_STORAGE_KEY, isMeridianAutosaveKey } from '../models/persistence-mo
 		};
 		this.dom.addEventListener(name, listener);
 		this._listeners.push([name, listener]);
-	};
-
-	MeridianDemoReset.prototype._dict = function (key, tokens) {
-		const el = this.dom.querySelector('#meridian-data-dict [data-meridian-dict="' + key + '"]');
-		if (!el) return '';
-		let text = (el.textContent || '').trim();
-		for (const [k, v] of Object.entries(tokens || {})) {
-			text = text.split('{' + k + '}').join(v == null ? '' : String(v));
-		}
-		return text;
 	};
 
 	MeridianDemoReset.prototype._setButtonBusy = function (modal, busy) {
@@ -200,12 +191,12 @@ import { SEQ_STORAGE_KEY, isMeridianAutosaveKey } from '../models/persistence-mo
 			}
 
 			dispatch(this.dom, 'meridian-demo-reset:completed', { total });
-			this._enqueueToast('success', this._dict('reset-success-title'), this._dict('reset-success-body', { count: total }));
+			this._enqueueToast('success', message(modal.parentElement, 'reset-success-title'), message(modal.parentElement, 'reset-success-body', { count: total }));
 		} catch (_) {
 			if (!this._alive()) return;
 			this.dom.removeAttribute(BUSY_ATTR);
 			this._setButtonBusy(modal, false);
-			this._enqueueToast('error', this._dict('reset-error-title'), this._dict('reset-error-body'));
+			this._enqueueToast('error', message(modal.parentElement, 'reset-error-title'), message(modal.parentElement, 'reset-error-body'));
 		}
 	};
 

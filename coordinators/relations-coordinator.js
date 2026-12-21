@@ -10,8 +10,10 @@
  *    store, so cross-linking between sibling stores requires a mediator on the shared subtree.
  * 3. Events listened to (on `this.dom`): `ashlar-data-store:ready` (capture & bubble),
  *    `ashlar-data-store:loaded`, `ashlar-data-store:synced`, `ashlar-data-store:created`,
- *    `ashlar-data-store:updated`, `ashlar-data-store:deleted`, `meridian-data:ready`, `meridian-demo-reset:completed`.
- * 4. Commands and events dispatched (CQS): `ashlar-data-store:synced` with `meta: { presenterRefresh: true }`.
+ *    `ashlar-data-store:updated`, `ashlar-data-store:deleted`, `meridian-data:ready`, `meridian-demo-reset:completed`,
+ *    and single / bulk delete requests before they reach the native coordinator or store.
+ * 4. Emits `ashlar-data-store:synced` for presenter refreshes and `meridian-customers:delete-rejected`
+ *    when an order or project would lose its customer. Both stores already have live relation indexes.
  * 5. Strict boundaries: Performs no IndexedDB writes, knows nothing about rollup formulas, modals, or toasts.
  *    Zero `document.*` selectors/listeners, zero hardcoded UI text in JS.
  */
@@ -57,11 +59,17 @@ import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
 		this._hydrating = Promise.resolve();
 
 		this._index = Object.create(null);
+		this._loaded = new Set();
 		for (const name of LOOKUP_STORES) {
 			this._index[name] = new Map();
 		}
 
 		this._flushRefresh = createBatcher(() => this._emitPresenterRefresh());
+
+		for (const source of ['ashlar-data-coordinator', 'ashlar-data-store']) {
+			this._on(source + ':request-delete', e => this._guardCustomerDelete(e, [e.detail?.id]), true);
+			this._on(source + ':request-bulk-delete', e => this._guardCustomerDelete(e, e.detail?.ids), true);
+		}
 
 		this._on('ashlar-data-store:ready', (e) => this._onReadyCapture(e), true);
 		this._on('ashlar-data-store:ready', (e) => this._onReadyBubble(e));
@@ -103,8 +111,37 @@ import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
 		return (el && el.ashlarDataStore) ? el.ashlarDataStore : null;
 	};
 
+	// Delete commands are not cancelable. Stop a rejected batch in capture,
+	// before Ashlar starts an optimistic write or forwards it to the connector.
+	MeridianRelations.prototype._guardCustomerDelete = function (event, ids) {
+		const coordinator = event.target.closest('[data-ashlar-data-coordinator="customers"]');
+		if (!coordinator || !Array.isArray(ids) || !ids.length) return;
+		const resetting = this.dom.closest('[data-meridian-demo-reset-busy]');
+		if (resetting && event.type === 'ashlar-data-store:request-bulk-delete') return;
+
+		const targets = new Set(ids);
+		const dependencies = ['orders', 'projects'];
+		const ready = !resetting && dependencies.every(name => this._loaded.has(name));
+		const linked = dependencies.some(name =>
+			Array.from(this._index[name].values()).some(record => targets.has(record.customer_id)));
+		if (ready && !linked) return;
+
+		event.stopImmediatePropagation();
+		dispatch(coordinator, 'meridian-customers:delete-rejected', { ids, reason: ready ? 'linked' : 'error' });
+	};
+
 	MeridianRelations.prototype._presentersFor = function (entity) {
 		const idx = this._index;
+		if (entity === 'customers') {
+			const encoded = (value) => value ? window.Ashlar.ashlarObfuscator.obfuscate(value, { codec: 'base64' }) : '';
+			return {
+				email_encoded: (r) => encoded(r.email),
+				email_href: (r) => r.email ? encoded('mailto:' + r.email) : '',
+				phone_encoded: (r) => encoded(r.phone),
+				phone_href: (r) => r.phone ? encoded('tel:' + r.phone) : '',
+				status_tone: (r) => ({ Active: 'success', Inactive: 'neutral', Suspended: 'warning' })[r.status] || 'neutral'
+			};
+		}
 		if (entity === 'products') return {
 			category_name: (r) => idx.product_categories.get(r.category_id)?.name || '',
 			category_code: (r) => idx.product_categories.get(r.category_id)?.code || ''
@@ -158,6 +195,7 @@ import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
 
 	MeridianRelations.prototype._hydrateOne = function (name) {
 		if (!this._index[name]) return Promise.resolve();
+		this._loaded.delete(name);
 		const store = this._store(name);
 		if (!store) return Promise.resolve();
 		const job = store.getAll({}).then((res) => {
@@ -167,6 +205,7 @@ import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
 			for (const rec of res.data) {
 				if (rec && rec.id != null) map.set(rec.id, rec);
 			}
+			this._loaded.add(name);
 		}).catch(() => {});
 		this._hydrating = Promise.all([this._hydrating, job]).then(() => {});
 		return job;

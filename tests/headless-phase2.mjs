@@ -1,14 +1,6 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import puppeteer from 'puppeteer-core';
-import { createAppServer } from '../server.mjs';
-
-const BROWSER_CANDIDATES = [
-	'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-	'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-	'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-	'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
-];
+import { launchDemo, waitForDataLayerReady } from './headless-helpers.mjs';
+import { rejectLinkedDeletes } from './headless-customer-checks.mjs';
 
 const ENTITIES = [
 	'customers',
@@ -37,41 +29,6 @@ const EXPECTED_COUNTS = {
 	total: 990
 };
 
-async function resolveBaseUrl() {
-	// Always spin up an isolated ephemeral localhost origin so IndexedDB starts clean and reproducible
-	const server = createAppServer();
-	await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-	const addr = server.address();
-	return {
-		url: `http://127.0.0.1:${addr.port}/`,
-		close: () => new Promise((resolve) => server.close(resolve))
-	};
-}
-
-async function waitForDataLayerReady(page) {
-	await page.waitForSelector('#meridian-data-layer[data-meridian-local-persistence-state="ready"]', { timeout: 15000 });
-	await page.evaluate(async () => {
-		const layer = document.getElementById('meridian-data-layer');
-		const catalog = document.getElementById('meridian-catalog-domain');
-		const ledger = document.getElementById('meridian-ledger-domain');
-		const delivery = document.getElementById('meridian-delivery-domain');
-
-		for (let round = 0; round < 4; round++) {
-			await Promise.all([
-				layer?.meridianLocalPersistence?.settled,
-				catalog?.meridianCatalogRollups?.settled,
-				ledger?.meridianLedgerRollups?.settled,
-				delivery?.meridianDeliveryRollups?.settled,
-				layer?.meridianActivityLogger?.settled,
-				layer?.meridianRelations?.settled
-			]);
-		}
-
-		const anims = document.getAnimations ? document.getAnimations({ subtree: true }) : [];
-		await Promise.all(anims.map((a) => a.finished.catch(() => {})));
-	});
-}
-
 async function readStoreCounts(page) {
 	return page.evaluate(async (entities) => {
 		const counts = {};
@@ -88,21 +45,7 @@ async function readStoreCounts(page) {
 }
 
 async function run() {
-	const executablePath = BROWSER_CANDIDATES.find((p) => fs.existsSync(p));
-	assert.ok(executablePath, 'No Chrome/Edge executable found for headless verification');
-
-	const target = await resolveBaseUrl();
-	console.log(`[headless-phase2] testing against ${target.url} via ${executablePath}`);
-
-	const browser = await puppeteer.launch({
-		executablePath,
-		headless: true,
-		args: [
-			'--no-sandbox',
-			'--disable-setuid-sandbox',
-			'--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND, MAP fonts.gstatic.com ~NOTFOUND'
-		]
-	});
+	const { browser, target } = await launchDemo('headless-phase2');
 
 	const consoleErrors = [];
 	const pageErrors = [];
@@ -190,6 +133,7 @@ async function run() {
 		const counts = await readStoreCounts(page);
 		assert.deepEqual(counts, EXPECTED_COUNTS, 'Initial IndexedDB store counts must equal exact 990 baseline');
 		console.log('  [ok] All 10 isolated meridian_* IndexedDB stores hydrated with 990 records');
+		await rejectLinkedDeletes(page);
 
 		// 2. Verify cross-store setPresenters directly via storeEl.ashlarDataStore.getById()
 		const domainProbe = await page.evaluate(async () => {
@@ -237,7 +181,7 @@ async function run() {
 
 		await page.evaluate((openTaskId) => {
 			const send = (entity, op, detail) => {
-				document.getElementById(entity + '-coordinator').dispatchEvent(
+				document.querySelector('[data-ashlar-data-coordinator="' + entity + '"]').dispatchEvent(
 					new CustomEvent('ashlar-data-coordinator:request-' + op, { bubbles: true, detail })
 				);
 			};
@@ -286,7 +230,7 @@ async function run() {
 
 		// 5. Delete newly created highest-ID record `cus-033`, reload, create another customer -> must allocate `cus-034`!
 		await page.evaluate(() => {
-			document.getElementById('customers-coordinator').dispatchEvent(
+			document.querySelector('[data-ashlar-data-coordinator="customers"]').dispatchEvent(
 				new CustomEvent('ashlar-data-coordinator:request-delete', { bubbles: true, detail: { id: 'cus-033' } })
 			);
 		});
@@ -299,7 +243,7 @@ async function run() {
 		assert.equal(jsonFetches.length, 0, `Expected 0 data/*.json fetches on reload with stale="never", got ${jsonFetches.length}`);
 
 		await page.evaluate(() => {
-			document.getElementById('customers-coordinator').dispatchEvent(
+			document.querySelector('[data-ashlar-data-coordinator="customers"]').dispatchEvent(
 				new CustomEvent('ashlar-data-coordinator:request-create', {
 					bubbles: true,
 					detail: {

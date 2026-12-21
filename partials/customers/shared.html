@@ -1,0 +1,113 @@
+<dialog class="ashlar-modal" id="customer-modal" data-ashlar-modal data-ashlar-modal-mode="new" aria-labelledby="customer-modal-title">
+	<form method="post" id="customer-form" data-ashlar-form="customer-form" action="/customers" data-ashlar-form-action-edit="/customers/:id" data-ashlar-data-coordinator-scope="customers" data-ashlar-validate data-ashlar-autosave="meridian-customer-form">
+		<input type="hidden" name="id" data-ashlar-autosave-exclude>
+		<input type="hidden" name="_method" data-ashlar-autosave-exclude>
+		<header>
+			<hgroup>
+				<h3 id="customer-modal-title">
+					<span data-ashlar-modal-when="new">New Customer</span>
+					<span data-ashlar-modal-when="edit">Edit Customer</span>
+				</h3>
+				<p>Account information and commercial terms</p>
+			</hgroup>
+			<button type="button" data-ashlar-modal-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+		</header>
+		<main id="customer-form-fields">
+			<div class="form-element">
+				<label for="customer-company-name">Company name</label>
+				<input id="customer-company-name" name="company_name" type="text" required data-ashlar-validate autofocus>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Company name is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="customer-contact-person">Contact person</label>
+				<input id="customer-contact-person" name="contact_person" type="text" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Contact person is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="customer-email">Email</label>
+				<input id="customer-email" name="email" type="email" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Email is required.</li>
+					<li class="hidden" data-ashlar-validate-error="typeMismatch">Enter a valid email address.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="customer-phone">Phone</label>
+				<input id="customer-phone" name="phone" type="tel">
+			</div>
+			<div class="form-element">
+				<label for="customer-address">Street address</label>
+				<input id="customer-address" name="address" type="text">
+			</div>
+			<div class="form-element">
+				<label for="customer-city">City</label>
+				<input id="customer-city" name="city" type="text">
+			</div>
+			<div class="form-element">
+				<label for="customer-country">Country</label>
+				<input id="customer-country" name="country" type="text" list="customer-country-options">
+				<datalist id="customer-country-options"></datalist>
+			</div>
+			<div class="form-element">
+				<label for="customer-tax-id">Tax ID</label>
+				<input id="customer-tax-id" name="tax_id" type="text">
+			</div>
+			<div class="form-element">
+				<label for="customer-status">Status</label>
+				<select id="customer-status" name="status">
+					<option>Active</option>
+					<option>Inactive</option>
+					<option>Suspended</option>
+				</select>
+			</div>
+			<div class="form-element">
+				<label for="customer-credit-limit">Credit limit</label>
+				<input id="customer-credit-limit" name="credit_limit" type="number" value="0" min="0" step="0.01" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Credit limit cannot be negative.</li>
+					<li class="hidden" data-ashlar-validate-error="required">Credit limit is required.</li>
+					<li class="hidden" data-ashlar-validate-error="stepMismatch">Enter a value with up to two decimal places.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="customer-registered-at">Registered date</label>
+				<input id="customer-registered-at" name="registered_at" type="date">
+			</div>
+			<div class="form-element">
+				<label for="customer-notes">Notes</label>
+				<textarea id="customer-notes" name="notes" rows="3" data-ashlar-autoresize></textarea>
+			</div>
+		</main>
+		<footer>
+			<button type="button" class="btn btn-ghost" data-ashlar-modal-close>Cancel</button>
+			<button type="submit" class="btn">Save Customer</button>
+		</footer>
+	</form>
+</dialog>
+
+<template data-ashlar-template="customer-country-suggestion">
+	<option value="{{country}}"></option>
+</template>
+
+<template data-ashlar-template="customer-contact">
+	<a data-ashlar-obfuscator data-ashlar-obfuscator-codec="base64" href="{{href}}">{{text}}</a>
+</template>
+
+<ul hidden id="customer-dict">
+	<li data-meridian-dict="customer-created-title">Customer created</li>
+	<li data-meridian-dict="customer-created-message">The customer account has been added.</li>
+	<li data-meridian-dict="customer-updated-title">Customer updated</li>
+	<li data-meridian-dict="customer-updated-message">Your changes have been saved.</li>
+	<li data-meridian-dict="customer-deleted-title">Customer deleted</li>
+	<li data-meridian-dict="customer-deleted-message">The customer account has been removed.</li>
+	<li data-meridian-dict="customer-blocked-title">Customer deletion restricted</li>
+	<li data-meridian-dict="customer-blocked-message">This customer has linked orders or projects and cannot be deleted.</li>
+	<li data-meridian-dict="customer-missing-title">Customer not found</li>
+	<li data-meridian-dict="customer-missing-message">The requested customer account is unavailable.</li>
+	<li data-meridian-dict="customer-error-title">Customer operation failed</li>
+	<li data-meridian-dict="customer-error-message">The operation could not be completed. Please try again.</li>
+</ul>

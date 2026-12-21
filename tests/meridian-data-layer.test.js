@@ -16,7 +16,7 @@ const APP_DIR = path.resolve(__dirname, '..');
 const INDEX_HTML = path.join(APP_DIR, 'index.html');
 const DATA_DIR = path.join(APP_DIR, 'data');
 const COORD_DIR = path.join(APP_DIR, 'coordinators');
-const NOTIFICATIONS_HTML = path.join(APP_DIR, 'partials', 'shell', 'notifications.html');
+const SYSTEM_HTML = path.join(APP_DIR, 'partials', 'shell', 'system.html');
 
 const EXPECTED_COUNTS = {
 	customers: 32,
@@ -73,11 +73,12 @@ function loadSeedDatasetFromJsonFiles() {
 
 test('Phase 2 Architecture: 10 api-connector + data-store pairs and 7 idiomatic Ashlar registerComponent coordinators', () => {
 	const indexHtml = fs.readFileSync(INDEX_HTML, 'utf8');
-	const notificationsHtml = fs.readFileSync(NOTIFICATIONS_HTML, 'utf8');
+	const systemHtml = fs.readFileSync(SYSTEM_HTML, 'utf8');
 
 	// All 10 coordinators + namespaced meridian_* stores + api-connectors declared outside #app-outlet
 	for (const entity of Object.keys(EXPECTED_COUNTS)) {
-		const coordRe = new RegExp(`data-ashlar-data-coordinator="${entity}"[^>]*id="${entity}-coordinator"`);
+		const id = entity === 'customers' ? entity : entity + '-coordinator';
+		const coordRe = new RegExp('data-ashlar-data-coordinator="' + entity + '"[^>]*id="' + id + '"');
 		const storeRe = new RegExp(`<li\\s+data-ashlar-data-store[\\s\\S]*?id="meridian_${entity}"[\\s\\S]*?data-ashlar-data-store-stale="never"[\\s\\S]*?><\\/li>`);
 		const connRe = new RegExp(`<li\\s+data-ashlar-api-connector[\\s\\S]*?data-ashlar-api-base-url="data"[\\s\\S]*?data-ashlar-api-path="\\/${entity}\\.json"\\s*><\\/li>`);
 		assert.match(indexHtml, coordRe, `Missing data-coordinator for ${entity}`);
@@ -108,12 +109,12 @@ test('Phase 2 Architecture: 10 api-connector + data-store pairs and 7 idiomatic 
 
 	// Reset modal & authored HTML dictionaries (Zero Display Text in JS)
 	assert.match(
-		notificationsHtml,
+		systemHtml,
 		/<dialog\s+class="ashlar-modal"\s+data-ashlar-modal\s+id="reset-demo-modal"[^>]*>\s*<form\b/,
 		'#reset-demo-modal must be an .ashlar-modal dialog with a direct <form> child'
 	);
-	assert.match(notificationsHtml, /<ul\s+id="meridian-data-dict"\s+hidden>/, 'Missing #meridian-data-dict');
-	assert.match(indexHtml, /data-meridian-activity-dict="created"/, 'Missing activity-logger HTML dictionary in #meridian-data-layer');
+	assert.match(systemHtml, /<ul\s+id="meridian-data-dict"\s+hidden>/, 'Missing #meridian-data-dict');
+	assert.match(indexHtml, /data-meridian-dict="activity-created"/, 'Missing activity-logger HTML dictionary in #meridian-data-layer');
 });
 
 test('Phase 2 Seed Dataset: exact 990 records across 10 JSON files with canonical string IDs and unique business keys', () => {

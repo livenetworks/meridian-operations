@@ -11,8 +11,8 @@ This document serves as the central index and architectural contract for buildin
 | 0 | Analysis & Architectural Plan | Completed | Approved by user |
 | 1 | Application Shell (100% native Ashlar `ui-coordinator` + `Enterprise Edge` without custom JS/CSS patches) | Completed and verified | [index.html](../index.html) |
 | 2 | Data Layer (10 stores + 990 records + IndexedDB + Demo Reset) | Completed and verified | [02-data-layer.md](./02-data-layer.md) |
-| 3 | Customers (list, CRUD modal, detail, business rules) | Next | [03-customers.md](./03-customers.md) |
-| 4 | Products & Product Categories (catalog, SKU, stock) | Planned | [04-products.md](./04-products.md) |
+| 3 | Customers (list, CRUD modal, detail, business rules) | Verified including layout, first-frame form and delete protections | [03-customers.md](./03-customers.md) |
+| 4 | Products & Product Categories (catalog, SKU, stock) | Next | [04-products.md](./04-products.md) |
 | 5 | Orders & Order Items (`repeater`, calculations, historical prices) | Planned | [05-orders.md](./05-orders.md) |
 | 6 | Payments (linking, overpayment, `Refunded`) | Planned | [06-payments.md](./06-payments.md) |
 | 7 | Employees (directory, manager, detail, workload) | Planned | [07-employees.md](./07-employees.md) |
@@ -30,7 +30,7 @@ This document serves as the central index and architectural contract for buildin
 Copy the following prompt at the start of a new session (replacing the phase number/file):
 
 ```text
-Read plans/00-MASTER-PLAN.md and plans/02-data-layer.md and implement ONLY that phase according to the rules. Upon completion, verify, present a structured report in Macedonian, and stop.
+Read plans/00-MASTER-PLAN.md and plans/04-products.md and implement ONLY that phase according to the rules. Upon completion, verify, present a structured report in Macedonian, and stop.
 ```
 
 ---

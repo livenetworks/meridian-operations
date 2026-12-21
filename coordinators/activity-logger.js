@@ -15,6 +15,7 @@
  *    Zero `document.*` calls, zero hardcoded UI text in JS.
  */
 import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
+import { message } from '../models/messages.js';
 
 (function () {
 	'use strict';
@@ -112,16 +113,6 @@ import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
 		this._listeners.push([name, listener, cap]);
 	};
 
-	MeridianActivityLogger.prototype._dict = function (key, tokens) {
-		const item = this.dom.querySelector('[data-meridian-activity-dict="' + key + '"]');
-		if (!item) return '';
-		let text = (item.textContent || '').trim();
-		for (const [k, v] of Object.entries(tokens || {})) {
-			text = text.split('{' + k + '}').join(v == null ? '' : String(v));
-		}
-		return text;
-	};
-
 	MeridianActivityLogger.prototype._captureBeforeDelete = function (e) {
 		const coordEl = e.target.closest('[data-ashlar-data-coordinator]');
 		const entity = coordEl && coordEl.getAttribute('data-ashlar-data-coordinator');
@@ -146,7 +137,7 @@ import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
 		p._resolve = resolveFn;
 		this._inflight.push(p);
 
-		const summary = this._dict(action, {
+		const summary = message(this.dom, 'activity-' + action, {
 			entity,
 			id,
 			label: recordLabel(rec, id)

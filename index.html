@@ -20,9 +20,10 @@
 	<script type="module" src="coordinators/delivery-rollups.js"></script>
 	<script type="module" src="coordinators/activity-logger.js"></script>
 	<script type="module" src="coordinators/demo-reset.js"></script>
+	<script type="module" src="coordinators/customers-coordinator.js"></script>
 </head>
 <body>
-	<div class="app-wrapper" id="meridian-shell" data-meridian-demo-reset>
+	<div class="app-wrapper" id="meridian-shell" data-meridian-demo-reset data-meridian-customers>
 		<header class="app-header" id="app-header" data-ashlar-route-keep></header>
 
 		<main class="app-main" id="app-main" data-ashlar-ui-coordinator>
@@ -46,6 +47,8 @@
 		</main>
 
 		<div id="app-notifications" data-ashlar-route-keep></div>
+		<div id="app-system-dialogs" data-ashlar-route-keep></div>
+		<div id="customer-overlays"></div>
 
 		<!-- Persistent Local-First Data Layer (10 IndexedDB Stores hydrated natively via api-connector) -->
 		<div id="meridian-data-layer"
@@ -57,9 +60,9 @@
 
 			<!-- Authored HTML Dictionary for Audit Trail Activity Logs (Zero Display Text in JS) -->
 			<ul hidden>
-				<li data-meridian-activity-dict="created">Created {entity} record {label} ({id}).</li>
-				<li data-meridian-activity-dict="updated">Updated {entity} record {label} ({id}).</li>
-				<li data-meridian-activity-dict="deleted">Deleted {entity} record {label} ({id}).</li>
+				<li data-meridian-dict="activity-created">Created {entity} record {label} ({id}).</li>
+				<li data-meridian-dict="activity-updated">Updated {entity} record {label} ({id}).</li>
+				<li data-meridian-dict="activity-deleted">Deleted {entity} record {label} ({id}).</li>
 			</ul>
 
 			<!-- Domain Subtree 1: Catalog (Categories & Products) -->
@@ -89,7 +92,7 @@
 
 			<!-- Domain Subtree 2: Commercial & Receivables Ledger (Customers, Orders, Order Items, Payments) -->
 			<div id="meridian-ledger-domain" data-meridian-ledger-rollups>
-				<ul data-ashlar-data-coordinator="customers" data-ashlar-data-coordinator-mapper="customers" id="customers-coordinator" hidden>
+				<ul data-ashlar-data-coordinator="customers" data-ashlar-data-coordinator-mapper="customers" id="customers" data-ashlar-search data-ashlar-hash="customers-search" hidden>
 					<li data-ashlar-data-store
 					    id="meridian_customers"
 					    data-ashlar-data-store-stale="never"
@@ -188,6 +191,10 @@
 	<template data-ashlar-route="*" data-ashlar-route-target="app-header" data-ashlar-include="partials/shell/header.html"></template>
 	<template data-ashlar-route="*" data-ashlar-route-target="main-sidebar" data-ashlar-include="partials/shell/sidebar.html"></template>
 	<template data-ashlar-route="*" data-ashlar-route-target="app-notifications" data-ashlar-include="partials/shell/notifications.html"></template>
+	<template data-ashlar-route="*" data-ashlar-route-target="app-system-dialogs" data-ashlar-include="partials/shell/system.html"></template>
+
+	<template data-ashlar-route="/customers" data-ashlar-route-target="customer-overlays" data-ashlar-include="partials/customers/shared.html"></template>
+	<template data-ashlar-route="/customers/:id" data-ashlar-route-target="customer-overlays" data-ashlar-include="partials/customers/shared.html"></template>
 
 	<!-- Primary SPA Route Templates (swapped into #app-outlet by ashlar-router) -->
 	<template data-ashlar-route="/" data-ashlar-route-title="Dashboard — Meridian Operations" data-ashlar-include="partials/dashboard/index.html"></template>

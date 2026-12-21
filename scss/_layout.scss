@@ -1,4 +1,42 @@
-// Project-specific single-instance layout hooks (#id) for Phases 2–10 live here
-// (uncomment `@use 'theme/config/mixins' as *;` when adding project rules).
-// App-shell chrome (.app-brand, .header-actions, .app-sidebar) and SPA View
-// Transitions are provided natively by @livenetworks/ashlar.
+@use 'theme/config/mixins' as *;
+
+#customer-kpis {
+	@include grid-4(true);
+	@include p(var(--size-md));
+	@include gap(var(--size-md));
+}
+
+#customer-modal > #customer-form {
+	@include modal-lg;
+}
+
+#customer-form-fields {
+	@include form-grid;
+
+	// Keep the native suggestion list out of the form's feedback slots.
+	datalist { @include hidden; }
+	> .form-element { grid-column: span 3; }
+	> .form-element:last-child { grid-column: 1 / -1; }
+}
+
+#customer-tabs {
+	> nav { @include flex-wrap; }
+	dd { overflow-wrap: anywhere; }
+}
+
+#customers-table {
+	[data-meridian-contact] { overflow-wrap: anywhere; }
+	td > menu { @include flex-row; @include gap(var(--size-xs)); }
+
+	// Only stack controls when Ashlar switches the table to mobile cards.
+	// On larger screens the sticky column headings need the native toolbar height.
+	@include mq-down(md) {
+		> .ashlar-table__toolbar {
+			@include flex-wrap;
+			@include gap(var(--size-sm));
+			--table-toolbar-block-size: auto;
+
+			> search { flex-basis: 100%; }
+		}
+	}
+}

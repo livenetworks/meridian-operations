@@ -78,7 +78,7 @@ test('Meridian Operations Phase 1: all data-ashlar-* attributes are in VALID_ATT
 	}
 });
 
-test('Meridian Operations Phase 1: SCSS has zero raw hex colors, builds dist/, and requires zero custom JS/CSS patches', () => {
+test('Meridian Operations Phase 1: SCSS has zero raw hex colors, builds dist/, and keeps the shell native', () => {
 	const scssFiles = walkFiles(path.join(APP_DIR, 'scss'), '.scss');
 	assert.ok(scssFiles.length >= 3, 'Expected scss/main.scss, _layout.scss, and _components.scss');
 
@@ -99,10 +99,10 @@ test('Meridian Operations Phase 1: SCSS has zero raw hex colors, builds dist/, a
 	}
 
 	assert.ok(fs.existsSync(path.join(APP_DIR, 'dist/app.css')), 'Expected built asset dist/app.css');
-	assert.equal(
-		fs.readFileSync(path.join(APP_DIR, 'dist/app.css'), 'utf8').trim(),
-		'',
-		'Phase 1 dist/app.css must contain zero per-project CSS patches (all shell styles come from Ashlar)'
+	assert.doesNotMatch(
+		fs.readFileSync(path.join(APP_DIR, 'dist/app.css'), 'utf8'),
+		/[.#](?:meridian-shell|app-[\w-]+|main-sidebar|header-actions|menu-toggle)\b/,
+		'Module styles must leave the native Ashlar shell untouched'
 	);
 
 	assert.equal(

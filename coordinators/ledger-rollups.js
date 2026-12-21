@@ -81,8 +81,13 @@ import { reconcileLedgerRollups } from '../models/ledger-model.js';
 
 	MeridianLedgerRollups.prototype._onChange = function (e) {
 		if (this._isResetting()) return;
-		const rec = e && e.detail && e.detail.record;
+		const { record: rec, previous, store } = e.detail;
 		if (rec && String(rec.id).startsWith('_temp_')) return;
+		// Customer profile edits do not enter any ledger calculation. Keep
+		// reconciliation for new IDs and changes to the stored balance fields.
+		if (store === storeIdFor('customers') && previous && rec?.id === previous.id &&
+			['orders_count', 'active_orders_count', 'total_ordered', 'total_paid', 'open_receivables']
+				.every(field => previous[field] === rec[field])) return;
 		this._pending = true;
 		this._schedule();
 	};
