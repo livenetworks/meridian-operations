@@ -21,9 +21,10 @@
 	<script type="module" src="coordinators/activity-logger.js"></script>
 	<script type="module" src="coordinators/demo-reset.js"></script>
 	<script type="module" src="coordinators/customers-coordinator.js"></script>
+	<script type="module" src="coordinators/products-coordinator.js"></script>
 </head>
 <body>
-	<div class="app-wrapper" id="meridian-shell" data-meridian-demo-reset data-meridian-customers>
+	<div class="app-wrapper" id="meridian-shell" data-meridian-demo-reset data-meridian-customers data-meridian-products>
 		<header class="app-header" id="app-header" data-ashlar-route-keep></header>
 
 		<main class="app-main" id="app-main" data-ashlar-ui-coordinator>
@@ -49,6 +50,7 @@
 		<div id="app-notifications" data-ashlar-route-keep></div>
 		<div id="app-system-dialogs" data-ashlar-route-keep></div>
 		<div id="customer-overlays"></div>
+		<div id="product-overlays"></div>
 
 		<!-- Persistent Local-First Data Layer (10 IndexedDB Stores hydrated natively via api-connector) -->
 		<div id="meridian-data-layer"
@@ -63,11 +65,14 @@
 				<li data-meridian-dict="activity-created">Created {entity} record {label} ({id}).</li>
 				<li data-meridian-dict="activity-updated">Updated {entity} record {label} ({id}).</li>
 				<li data-meridian-dict="activity-deleted">Deleted {entity} record {label} ({id}).</li>
+				<li data-meridian-dict="stock-in_stock">In Stock</li>
+				<li data-meridian-dict="stock-low_stock">Low Stock</li>
+				<li data-meridian-dict="stock-out_of_stock">Out of Stock</li>
 			</ul>
 
 			<!-- Domain Subtree 1: Catalog (Categories & Products) -->
 			<div id="meridian-catalog-domain" data-meridian-catalog-rollups>
-				<ul data-ashlar-data-coordinator="product_categories" data-ashlar-data-coordinator-mapper="product_categories" id="product_categories-coordinator" hidden>
+				<ul data-ashlar-data-coordinator="product_categories" data-ashlar-data-coordinator-mapper="product_categories" id="product_categories" data-ashlar-search data-ashlar-hash="categories-search" hidden>
 					<li data-ashlar-data-store
 					    id="meridian_product_categories"
 					    data-ashlar-data-store-stale="never"
@@ -78,7 +83,7 @@
 					    data-ashlar-api-path="/product_categories.json"></li>
 				</ul>
 
-				<ul data-ashlar-data-coordinator="products" data-ashlar-data-coordinator-mapper="products" id="products-coordinator" hidden>
+				<ul data-ashlar-data-coordinator="products" data-ashlar-data-coordinator-mapper="products" id="products" data-ashlar-search data-ashlar-hash="products-search" hidden>
 					<li data-ashlar-data-store
 					    id="meridian_products"
 					    data-ashlar-data-store-stale="never"
@@ -195,6 +200,8 @@
 
 	<template data-ashlar-route="/customers" data-ashlar-route-target="customer-overlays" data-ashlar-include="partials/customers/shared.html"></template>
 	<template data-ashlar-route="/customers/:id" data-ashlar-route-target="customer-overlays" data-ashlar-include="partials/customers/shared.html"></template>
+	<template data-ashlar-route="/products" data-ashlar-route-target="product-overlays" data-ashlar-include="partials/products/shared.html"></template>
+	<template data-ashlar-route="/products/:id" data-ashlar-route-target="product-overlays" data-ashlar-include="partials/products/shared.html"></template>
 
 	<!-- Primary SPA Route Templates (swapped into #app-outlet by ashlar-router) -->
 	<template data-ashlar-route="/" data-ashlar-route-title="Dashboard — Meridian Operations" data-ashlar-include="partials/dashboard/index.html"></template>

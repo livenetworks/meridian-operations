@@ -40,3 +40,49 @@
 		}
 	}
 }
+
+#product-kpis {
+	@include grid-4(true);
+	@include p(var(--size-md));
+	@include gap(var(--size-md));
+}
+
+#product-modal > #product-form {
+	@include modal-lg;
+}
+
+:is(#product-form-fields, #category-form-fields) {
+	@include form-grid;
+
+	> .form-element { grid-column: span 3; }
+	> .form-element:first-child { grid-column: span 4; }
+	> .form-element:nth-child(2) { grid-column: span 2; }
+	> .form-element:last-child { grid-column: 1 / -1; }
+}
+
+:is(#products-tabs, #product-tabs) > nav {
+	@include flex-wrap;
+}
+
+#product-tabs dd {
+	overflow-wrap: anywhere;
+}
+
+:is(#products-table, #categories-table, #product-orders, #product-activity) {
+	@include overflow-x-auto;
+}
+
+:is(#products-table, #categories-table) {
+	th { --th-single-action-min-width: 4.5rem; }
+	td > menu { @include flex-row; @include gap(var(--size-xs)); }
+
+	@include mq-down(md) {
+		> .ashlar-table__toolbar {
+			@include flex-wrap;
+			@include gap(var(--size-sm));
+			--table-toolbar-block-size: auto;
+
+			> search { flex-basis: 100%; }
+		}
+	}
+}

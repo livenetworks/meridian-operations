@@ -12,12 +12,16 @@
  *    `ashlar-data-store:loaded`, `ashlar-data-store:synced`, `ashlar-data-store:created`,
  *    `ashlar-data-store:updated`, `ashlar-data-store:deleted`, `meridian-data:ready`, `meridian-demo-reset:completed`,
  *    and single / bulk delete requests before they reach the native coordinator or store.
- * 4. Emits `ashlar-data-store:synced` for presenter refreshes and `meridian-customers:delete-rejected`
- *    when an order or project would lose its customer. Both stores already have live relation indexes.
+ * 4. Emits `ashlar-data-store:synced` for presenter refreshes and relational delete rejections
+ *    (`meridian-customers:delete-rejected`, `meridian-product-categories:delete-rejected`,
+ *    `meridian-products:delete-rejected`) when dependent records would be orphaned or indexes are not loaded.
+ *    Exposes read-only CQS query helpers `records(entity)` and `isLoaded(entity)`.
  * 5. Strict boundaries: Performs no IndexedDB writes, knows nothing about rollup formulas, modals, or toasts.
  *    Zero `document.*` selectors/listeners, zero hardcoded UI text in JS.
  */
 import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
+import { message } from '../models/messages.js';
+import { computeStockState, computeProductMargin } from '../models/catalog-model.js';
 
 (function () {
 	'use strict';
@@ -29,15 +33,30 @@ import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
 	const DOM_SELECTOR = 'data-meridian-relations';
 	const DOM_ATTRIBUTE = 'meridianRelations';
 
-	const LOOKUP_STORES = ['customers', 'product_categories', 'products', 'orders', 'employees', 'projects'];
+	const LOOKUP_STORES = ['customers', 'product_categories', 'products', 'orders', 'order_items', 'employees', 'projects'];
 
 	const DEPENDENTS = {
-		customers: ['orders', 'payments', 'projects'],
+		customers: ['orders', 'order_items', 'payments', 'projects'],
 		product_categories: ['products'],
 		products: ['order_items'],
 		orders: ['order_items', 'payments'],
 		employees: ['employees', 'projects', 'tasks', 'activity_logs'],
 		projects: ['tasks']
+	};
+
+	const DELETE_GUARDS = {
+		customers: {
+			deps: [['orders', 'customer_id'], ['projects', 'customer_id']],
+			event: 'meridian-customers:delete-rejected'
+		},
+		product_categories: {
+			deps: [['products', 'category_id']],
+			event: 'meridian-product-categories:delete-rejected'
+		},
+		products: {
+			deps: [['order_items', 'product_id']],
+			event: 'meridian-products:delete-rejected'
+		}
 	};
 
 	const ATTRIBUTES = {
@@ -67,8 +86,8 @@ import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
 		this._flushRefresh = createBatcher(() => this._emitPresenterRefresh());
 
 		for (const source of ['ashlar-data-coordinator', 'ashlar-data-store']) {
-			this._on(source + ':request-delete', e => this._guardCustomerDelete(e, [e.detail?.id]), true);
-			this._on(source + ':request-bulk-delete', e => this._guardCustomerDelete(e, e.detail?.ids), true);
+			this._on(source + ':request-delete', e => this._guardRelationalDelete(e, [e.detail?.id]), true);
+			this._on(source + ':request-bulk-delete', e => this._guardRelationalDelete(e, e.detail?.ids), true);
 		}
 
 		this._on('ashlar-data-store:ready', (e) => this._onReadyCapture(e), true);
@@ -111,202 +130,227 @@ import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
 		return (el && el.ashlarDataStore) ? el.ashlarDataStore : null;
 	};
 
+	MeridianRelations.prototype.records = function (entity) {
+		const map = this._index[entity];
+		return map ? Array.from(map.values()) : [];
+	};
+
+	MeridianRelations.prototype.isLoaded = function (entity) {
+		return this._loaded.has(entity);
+	};
+
 	// Delete commands are not cancelable. Stop a rejected batch in capture,
 	// before Ashlar starts an optimistic write or forwards it to the connector.
-	MeridianRelations.prototype._guardCustomerDelete = function (event, ids) {
-		const coordinator = event.target.closest('[data-ashlar-data-coordinator="customers"]');
-		if (!coordinator || !Array.isArray(ids) || !ids.length) return;
-		const resetting = this.dom.closest('[data-meridian-demo-reset-busy]');
-		if (resetting && event.type === 'ashlar-data-store:request-bulk-delete') return;
+		MeridianRelations.prototype._guardRelationalDelete = function (event, ids) {
+			const coordinator = event.target.closest('[data-ashlar-data-coordinator]');
+			const entity = coordinator?.getAttribute('data-ashlar-data-coordinator');
+			const rule = entity && DELETE_GUARDS[entity];
+			if (!rule || !Array.isArray(ids) || !ids.length) return;
+			const resetting = Boolean(this.dom.closest('[data-meridian-demo-reset-busy]'));
+			if (resetting && event.type === 'ashlar-data-store:request-bulk-delete') return;
 
-		const targets = new Set(ids);
-		const dependencies = ['orders', 'projects'];
-		const ready = !resetting && dependencies.every(name => this._loaded.has(name));
-		const linked = dependencies.some(name =>
-			Array.from(this._index[name].values()).some(record => targets.has(record.customer_id)));
-		if (ready && !linked) return;
+			const targets = new Set(ids);
+			const ready = !resetting && rule.deps.every(([dep]) => this._loaded.has(dep));
+			const linked = rule.deps.some(([dep, fk]) =>
+				Array.from(this._index[dep].values()).some(record => targets.has(record[fk])));
+			if (ready && !linked) return;
 
-		event.stopImmediatePropagation();
-		dispatch(coordinator, 'meridian-customers:delete-rejected', { ids, reason: ready ? 'linked' : 'error' });
-	};
+			event.stopImmediatePropagation();
+			dispatch(coordinator, rule.event, { ids, reason: ready ? 'linked' : 'error' });
+		};
 
-	MeridianRelations.prototype._presentersFor = function (entity) {
-		const idx = this._index;
-		if (entity === 'customers') {
-			const encoded = (value) => value ? window.Ashlar.ashlarObfuscator.obfuscate(value, { codec: 'base64' }) : '';
-			return {
-				email_encoded: (r) => encoded(r.email),
-				email_href: (r) => r.email ? encoded('mailto:' + r.email) : '',
-				phone_encoded: (r) => encoded(r.phone),
-				phone_href: (r) => r.phone ? encoded('tel:' + r.phone) : '',
-				status_tone: (r) => ({ Active: 'success', Inactive: 'neutral', Suspended: 'warning' })[r.status] || 'neutral'
+		MeridianRelations.prototype._presentersFor = function (entity) {
+			const idx = this._index;
+			if (entity === 'customers') {
+				const encoded = (value) => value ? window.Ashlar.ashlarObfuscator.obfuscate(value, { codec: 'base64' }) : '';
+				return {
+					email_encoded: (r) => encoded(r.email),
+					email_href: (r) => r.email ? encoded('mailto:' + r.email) : '',
+					phone_encoded: (r) => encoded(r.phone),
+					phone_href: (r) => r.phone ? encoded('tel:' + r.phone) : '',
+					status_tone: (r) => ({ Active: 'success', Inactive: 'neutral', Suspended: 'warning' })[r.status] || 'neutral'
+				};
+			}
+			if (entity === 'products') {
+				const dom = this.dom;
+				const stateOf = (r) => r.stock_state || computeStockState(r.stock_qty, r.min_stock_qty);
+				return {
+					category_name: (r) => idx.product_categories.get(r.category_id)?.name || '',
+					category_code: (r) => idx.product_categories.get(r.category_id)?.code || '',
+					status_tone: (r) => ({ Active: 'success', Inactive: 'neutral', Discontinued: 'error' })[r.status] || 'neutral',
+					stock_tone: (r) => ({ in_stock: 'success', low_stock: 'warning', out_of_stock: 'error' })[stateOf(r)] || 'neutral',
+					stock_label: (r) => message(dom, 'stock-' + stateOf(r)),
+					unit_margin: (r) => computeProductMargin(r.sale_price, r.cost_price).unit_margin,
+					margin_pct: (r) => computeProductMargin(r.sale_price, r.cost_price).margin_pct
+				};
+			}
+			if (entity === 'orders') return {
+				customer_name: (r) => idx.customers.get(r.customer_id)?.company_name || '',
+				customer_status: (r) => idx.customers.get(r.customer_id)?.status || ''
 			};
-		}
-		if (entity === 'products') return {
-			category_name: (r) => idx.product_categories.get(r.category_id)?.name || '',
-			category_code: (r) => idx.product_categories.get(r.category_id)?.code || ''
+			if (entity === 'order_items') return {
+				order_number: (r) => idx.orders.get(r.order_id)?.order_number || '',
+				order_status: (r) => idx.orders.get(r.order_id)?.status || '',
+				order_created_at: (r) => idx.orders.get(r.order_id)?.created_at || '',
+				order_customer_id: (r) => idx.orders.get(r.order_id)?.customer_id || '',
+				order_customer_name: (r) => {
+					const ord = idx.orders.get(r.order_id);
+					return ord ? (idx.customers.get(ord.customer_id)?.company_name || '') : '';
+				},
+				product_name: (r) => idx.products.get(r.product_id)?.name || '',
+				product_sku: (r) => idx.products.get(r.product_id)?.sku || ''
+			};
+			if (entity === 'payments') return {
+				customer_name: (r) => idx.customers.get(r.customer_id)?.company_name || '',
+				order_number: (r) => idx.orders.get(r.order_id)?.order_number || ''
+			};
+			if (entity === 'employees') return {
+				manager_name: (r) => (r.manager_id ? (idx.employees.get(r.manager_id)?.full_name || '') : '')
+			};
+			if (entity === 'projects') return {
+				customer_name: (r) => idx.customers.get(r.customer_id)?.company_name || '',
+				manager_name: (r) => idx.employees.get(r.manager_id)?.full_name || ''
+			};
+			if (entity === 'tasks') return {
+				project_name: (r) => idx.projects.get(r.project_id)?.name || '',
+				assignee_name: (r) => (r.assignee_id ? (idx.employees.get(r.assignee_id)?.full_name || '') : '')
+			};
+			if (entity === 'activity_logs') return {
+				actor_name: (r) => idx.employees.get(r.actor_employee_id)?.full_name || ''
+			};
+			return null;
 		};
-		if (entity === 'orders') return {
-			customer_name: (r) => idx.customers.get(r.customer_id)?.company_name || '',
-			customer_status: (r) => idx.customers.get(r.customer_id)?.status || ''
-		};
-		if (entity === 'order_items') return {
-			order_number: (r) => idx.orders.get(r.order_id)?.order_number || '',
-			order_status: (r) => idx.orders.get(r.order_id)?.status || '',
-			product_name: (r) => idx.products.get(r.product_id)?.name || '',
-			product_sku: (r) => idx.products.get(r.product_id)?.sku || ''
-		};
-		if (entity === 'payments') return {
-			customer_name: (r) => idx.customers.get(r.customer_id)?.company_name || '',
-			order_number: (r) => idx.orders.get(r.order_id)?.order_number || ''
-		};
-		if (entity === 'employees') return {
-			manager_name: (r) => (r.manager_id ? (idx.employees.get(r.manager_id)?.full_name || '') : '')
-		};
-		if (entity === 'projects') return {
-			customer_name: (r) => idx.customers.get(r.customer_id)?.company_name || '',
-			manager_name: (r) => idx.employees.get(r.manager_id)?.full_name || ''
-		};
-		if (entity === 'tasks') return {
-			project_name: (r) => idx.projects.get(r.project_id)?.name || '',
-			assignee_name: (r) => (r.assignee_id ? (idx.employees.get(r.assignee_id)?.full_name || '') : '')
-		};
-		if (entity === 'activity_logs') return {
-			actor_name: (r) => idx.employees.get(r.actor_employee_id)?.full_name || ''
-		};
-		return null;
-	};
 
-	MeridianRelations.prototype._attach = function (entity) {
-		if (!entity || this._attached.has(entity)) return;
-		const store = this._store(entity);
-		if (!store || typeof store.setPresenters !== 'function') return;
-		const computed = this._presentersFor(entity);
-		if (computed) store.setPresenters({ computed });
-		this._attached.add(entity);
-	};
+		MeridianRelations.prototype._attach = function (entity) {
+			if (!entity || this._attached.has(entity)) return;
+			const store = this._store(entity);
+			if (!store || typeof store.setPresenters !== 'function') return;
+			const computed = this._presentersFor(entity);
+			if (computed) store.setPresenters({ computed });
+			this._attached.add(entity);
+		};
 
-	MeridianRelations.prototype._attachAvailable = function () {
-		for (const el of this.dom.querySelectorAll('[data-ashlar-data-store]')) {
-			const entity = entityFromStoreId(el.id);
+		MeridianRelations.prototype._attachAvailable = function () {
+			for (const el of this.dom.querySelectorAll('[data-ashlar-data-store]')) {
+				const entity = entityFromStoreId(el.id);
+				if (entity) this._attach(entity);
+			}
+		};
+
+		MeridianRelations.prototype._hydrateOne = function (name) {
+			if (!this._index[name]) return Promise.resolve();
+			this._loaded.delete(name);
+			const store = this._store(name);
+			if (!store) return Promise.resolve();
+			const job = store.getAll({}).then((res) => {
+				if (!this._alive() || !res || !Array.isArray(res.data)) return;
+				const map = this._index[name];
+				map.clear();
+				for (const rec of res.data) {
+					if (rec && rec.id != null) map.set(rec.id, rec);
+				}
+				this._loaded.add(name);
+			}).catch(() => { });
+			this._hydrating = Promise.all([this._hydrating, job]).then(() => { });
+			return job;
+		};
+
+		MeridianRelations.prototype._hydrateAllAndRefresh = function () {
+			this._attachAvailable();
+			const jobs = LOOKUP_STORES.map((name) => this._hydrateOne(name));
+			this._hydrating = Promise.all(jobs).then(() => {
+				if (!this._alive()) return;
+				for (const list of Object.values(DEPENDENTS)) {
+					for (const dep of list) this._dirtyDependents.add(dep);
+				}
+				this._flushRefresh();
+			});
+		};
+
+		MeridianRelations.prototype._onReadyCapture = function (e) {
+			const entity = entityFromStoreId(e && e.detail && e.detail.store);
 			if (entity) this._attach(entity);
-		}
-	};
+		};
 
-	MeridianRelations.prototype._hydrateOne = function (name) {
-		if (!this._index[name]) return Promise.resolve();
-		this._loaded.delete(name);
-		const store = this._store(name);
-		if (!store) return Promise.resolve();
-		const job = store.getAll({}).then((res) => {
-			if (!this._alive() || !res || !Array.isArray(res.data)) return;
-			const map = this._index[name];
-			map.clear();
-			for (const rec of res.data) {
-				if (rec && rec.id != null) map.set(rec.id, rec);
+		MeridianRelations.prototype._onReadyBubble = function (e) {
+			const entity = entityFromStoreId(e && e.detail && e.detail.store);
+			if (!entity) return;
+			this._attach(entity);
+			if (this._index[entity]) {
+				this._hydrateOne(entity).then(() => this._queueDependents(entity));
 			}
-			this._loaded.add(name);
-		}).catch(() => {});
-		this._hydrating = Promise.all([this._hydrating, job]).then(() => {});
-		return job;
-	};
+		};
 
-	MeridianRelations.prototype._hydrateAllAndRefresh = function () {
-		this._attachAvailable();
-		const jobs = LOOKUP_STORES.map((name) => this._hydrateOne(name));
-		this._hydrating = Promise.all(jobs).then(() => {
-			if (!this._alive()) return;
-			for (const list of Object.values(DEPENDENTS)) {
-				for (const dep of list) this._dirtyDependents.add(dep);
+		MeridianRelations.prototype._onSynced = function (e) {
+			const detail = (e && e.detail) || {};
+			if (detail.meta && detail.meta.presenterRefresh) return;
+			const entity = entityFromStoreId(detail.store);
+			if (entity && this._index[entity]) {
+				this._hydrateOne(entity).then(() => this._queueDependents(entity));
 			}
+		};
+
+		MeridianRelations.prototype._onMutated = function (e, kind) {
+			const detail = (e && e.detail) || {};
+			const entity = entityFromStoreId(detail.store);
+			const map = entity && this._index[entity];
+			if (!map) return;
+
+			if (kind === 'deleted') {
+				const ids = detail.ids || (detail.id != null ? [detail.id] : []);
+				for (const id of ids) map.delete(id);
+			} else if (detail.record) {
+				if (detail.previous && detail.previous.id !== detail.record.id) {
+					map.delete(detail.previous.id);
+				}
+				if (!String(detail.record.id).startsWith('_temp_')) {
+					map.set(detail.record.id, { ...detail.record });
+				}
+			}
+
+			this._queueDependents(entity);
+		};
+
+		MeridianRelations.prototype._queueDependents = function (entity) {
+			const deps = DEPENDENTS[entity];
+			if (!deps) return;
+			for (const dep of deps) this._dirtyDependents.add(dep);
 			this._flushRefresh();
+		};
+
+		MeridianRelations.prototype._emitPresenterRefresh = function () {
+			if (!this._alive() || !this._dirtyDependents.size) return;
+			const targets = Array.from(this._dirtyDependents);
+			this._dirtyDependents.clear();
+
+			for (const dep of targets) {
+				const coordEl = this.dom.querySelector('[data-ashlar-data-coordinator="' + dep + '"]');
+				if (coordEl) {
+					dispatch(coordEl, 'ashlar-data-store:synced', {
+						store: storeIdFor(dep),
+						added: 0,
+						deleted: 0,
+						changed: true,
+						meta: { presenterRefresh: true }
+					});
+				}
+			}
+		};
+
+		MeridianRelations.prototype.destroy = function () {
+			if (this._destroyed) return;
+			this._destroyed = true;
+			for (const [name, listener, cap] of this._listeners) {
+				this.dom.removeEventListener(name, listener, cap);
+			}
+			this._listeners = [];
+			for (const name of LOOKUP_STORES) this._index[name].clear();
+			this._attached.clear();
+			this._dirtyDependents.clear();
+			delete this.dom[DOM_ATTRIBUTE];
+		};
+
+		registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, MeridianRelations, 'meridian-relations', {
+			attributes: ATTRIBUTES
 		});
-	};
-
-	MeridianRelations.prototype._onReadyCapture = function (e) {
-		const entity = entityFromStoreId(e && e.detail && e.detail.store);
-		if (entity) this._attach(entity);
-	};
-
-	MeridianRelations.prototype._onReadyBubble = function (e) {
-		const entity = entityFromStoreId(e && e.detail && e.detail.store);
-		if (!entity) return;
-		this._attach(entity);
-		if (this._index[entity]) {
-			this._hydrateOne(entity).then(() => this._queueDependents(entity));
-		}
-	};
-
-	MeridianRelations.prototype._onSynced = function (e) {
-		const detail = (e && e.detail) || {};
-		if (detail.meta && detail.meta.presenterRefresh) return;
-		const entity = entityFromStoreId(detail.store);
-		if (entity && this._index[entity]) {
-			this._hydrateOne(entity).then(() => this._queueDependents(entity));
-		}
-	};
-
-	MeridianRelations.prototype._onMutated = function (e, kind) {
-		const detail = (e && e.detail) || {};
-		const entity = entityFromStoreId(detail.store);
-		const map = entity && this._index[entity];
-		if (!map) return;
-
-		if (kind === 'deleted') {
-			const ids = detail.ids || (detail.id != null ? [detail.id] : []);
-			for (const id of ids) map.delete(id);
-		} else if (detail.record) {
-			if (detail.previous && detail.previous.id !== detail.record.id) {
-				map.delete(detail.previous.id);
-			}
-			if (!String(detail.record.id).startsWith('_temp_')) {
-				map.set(detail.record.id, { ...detail.record });
-			}
-		}
-
-		this._queueDependents(entity);
-	};
-
-	MeridianRelations.prototype._queueDependents = function (entity) {
-		const deps = DEPENDENTS[entity];
-		if (!deps) return;
-		for (const dep of deps) this._dirtyDependents.add(dep);
-		this._flushRefresh();
-	};
-
-	MeridianRelations.prototype._emitPresenterRefresh = function () {
-		if (!this._alive() || !this._dirtyDependents.size) return;
-		const targets = Array.from(this._dirtyDependents);
-		this._dirtyDependents.clear();
-
-		for (const dep of targets) {
-			const coordEl = this.dom.querySelector('[data-ashlar-data-coordinator="' + dep + '"]');
-			if (coordEl) {
-				dispatch(coordEl, 'ashlar-data-store:synced', {
-					store: storeIdFor(dep),
-					added: 0,
-					deleted: 0,
-					changed: true,
-					meta: { presenterRefresh: true }
-				});
-			}
-		}
-	};
-
-	MeridianRelations.prototype.destroy = function () {
-		if (this._destroyed) return;
-		this._destroyed = true;
-		for (const [name, listener, cap] of this._listeners) {
-			this.dom.removeEventListener(name, listener, cap);
-		}
-		this._listeners = [];
-		for (const name of LOOKUP_STORES) this._index[name].clear();
-		this._attached.clear();
-		this._dirtyDependents.clear();
-		delete this.dom[DOM_ATTRIBUTE];
-	};
-
-	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, MeridianRelations, 'meridian-relations', {
-		attributes: ATTRIBUTES
-	});
-})();
+	}) ();

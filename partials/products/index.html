@@ -7,32 +7,252 @@
 	</nav>
 	<hgroup>
 		<h1>Products &amp; Categories</h1>
-		<p>B2B product catalog, SKU registry, and inventory thresholds (UI module scheduled in Phase 4).</p>
+		<p>Manage B2B catalog items, SKU inventory thresholds and product categories.</p>
 	</hgroup>
-	<a href="/products/prd-001" class="btn">Sample Product Detail</a>
+	<menu>
+		<li><a href="#category-modal" class="btn btn-outline"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg> New Category</a></li>
+		<li><a href="#product-modal" class="btn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg> New Product</a></li>
+	</menu>
 </header>
 
-<section class="section-card">
-	<header>
-		<h2>Products Module Shell</h2>
-		<span class="badge neutral">Phase 4 Target</span>
-	</header>
+<section class="section-card" id="products-directory" data-meridian-products-directory>
 	<main>
 		<section id="products-tabs" data-ashlar-tabs data-ashlar-tabs-default="catalog">
 			<nav aria-label="Products sections">
 				<a href="#products-tabs:catalog" data-ashlar-tab>Product Catalog</a>
 				<a href="#products-tabs:categories" data-ashlar-tab>Categories</a>
 			</nav>
-			<section data-ashlar-panel="catalog">
-				<div data-ashlar-empty-state="no-data">
-					<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
-					<h3>Product Catalog Shell Ready</h3>
-					<p>Catalog table, stock indicators, and SKU uniqueness rules will be connected in Phase 4.</p>
-					<a href="/products/prd-001" class="btn">Open Product Detail (/products/prd-001)</a>
+
+			<section data-ashlar-panel="catalog" data-ashlar-table-coordinator>
+				<div id="products-table" data-ashlar-table="products" data-ashlar-table-source="products">
+					<header class="ashlar-table__toolbar">
+						<search aria-label="Search products">
+							<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+							<input id="product-search" type="search" placeholder="Search products or SKU…" aria-label="Search products" data-ashlar-search-for="products">
+							<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="products"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+						</search>
+						<button type="button" class="btn btn-outline" data-ashlar-popover-for="product-category-popover">Category <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+						<div id="product-category-popover" data-ashlar-popover>
+							<ul id="product-category-filter" data-ashlar-filter="products" data-ashlar-hash="products-category">
+								<li><label><input type="checkbox" data-ashlar-filter-key="category_id" data-ashlar-filter-reset checked> All categories</label></li>
+							</ul>
+						</div>
+						<button type="button" class="btn btn-outline" data-ashlar-popover-for="product-status-popover">Status <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+						<div id="product-status-popover" data-ashlar-popover>
+							<ul id="product-status-filter" data-ashlar-filter="products" data-ashlar-hash="products-status">
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
+								<li><label><input type="checkbox" value="Active" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
+								<li><label><input type="checkbox" value="Inactive" data-ashlar-filter-key="status" data-ashlar-filter-value="Inactive"> Inactive</label></li>
+								<li><label><input type="checkbox" value="Discontinued" data-ashlar-filter-key="status" data-ashlar-filter-value="Discontinued"> Discontinued</label></li>
+							</ul>
+						</div>
+						<button type="button" class="btn btn-outline" data-ashlar-popover-for="product-stock-popover">Stock <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+						<div id="product-stock-popover" data-ashlar-popover>
+							<ul id="product-stock-filter" data-ashlar-filter="products" data-ashlar-hash="products-stock">
+								<li><label><input type="checkbox" data-ashlar-filter-key="stock_state" data-ashlar-filter-reset checked> All stock levels</label></li>
+								<li><label><input type="checkbox" value="in_stock" data-ashlar-filter-key="stock_state" data-ashlar-filter-value="in_stock"> In Stock</label></li>
+								<li><label><input type="checkbox" value="low_stock" data-ashlar-filter-key="stock_state" data-ashlar-filter-value="low_stock"> Low Stock</label></li>
+								<li><label><input type="checkbox" value="out_of_stock" data-ashlar-filter-key="stock_state" data-ashlar-filter-value="out_of_stock"> Out of Stock</label></li>
+							</ul>
+						</div>
+						<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+					</header>
+					<table aria-label="Product catalog">
+						<thead>
+							<tr>
+								<th scope="col">
+									<span>Product</span>
+									<ul data-ashlar-sort="products" data-ashlar-sort-field="name" data-ashlar-sort-state="none" data-ashlar-hash="products-sort">
+										<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Product ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Product descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Product sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+									</ul>
+								</th>
+								<th scope="col">
+									<span>SKU</span>
+									<ul data-ashlar-sort="products" data-ashlar-sort-field="sku" data-ashlar-sort-state="none" data-ashlar-hash="products-sort">
+										<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort SKU ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort SKU descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove SKU sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+									</ul>
+								</th>
+								<th scope="col">Category</th>
+								<th scope="col">
+									<span>Sale price</span>
+									<ul data-ashlar-sort="products" data-ashlar-sort-field="sale_price" data-ashlar-sort-state="none" data-ashlar-hash="products-sort">
+										<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Sale price ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Sale price descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Sale price sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+									</ul>
+								</th>
+								<th scope="col">
+									<span>Cost price</span>
+									<ul data-ashlar-sort="products" data-ashlar-sort-field="cost_price" data-ashlar-sort-state="none" data-ashlar-hash="products-sort">
+										<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Cost price ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Cost price descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Cost price sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+									</ul>
+								</th>
+								<th scope="col">
+									<span>Stock</span>
+									<ul data-ashlar-sort="products" data-ashlar-sort-field="stock_qty" data-ashlar-sort-state="none" data-ashlar-hash="products-sort">
+										<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Stock ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Stock descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Stock sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+									</ul>
+								</th>
+								<th scope="col">
+									<span>Inventory</span>
+									<ul data-ashlar-sort="products" data-ashlar-sort-field="stock_state" data-ashlar-sort-state="none" data-ashlar-hash="products-sort">
+										<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Inventory ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Inventory descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Inventory sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+									</ul>
+								</th>
+								<th scope="col">
+									<span>Status</span>
+									<ul data-ashlar-sort="products" data-ashlar-sort-field="status" data-ashlar-sort-state="none" data-ashlar-hash="products-sort">
+										<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Status ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Status descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Status sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+									</ul>
+								</th>
+								<th scope="col">Actions</th>
+							</tr>
+						</thead>
+						<tbody data-ashlar-table-body></tbody>
+					</table>
+					<footer class="ashlar-table__footer">
+						<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+						<span><strong data-ashlar-table-total data-ashlar-number></strong> products</span>
+					</footer>
+					<template data-ashlar-template="products-row">
+						<tr data-ashlar-table-row>
+							<td><a href="/products/{{id}}"><strong>{{name}}</strong></a></td>
+							<td data-ashlar-label="SKU"><code>{{sku}}</code></td>
+							<td data-ashlar-label="Category">{{category_name}} <small>({{category_code}})</small></td>
+							<td data-ashlar-label="Sale price"><data value="{{sale_price}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{sale_price}}"></data></td>
+							<td data-ashlar-label="Cost price"><data value="{{cost_price}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{cost_price}}"></data></td>
+							<td data-ashlar-label="Stock"><data value="{{stock_qty}}" data-ashlar-number data-ashlar-value="{{stock_qty}}"></data> <small>/ min <data value="{{min_stock_qty}}" data-ashlar-number data-ashlar-value="{{min_stock_qty}}"></data></small></td>
+							<td data-ashlar-label="Inventory"><span class="badge {{stock_tone}}">{{stock_label}}</span></td>
+							<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+							<td>
+								<menu>
+									<li><a href="#product-modal:{{id}}" class="btn btn-ghost">Edit</a></li>
+									<li>
+										<button type="button" class="btn btn-ghost error" data-ashlar-table-row-action="delete" data-ashlar-confirm>
+											<span data-ashlar-confirm-idle>Delete</span><span data-ashlar-confirm-active hidden>Confirm?</span>
+										</button>
+									</li>
+								</menu>
+							</td>
+						</tr>
+					</template>
+					<template data-ashlar-template="products-empty">
+						<div data-ashlar-empty-state="no-data">
+							<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
+							<h3>No products yet</h3>
+							<p>Add a catalog item to start managing inventory and pricing.</p>
+							<a href="#product-modal" class="btn">New Product</a>
+						</div>
+					</template>
+					<template data-ashlar-template="products-empty-filtered">
+						<div data-ashlar-empty-state="no-results">
+							<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+							<h3>No matching products</h3>
+							<p>Adjust your search or filters.</p>
+							<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+						</div>
+					</template>
+					<template data-ashlar-template="product-category-option">
+						<li><label><input type="checkbox" data-ashlar-filter-key="category_id" data-ashlar-attr="data-ashlar-filter-value:id"> <span data-ashlar-field="name"></span></label></li>
+					</template>
 				</div>
 			</section>
-			<section data-ashlar-panel="categories" class="hidden">
-				<p>Product categories register shell (Phase 4).</p>
+
+			<section data-ashlar-panel="categories" class="hidden" data-ashlar-table-coordinator>
+				<div id="categories-table" data-ashlar-table="product-categories" data-ashlar-table-source="product_categories">
+					<header class="ashlar-table__toolbar">
+						<search aria-label="Search categories">
+							<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+							<input id="category-search" type="search" placeholder="Search categories…" aria-label="Search categories" data-ashlar-search-for="product_categories">
+							<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="product_categories"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+						</search>
+						<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+						<a href="#category-modal" class="btn btn-outline">New Category</a>
+					</header>
+					<table aria-label="Product categories">
+						<thead>
+							<tr>
+								<th scope="col">
+									<span>Category</span>
+									<ul data-ashlar-sort="product_categories" data-ashlar-sort-field="name" data-ashlar-sort-state="none" data-ashlar-hash="categories-sort">
+										<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Category ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Category descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Category sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+									</ul>
+								</th>
+								<th scope="col">
+									<span>Code</span>
+									<ul data-ashlar-sort="product_categories" data-ashlar-sort-field="code" data-ashlar-sort-state="none" data-ashlar-hash="categories-sort">
+										<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Code ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Code descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Code sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+									</ul>
+								</th>
+								<th scope="col">Description</th>
+								<th scope="col">
+									<span>Products</span>
+									<ul data-ashlar-sort="product_categories" data-ashlar-sort-field="products_count" data-ashlar-sort-state="none" data-ashlar-hash="categories-sort">
+										<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Products ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Products descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+										<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Products sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+									</ul>
+								</th>
+								<th scope="col">Actions</th>
+							</tr>
+						</thead>
+						<tbody data-ashlar-table-body></tbody>
+					</table>
+					<footer class="ashlar-table__footer">
+						<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+						<span><strong data-ashlar-table-total data-ashlar-number></strong> categories</span>
+					</footer>
+					<template data-ashlar-template="product-categories-row">
+						<tr data-ashlar-table-row>
+							<td><strong>{{name}}</strong></td>
+							<td data-ashlar-label="Code"><code>{{code}}</code></td>
+							<td data-ashlar-label="Description">{{description}}</td>
+							<td data-ashlar-label="Products"><data value="{{products_count}}" data-ashlar-number data-ashlar-value="{{products_count}}"></data></td>
+							<td>
+								<menu>
+									<li><a href="#category-modal:{{id}}" class="btn btn-ghost">Edit</a></li>
+									<li>
+										<button type="button" class="btn btn-ghost error" data-ashlar-table-row-action="delete" data-ashlar-confirm>
+											<span data-ashlar-confirm-idle>Delete</span><span data-ashlar-confirm-active hidden>Confirm?</span>
+										</button>
+									</li>
+								</menu>
+							</td>
+						</tr>
+					</template>
+					<template data-ashlar-template="product-categories-empty">
+						<div data-ashlar-empty-state="no-data">
+							<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
+							<h3>No product categories yet</h3>
+							<p>Create a category to organize your catalog.</p>
+							<a href="#category-modal" class="btn">New Category</a>
+						</div>
+					</template>
+					<template data-ashlar-template="product-categories-empty-filtered">
+						<div data-ashlar-empty-state="no-results">
+							<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+							<h3>No matching categories</h3>
+							<p>Adjust your search term.</p>
+							<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+						</div>
+					</template>
+				</div>
 			</section>
 		</section>
 	</main>

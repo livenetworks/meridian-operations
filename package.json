@@ -13,8 +13,9 @@
     "serve": "node server.mjs",
     "start": "node server.mjs",
     "test": "node --test \"tests/*.test.js\"",
-    "test:headless": "node tests/headless-phase2.mjs && node tests/headless-phase3.mjs",
-    "test:customers": "node tests/headless-phase3.mjs"
+    "test:headless": "node tests/headless-phase2.mjs && node tests/headless-phase3.mjs && node tests/headless-phase4.mjs",
+    "test:customers": "node tests/headless-phase3.mjs",
+    "test:products": "node tests/headless-phase4.mjs"
   },
   "dependencies": {
     "@livenetworks/ashlar": "file:../ln-ashlar"

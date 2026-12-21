@@ -2,6 +2,11 @@
 
 > **Session Scope:** **Products** and separate **Product Categories** records (`/products`, `/products/:id`, `#product-modal`, `#category-modal`).
 
+### Execution and acceptance summary
+
+- **Stage A (Data Layer & Guards):** Extended `models/catalog-model.js` (acyclic local `round2`, duplicate key checks, margin helper) and `models/persistence-model.js` (`description` default, trimmed `name`/`sku`/`code`, immediate `stock_state` for non-negative inputs without clamping negatives). Generalized `coordinators/relations-coordinator.js` with table-driven `DELETE_GUARDS` (`customers`, `product_categories`, `products`), `order_items` index hydration, read-only `records()`/`isLoaded()` helpers, and `products`/`order_items` presenters. Added stock labels to `#meridian-data-layer` and aligned coordinator IDs (`#products`, `#product_categories`) with hash-backed search hosts.
+- **Stage B (UI, Coordinator & E2E):** Authored `partials/products/shared.html` (route-scoped `#product-overlays` hosting `#product-modal`, `#category-modal`, and `#product-dict`), `partials/products/index.html` (`#products-tabs:catalog` and `#products-tabs:categories` with combined filters, canonical sort icons, Two-Element `confirm` delete, and empty states), `partials/products/detail.html` (4 KPI cards, overview `meta-grid`, `order_items` history showing historical `unit_price`, and `activity_logs`), and `coordinators/products-coordinator.js` (`§9.5`, `defineAttrs`/`attrSpec`, `bootCategoryValues` cold-load hash snapshot, `ashlar-validate:set-custom` / `clear-custom` uniqueness checks, autosave draft preservation on prevented submits, and `form.getAttribute('id')` safe form identification). Verified `npm run build`, 22/22 unit tests (`tests/meridian-products.test.js` + existing suites), and all three headless Chrome suites including Scenario C historical prices and delete protections.
+
 ---
 
 ## 1. Mandatory MCP Consultation Before Work

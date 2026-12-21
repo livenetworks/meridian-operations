@@ -134,22 +134,87 @@ async function run() {
 		assert.deepEqual(counts, EXPECTED_COUNTS, 'Initial IndexedDB store counts must equal exact 990 baseline');
 		console.log('  [ok] All 10 isolated meridian_* IndexedDB stores hydrated with 990 records');
 		await rejectLinkedDeletes(page);
+		const catalogRejections = await page.evaluate(async () => {
+			const layer = document.getElementById('meridian-data-layer');
+			const catCoord = layer.querySelector('[data-ashlar-data-coordinator="product_categories"]');
+			const catStore = document.getElementById('meridian_product_categories');
+			const prdCoord = layer.querySelector('[data-ashlar-data-coordinator="products"]');
+			const prdStore = document.getElementById('meridian_products');
+			const catRejected = [];
+			const prdRejected = [];
+			const onCat = (e) => catRejected.push(e.detail);
+			const onPrd = (e) => prdRejected.push(e.detail);
+			layer.addEventListener('meridian-product-categories:delete-rejected', onCat);
+			layer.addEventListener('meridian-products:delete-rejected', onPrd);
+			for (const [target, source] of [[catCoord, 'ashlar-data-coordinator'], [catStore, 'ashlar-data-store']]) {
+				window.Ashlar.dispatch(target, source + ':request-delete', { id: 'cat-001' });
+			}
+			for (const [target, source] of [[prdCoord, 'ashlar-data-coordinator'], [prdStore, 'ashlar-data-store']]) {
+				window.Ashlar.dispatch(target, source + ':request-delete', { id: 'prd-001' });
+				window.Ashlar.dispatch(target, source + ':request-bulk-delete', { ids: ['prd-085', 'prd-001'] });
+			}
+			layer.removeEventListener('meridian-product-categories:delete-rejected', onCat);
+			layer.removeEventListener('meridian-products:delete-rejected', onPrd);
+			return {
+				catRejected,
+				prdRejected,
+				catCount: await catStore.ashlarDataStore.count(),
+				prdCount: await prdStore.ashlarDataStore.count()
+			};
+		});
+		assert.deepEqual(catalogRejections.catRejected, [
+			{ ids: ['cat-001'], reason: 'linked' },
+			{ ids: ['cat-001'], reason: 'linked' }
+		]);
+		assert.deepEqual(catalogRejections.prdRejected, [
+			{ ids: ['prd-001'], reason: 'linked' },
+			{ ids: ['prd-085', 'prd-001'], reason: 'linked' },
+			{ ids: ['prd-001'], reason: 'linked' },
+			{ ids: ['prd-085', 'prd-001'], reason: 'linked' }
+		]);
+		assert.equal(catalogRejections.catCount, 8);
+		assert.equal(catalogRejections.prdCount, 85);
+		console.log('  [ok] Direct and mixed bulk product/category deletes blocked in capture before write');
 
 		// 2. Verify cross-store setPresenters directly via storeEl.ashlarDataStore.getById()
 		const domainProbe = await page.evaluate(async () => {
 			const byId = (entity, id) => document.getElementById('meridian_' + entity).ashlarDataStore.getById(id);
-			const [ord001, prd001, prj001, emp002, act001] = await Promise.all([
+			const rel = document.getElementById('meridian-data-layer').meridianRelations;
+			const [ord001, prd001, itm001, prj001, emp002, act001] = await Promise.all([
 				byId('orders', 'ord-001'),
 				byId('products', 'prd-001'),
+				byId('order_items', 'itm-001'),
 				byId('projects', 'prj-001'),
 				byId('employees', 'emp-002'),
 				byId('activity_logs', 'act-001')
 			]);
-			return { ord001, prd001, prj001, emp002, act001 };
+			return {
+				ord001,
+				prd001,
+				itm001,
+				prj001,
+				emp002,
+				act001,
+				productsRecordsLen: rel.records('products').length,
+				orderItemsLoaded: rel.isLoaded('order_items')
+			};
 		});
 		assert.equal(domainProbe.ord001.items_count, 12);
 		assert.equal(domainProbe.ord001.customer_name, 'Nordic Steelworks Logistics AB');
 		assert.equal(domainProbe.prd001.category_name, 'Industrial Automation');
+		assert.equal(domainProbe.prd001.category_code, 'AUT');
+		assert.equal(domainProbe.prd001.status_tone, 'success');
+		assert.equal(domainProbe.prd001.stock_tone, 'success');
+		assert.equal(domainProbe.prd001.stock_label, 'In Stock');
+		assert.equal(domainProbe.prd001.unit_margin, 6100);
+		assert.equal(domainProbe.prd001.margin_pct, 32.97);
+		assert.equal(domainProbe.itm001.order_number, domainProbe.ord001.order_number);
+		assert.equal(domainProbe.itm001.order_customer_name, 'Nordic Steelworks Logistics AB');
+		assert.equal(domainProbe.itm001.product_name, domainProbe.prd001.name);
+		assert.equal(domainProbe.itm001.product_sku, domainProbe.prd001.sku);
+		assert.equal(domainProbe.itm001.unit_price, 17575);
+		assert.equal(domainProbe.productsRecordsLen, 85);
+		assert.equal(domainProbe.orderItemsLoaded, true);
 		assert.equal(domainProbe.prj001.progress, 75);
 		assert.equal(domainProbe.emp002.manager_name, 'Elena Kostova');
 		assert.ok(domainProbe.act001.actor_name.length > 0);

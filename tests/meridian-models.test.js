@@ -12,7 +12,15 @@ import {
 	formatCanonicalId,
 	isMeridianAutosaveKey
 } from '../models/persistence-model.js';
-import { computeStockState, reconcileCatalogRollups } from '../models/catalog-model.js';
+import {
+	computeStockState,
+	normalizeCatalogKey,
+	hasDuplicateSku,
+	hasDuplicateCategoryName,
+	hasDuplicateCategoryCode,
+	computeProductMargin,
+	reconcileCatalogRollups
+} from '../models/catalog-model.js';
 import {
 	round2,
 	computeLineTotal,
@@ -157,6 +165,30 @@ test('Catalog Model: stock state thresholds, category product counts, and _temp_
 
 	assert.deepEqual(productPatches, [{ id: 'prd-001', data: { stock_state: 'out_of_stock' } }]);
 	assert.deepEqual(categoryPatches, [{ id: 'cat-001', data: { products_count: 2 } }]);
+
+	assert.equal(normalizeCatalogKey('  MRD-AUT-1001  '), 'mrd-aut-1001');
+	const skuSample = [
+		{ id: 'prd-001', sku: 'MRD-AUT-1001' },
+		{ id: '_temp_99', sku: 'MRD-TMP-9999' }
+	];
+	assert.equal(hasDuplicateSku(skuSample, '  mrd-aut-1001 '), true);
+	assert.equal(hasDuplicateSku(skuSample, 'MRD-AUT-1001', 'prd-001'), false);
+	assert.equal(hasDuplicateSku(skuSample, 'mrd-tmp-9999'), false);
+	assert.equal(hasDuplicateSku(skuSample, '   '), false);
+
+	const catSample = [
+		{ id: 'cat-001', name: 'Industrial Automation', code: 'AUT' },
+		{ id: '_temp_cat', name: 'Draft Cat', code: 'DRF' }
+	];
+	assert.equal(hasDuplicateCategoryName(catSample, '  industrial automation '), true);
+	assert.equal(hasDuplicateCategoryName(catSample, 'Industrial Automation', 'cat-001'), false);
+	assert.equal(hasDuplicateCategoryName(catSample, 'draft cat'), false);
+	assert.equal(hasDuplicateCategoryCode(catSample, ' aut '), true);
+	assert.equal(hasDuplicateCategoryCode(catSample, 'AUT', 'cat-001'), false);
+	assert.equal(hasDuplicateCategoryCode(catSample, 'drf'), false);
+
+	assert.deepEqual(computeProductMargin(18500, 12400), { unit_margin: 6100, margin_pct: 32.97 });
+	assert.deepEqual(computeProductMargin(0, 50), { unit_margin: -50, margin_pct: 0 });
 });
 
 test('Delivery Model: task overdue checks, task-driven project progress, and employee workload tiers', () => {
@@ -258,9 +290,25 @@ test('Persistence Model: store ID isolation, monotonic deleted-ID high-water mar
 	assert.equal(coercedEmp.manager_id, null);
 	assert.equal(coercedEmp.active_tasks_count, 4);
 
-	const coercedPrd = coercePayload('products', { sale_price: '129.995', stock_qty: '14' });
+	const coercedPrd = coercePayload('products', { name: '  Servo Drive  ', sku: '  MRD-AUT-1099  ', sale_price: '129.995', stock_qty: '4', min_stock_qty: '5' });
+	assert.equal(coercedPrd.name, 'Servo Drive');
+	assert.equal(coercedPrd.sku, 'MRD-AUT-1099');
 	assert.equal(coercedPrd.sale_price, 130);
-	assert.equal(coercedPrd.stock_qty, 14);
+	assert.equal(coercedPrd.stock_qty, 4);
+	assert.equal(coercedPrd.min_stock_qty, 5);
+	assert.equal(coercedPrd.stock_state, 'low_stock');
+
+	const negPrd = coercePayload('products', { stock_qty: '-3', min_stock_qty: '5' });
+	assert.equal(negPrd.stock_qty, -3);
+	assert.equal(negPrd.stock_state, undefined);
+
+	const prdDefaults = createDefaults('products', 'prd-086');
+	assert.equal(prdDefaults.description, '');
+	assert.equal(prdDefaults.stock_state, 'out_of_stock');
+
+	const coercedCat = coercePayload('product_categories', { name: '  Controls  ', code: '  CTL  ' });
+	assert.equal(coercedCat.name, 'Controls');
+	assert.equal(coercedCat.code, 'CTL');
 
 	const ordDefaults = createDefaults('orders', 'ord-121', '2026-12-15');
 	assert.equal(ordDefaults.order_number, 'ORD-2026-0121');

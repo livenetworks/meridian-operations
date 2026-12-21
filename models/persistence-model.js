@@ -9,6 +9,8 @@
  * - Meridian-scoped `ashlar-autosave:` key predicate
  */
 
+import { computeStockState } from './catalog-model.js';
+
 export const STORE_ID_PREFIX = 'meridian_';
 export const SEQ_STORAGE_KEY = 'meridian:id-seq';
 
@@ -74,6 +76,17 @@ export function coercePayload(entity, raw) {
 	}
 	if (entity === 'employees' && out.manager_id === '') out.manager_id = null;
 	if (entity === 'tasks' && out.assignee_id === '') out.assignee_id = null;
+	if (entity === 'products') {
+		if (typeof out.name === 'string') out.name = out.name.trim();
+		if (typeof out.sku === 'string') out.sku = out.sku.trim();
+		if (typeof out.stock_qty === 'number' && typeof out.min_stock_qty === 'number' && out.stock_qty >= 0 && out.min_stock_qty >= 0) {
+			out.stock_state = computeStockState(out.stock_qty, out.min_stock_qty);
+		}
+	}
+	if (entity === 'product_categories') {
+		if (typeof out.name === 'string') out.name = out.name.trim();
+		if (typeof out.code === 'string') out.code = out.code.trim();
+	}
 	return out;
 }
 
@@ -81,7 +94,7 @@ export function createDefaults(entity, canonicalId, todayIso = new Date().toISOS
 	const seq4 = (String(canonicalId || '').split('-')[1] || '0001').padStart(4, '0');
 	if (entity === 'customers') return { status: 'Active', credit_limit: 0, registered_at: todayIso, notes: '', orders_count: 0, active_orders_count: 0, total_ordered: 0, total_paid: 0, open_receivables: 0 };
 	if (entity === 'product_categories') return { description: '', products_count: 0 };
-	if (entity === 'products') return { status: 'Active', sale_price: 0, cost_price: 0, stock_qty: 0, min_stock_qty: 0, stock_state: 'out_of_stock' };
+	if (entity === 'products') return { description: '', status: 'Active', sale_price: 0, cost_price: 0, stock_qty: 0, min_stock_qty: 0, stock_state: 'out_of_stock' };
 	if (entity === 'orders') return { order_number: 'ORD-2026-' + seq4, created_at: todayIso, status: 'Draft', items_count: 0, subtotal: 0, tax: 0, total: 0, paid_amount: 0, refunded_amount: 0, outstanding_amount: 0, payment_status: 'Unpaid', notes: '' };
 	if (entity === 'order_items') return { quantity: 1, unit_price: 0, discount_pct: 0, line_total: 0 };
 	if (entity === 'payments') return { payment_number: 'PAY-2026-' + seq4, payment_date: todayIso, amount: 0, method: 'Bank Transfer', status: 'Completed', reference_number: '', notes: '' };
