@@ -1,5 +1,9 @@
 /node_modules
-/dist
+/dist/ashlar-dev.*
+/dist/*.map
+.wrangler
+.dev.vars*
+!.dev.vars.example
 *.log
 .DS_Store
 Thumbs.db
