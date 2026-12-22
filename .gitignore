@@ -1,6 +1,5 @@
 /node_modules
-/dist/ashlar-dev.*
-/dist/*.map
+/dist
 .wrangler
 .dev.vars*
 !.dev.vars.example

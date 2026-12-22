@@ -1,0 +1,42 @@
+<header class="page-header">
+	<nav aria-label="Breadcrumb">
+		<ol>
+			<li><a href="/">Dashboard</a></li>
+			<li aria-current="page">Reports</li>
+		</ol>
+	</nav>
+	<hgroup>
+		<h1>Operations Reports</h1>
+		<p>Cross-module business intelligence derived from live application stores (UI module scheduled in Phase 10).</p>
+	</hgroup>
+	<a href="/" class="btn btn-ghost">Back to Dashboard</a>
+</header>
+
+<section class="section-card">
+	<main>
+		<section id="reports-tabs" data-ashlar-tabs data-ashlar-tabs-default="monthly-sales">
+			<nav aria-label="Report categories">
+				<a href="#reports-tabs:monthly-sales" data-ashlar-tab>Monthly Sales</a>
+				<a href="#reports-tabs:customers" data-ashlar-tab>By Customer</a>
+				<a href="#reports-tabs:products" data-ashlar-tab>By Product</a>
+				<a href="#reports-tabs:receivables" data-ashlar-tab>Receivables</a>
+				<a href="#reports-tabs:low-stock" data-ashlar-tab>Low Stock</a>
+			</nav>
+			<section data-ashlar-panel="monthly-sales">
+				<p>Monthly sales report shell (Phase 10).</p>
+			</section>
+			<section data-ashlar-panel="customers" class="hidden">
+				<p>Sales by customer report shell (Phase 10).</p>
+			</section>
+			<section data-ashlar-panel="products" class="hidden">
+				<p>Sales by product report shell (Phase 10).</p>
+			</section>
+			<section data-ashlar-panel="receivables" class="hidden">
+				<p>Unpaid receivables report shell (Phase 10).</p>
+			</section>
+			<section data-ashlar-panel="low-stock" class="hidden">
+				<p>Low stock inventory report shell (Phase 10).</p>
+			</section>
+		</section>
+	</main>
+</section>

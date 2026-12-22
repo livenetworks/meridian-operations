@@ -1,0 +1,35 @@
+<header class="page-header">
+	<nav aria-label="Breadcrumb">
+		<ol>
+			<li><a href="/">Dashboard</a></li>
+			<li><a href="/employees">Employees</a></li>
+			<li aria-current="page">Employee Detail</li>
+		</ol>
+	</nav>
+	<hgroup>
+		<h1>Employee Profile</h1>
+		<p>Dynamic route <code>/employees/:id</code> shell — assigned tasks, projects, and activity.</p>
+	</hgroup>
+	<a href="/employees" class="btn btn-ghost">Back to Employees</a>
+</header>
+
+<section class="section-card">
+	<main>
+		<section id="employee-tabs" data-ashlar-tabs data-ashlar-tabs-default="tasks">
+			<nav aria-label="Employee profile sections">
+				<a href="#employee-tabs:tasks" data-ashlar-tab>Assigned Tasks</a>
+				<a href="#employee-tabs:projects" data-ashlar-tab>Projects</a>
+				<a href="#employee-tabs:activity" data-ashlar-tab>Activity</a>
+			</nav>
+			<section data-ashlar-panel="tasks">
+				<p>Employee assigned tasks and workload shell (Phase 7).</p>
+			</section>
+			<section data-ashlar-panel="projects" class="hidden">
+				<p>Employee managed/participating projects shell (Phase 7).</p>
+			</section>
+			<section data-ashlar-panel="activity" class="hidden">
+				<p>Employee activity log shell (Phase 7).</p>
+			</section>
+		</section>
+	</main>
+</section>

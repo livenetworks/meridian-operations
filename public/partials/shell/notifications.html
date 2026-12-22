@@ -1,0 +1,23 @@
+<ul data-ashlar-toast data-ashlar-toast-timeout="6000" data-ashlar-toast-max="5" aria-live="polite" aria-atomic="false"></ul>
+
+<template data-ashlar-template="ashlar-toast-item">
+	<li data-ashlar-toast-item data-ashlar-attr="class:type">
+		<div class="icon">
+			<ul>
+				<li data-ashlar-toast-when="success"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg></li>
+				<li data-ashlar-toast-when="error"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg></li>
+				<li data-ashlar-toast-when="warn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg></li>
+				<li data-ashlar-toast-when="info"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg></li>
+			</ul>
+		</div>
+		<section class="content">
+			<header>
+				<strong class="title" data-ashlar-field="title"></strong>
+				<button type="button" data-ashlar-toast-close aria-label="Close">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+				</button>
+			</header>
+			<main class="body" data-ashlar-field="message"></main>
+		</section>
+	</li>
+</template>

@@ -1,0 +1,283 @@
+<section id="customer-detail" data-ashlar-list="customer-detail" data-ashlar-list-source="customers">
+	<div data-ashlar-list-body></div>
+
+	<template data-ashlar-template="customer-detail-row">
+		<article data-ashlar-item>
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/customers">Customers</a></li>
+						<li aria-current="page">{{company_name}}</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>{{company_name}}</h1>
+					<p><span>{{id}}</span> <span class="badge {{status_tone}}">{{status}}</span></p>
+				</hgroup>
+				<menu>
+					<li><a href="/customers" class="btn btn-ghost">Back to Customers</a></li>
+					<li><a href="#customer-modal:{{id}}" class="btn">Edit Customer</a></li>
+				</menu>
+			</header>
+
+			<section id="customer-kpis" aria-label="Financial summary">
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Total Orders Value</p>
+					<data data-ashlar-stat-value value="{{total_ordered}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total_ordered}}"></data>
+				</article>
+				<article data-ashlar-stat-card class="success">
+					<p data-ashlar-stat-label>Total Paid</p>
+					<data data-ashlar-stat-value value="{{total_paid}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total_paid}}"></data>
+				</article>
+				<article data-ashlar-stat-card class="warning">
+					<p data-ashlar-stat-label>Open Receivables</p>
+					<data data-ashlar-stat-value value="{{open_receivables}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{open_receivables}}"></data>
+				</article>
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Credit Limit</p>
+					<data data-ashlar-stat-value value="{{credit_limit}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{credit_limit}}"></data>
+				</article>
+			</section>
+
+			<section class="section-card">
+				<main>
+					<section id="customer-tabs" data-ashlar-tabs data-ashlar-tabs-default="overview">
+						<nav aria-label="Customer detail sections">
+							<a href="#customer-tabs:overview" data-ashlar-tab>Overview</a>
+							<a href="#customer-tabs:orders" data-ashlar-tab>Orders</a>
+							<a href="#customer-tabs:payments" data-ashlar-tab>Payments</a>
+							<a href="#customer-tabs:projects" data-ashlar-tab>Projects</a>
+							<a href="#customer-tabs:activity" data-ashlar-tab>Activity</a>
+						</nav>
+						<section data-ashlar-panel="overview">
+							<h2>Account information</h2>
+							<dl class="meta-grid">
+								<dt>Company</dt>
+								<dd>{{company_name}}</dd>
+								<dt>Contact person</dt>
+								<dd>{{contact_person}}</dd>
+								<dt>Email</dt>
+								<dd data-meridian-contact="email" data-contact-text="{{email_encoded}}" data-contact-href="{{email_href}}"></dd>
+								<dt>Phone</dt>
+								<dd data-meridian-contact="phone" data-contact-text="{{phone_encoded}}" data-contact-href="{{phone_href}}"></dd>
+								<dt>Address</dt>
+								<dd>{{address}}</dd>
+								<dt>City</dt>
+								<dd>{{city}}</dd>
+								<dt>Country</dt>
+								<dd>{{country}}</dd>
+								<dt>Tax ID</dt>
+								<dd>{{tax_id}}</dd>
+								<dt>Status</dt>
+								<dd><span class="badge {{status_tone}}">{{status}}</span></dd>
+								<dt>Credit limit</dt>
+								<dd><data value="{{credit_limit}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{credit_limit}}"></data></dd>
+								<dt>Registered</dt>
+								<dd><time data-ashlar-date="medium" datetime="{{registered_at}}"></time></dd>
+								<dt>Notes</dt>
+								<dd>{{notes}}</dd>
+							</dl>
+						</section>
+						<section data-ashlar-panel="orders" class="hidden">
+							<div id="customer-orders" data-ashlar-table="customer-orders" data-ashlar-table-source="orders" data-meridian-customer-related="customer_id">
+								<table aria-label="Customer orders">
+									<thead>
+										<tr>
+											<th>Order</th>
+											<th>Created</th>
+											<th>Status</th>
+											<th>Total</th>
+											<th>Paid</th>
+											<th>Outstanding</th>
+											<th>Payment status</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="customer-orders-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Order"><a href="/orders/{{id}}">{{order_number}}</a></td>
+										<td data-ashlar-label="Created"><time data-ashlar-date datetime="{{created_at}}"></time></td>
+										<td data-ashlar-label="Status"><span class="badge">{{status}}</span></td>
+										<td data-ashlar-label="Total"><data value="{{total}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total}}"></data></td>
+										<td data-ashlar-label="Paid"><data value="{{paid_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{paid_amount}}"></data></td>
+										<td data-ashlar-label="Outstanding"><data value="{{outstanding_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{outstanding_amount}}"></data></td>
+										<td data-ashlar-label="Payment status">{{payment_status}}</td>
+									</tr>
+								</template>
+								<template data-ashlar-template="customer-orders-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No orders for this customer</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="customer-orders-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No orders for this customer</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+						<section data-ashlar-panel="payments" class="hidden">
+							<div id="customer-payments" data-ashlar-table="customer-payments" data-ashlar-table-source="payments" data-meridian-customer-related="customer_id">
+								<table aria-label="Customer payments">
+									<thead>
+										<tr>
+											<th>Payment</th>
+											<th>Order</th>
+											<th>Date</th>
+											<th>Amount</th>
+											<th>Method</th>
+											<th>Status</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="customer-payments-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Payment"><a href="/payments/{{id}}">{{payment_number}}</a></td>
+										<td data-ashlar-label="Order"><a href="/orders/{{order_id}}">{{order_number}}</a></td>
+										<td data-ashlar-label="Date"><time data-ashlar-date datetime="{{payment_date}}"></time></td>
+										<td data-ashlar-label="Amount"><data value="{{amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{amount}}"></data></td>
+										<td data-ashlar-label="Method">{{method}}</td>
+										<td data-ashlar-label="Status"><span class="badge">{{status}}</span></td>
+									</tr>
+								</template>
+								<template data-ashlar-template="customer-payments-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No payments recorded for this customer</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="customer-payments-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No payments recorded for this customer</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+						<section data-ashlar-panel="projects" class="hidden">
+							<div id="customer-projects" data-ashlar-table="customer-projects" data-ashlar-table-source="projects" data-meridian-customer-related="customer_id">
+								<table aria-label="Customer projects">
+									<thead>
+										<tr>
+											<th>Project</th>
+											<th>Manager</th>
+											<th>Status</th>
+											<th>Due date</th>
+											<th>Progress</th>
+											<th>Budget</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="customer-projects-row">
+									<tr data-ashlar-table-row>
+										<td><a href="/projects/{{id}}">{{name}}</a></td>
+										<td data-ashlar-label="Manager">{{manager_name}}</td>
+										<td data-ashlar-label="Status"><span class="badge">{{status}}</span></td>
+										<td data-ashlar-label="Due date"><time data-ashlar-date datetime="{{due_date}}"></time></td>
+										<td data-ashlar-label="Progress"><data value="{{progress}}" data-ashlar-number data-ashlar-value="{{progress}}"></data>%</td>
+										<td data-ashlar-label="Budget"><data value="{{budget}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{budget}}"></data></td>
+									</tr>
+								</template>
+								<template data-ashlar-template="customer-projects-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No linked projects</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="customer-projects-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No linked projects</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+						<section data-ashlar-panel="activity" class="hidden">
+							<div id="customer-activity" data-ashlar-table="customer-activity" data-ashlar-table-source="activity_logs" data-meridian-customer-related="entity_id">
+								<table aria-label="Customer activity">
+									<thead>
+										<tr>
+											<th>Date</th>
+											<th>Action</th>
+											<th>Summary</th>
+											<th>Actor</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="customer-activity-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Date"><time data-ashlar-date="medium datetime" datetime="{{created_at}}"></time></td>
+										<td data-ashlar-label="Action">{{action}}</td>
+										<td>{{summary}}</td>
+										<td data-ashlar-label="Actor">{{actor_name}}</td>
+									</tr>
+								</template>
+								<template data-ashlar-template="customer-activity-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No recorded activity</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="customer-activity-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No recorded activity</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+					</section>
+				</main>
+			</section>
+		</article>
+	</template>
+
+	<template data-ashlar-template="customer-detail-empty">
+		<div id="customer-missing-view">
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/customers">Customers</a></li>
+						<li aria-current="page">Customer detail</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>Customer not found</h1>
+					<p>This account may have been deleted or the address may be incorrect.</p>
+				</hgroup>
+				<a href="/customers" class="btn btn-ghost">Back to Customers</a>
+			</header>
+			<div id="customer-missing" data-ashlar-empty-state="no-data">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-buildings"></use></svg>
+				<h3>Customer not found</h3>
+				<p>This account may have been deleted or the address may be incorrect.</p>
+				<a href="/customers" class="btn">Return to customers</a>
+			</div>
+		</div>
+	</template>
+
+	<template data-ashlar-template="customer-detail-empty-filtered">
+		<div id="customer-missing-view">
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/customers">Customers</a></li>
+						<li aria-current="page">Customer detail</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>Customer not found</h1>
+					<p>This account may have been deleted or the address may be incorrect.</p>
+				</hgroup>
+				<a href="/customers" class="btn btn-ghost">Back to Customers</a>
+			</header>
+			<div id="customer-missing" data-ashlar-empty-state="no-results">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-buildings"></use></svg>
+				<h3>Customer not found</h3>
+				<p>This account may have been deleted or the address may be incorrect.</p>
+				<a href="/customers" class="btn">Return to customers</a>
+			</div>
+		</div>
+	</template>
+</section>

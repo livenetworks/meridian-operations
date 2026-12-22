@@ -1,0 +1,209 @@
+<section id="product-detail" data-ashlar-list="product-detail" data-ashlar-list-source="products">
+	<div data-ashlar-list-body></div>
+
+	<template data-ashlar-template="product-detail-row">
+		<article data-ashlar-item>
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/products">Products</a></li>
+						<li aria-current="page">{{name}}</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>{{name}}</h1>
+					<p><span>{{id}}</span> &bull; <code>{{sku}}</code> <span class="badge {{status_tone}}">{{status}}</span> <span class="badge {{stock_tone}}">{{stock_label}}</span></p>
+				</hgroup>
+				<menu>
+					<li><a href="/products" class="btn btn-ghost">Back to Products</a></li>
+					<li><a href="#product-modal:{{id}}" class="btn">Edit Product</a></li>
+				</menu>
+			</header>
+
+			<section id="product-kpis" aria-label="Pricing and inventory summary">
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Sale Price</p>
+					<data data-ashlar-stat-value value="{{sale_price}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{sale_price}}"></data>
+				</article>
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Cost Price</p>
+					<data data-ashlar-stat-value value="{{cost_price}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{cost_price}}"></data>
+				</article>
+				<article data-ashlar-stat-card class="success">
+					<p data-ashlar-stat-label>Unit Margin</p>
+					<data data-ashlar-stat-value value="{{unit_margin}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{unit_margin}}"></data>
+					<small data-ashlar-stat-trend><data value="{{margin_pct}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{margin_pct}}"></data>%</small>
+				</article>
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Stock on Hand</p>
+					<data data-ashlar-stat-value value="{{stock_qty}}" data-ashlar-number data-ashlar-value="{{stock_qty}}"></data>
+					<small data-ashlar-stat-trend>Min threshold: <data value="{{min_stock_qty}}" data-ashlar-number data-ashlar-value="{{min_stock_qty}}"></data></small>
+				</article>
+			</section>
+
+			<section class="section-card">
+				<main>
+					<section id="product-tabs" data-ashlar-tabs data-ashlar-tabs-default="overview">
+						<nav aria-label="Product detail sections">
+							<a href="#product-tabs:overview" data-ashlar-tab>Overview</a>
+							<a href="#product-tabs:orders" data-ashlar-tab>Order History</a>
+							<a href="#product-tabs:activity" data-ashlar-tab>Activity</a>
+						</nav>
+						<section data-ashlar-panel="overview">
+							<h2>Product specification</h2>
+							<dl class="meta-grid">
+								<dt>Product name</dt>
+								<dd>{{name}}</dd>
+								<dt>SKU</dt>
+								<dd><code>{{sku}}</code></dd>
+								<dt>Category</dt>
+								<dd>{{category_name}} ({{category_code}})</dd>
+								<dt>Status</dt>
+								<dd><span class="badge {{status_tone}}">{{status}}</span></dd>
+								<dt>Inventory state</dt>
+								<dd><span class="badge {{stock_tone}}">{{stock_label}}</span></dd>
+								<dt>Sale price</dt>
+								<dd><data value="{{sale_price}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{sale_price}}"></data></dd>
+								<dt>Cost price</dt>
+								<dd><data value="{{cost_price}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{cost_price}}"></data></dd>
+								<dt>Unit margin</dt>
+								<dd><data value="{{unit_margin}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{unit_margin}}"></data> (<data value="{{margin_pct}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{margin_pct}}"></data>%)</dd>
+								<dt>Stock on hand</dt>
+								<dd><data value="{{stock_qty}}" data-ashlar-number data-ashlar-value="{{stock_qty}}"></data></dd>
+								<dt>Minimum stock threshold</dt>
+								<dd><data value="{{min_stock_qty}}" data-ashlar-number data-ashlar-value="{{min_stock_qty}}"></data></dd>
+								<dt>Description</dt>
+								<dd>{{description}}</dd>
+							</dl>
+						</section>
+						<section data-ashlar-panel="orders" class="hidden">
+							<div id="product-orders" data-ashlar-table="product-orders" data-ashlar-table-source="order_items" data-meridian-product-related="product_id">
+								<table aria-label="Product order history">
+									<thead>
+										<tr>
+											<th>Order</th>
+											<th>Customer</th>
+											<th>Date</th>
+											<th>Order status</th>
+											<th>Quantity</th>
+											<th>Historical unit price</th>
+											<th>Discount</th>
+											<th>Line total</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="product-orders-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Order"><a href="/orders/{{order_id}}">{{order_number}}</a></td>
+										<td data-ashlar-label="Customer"><a href="/customers/{{order_customer_id}}">{{order_customer_name}}</a></td>
+										<td data-ashlar-label="Date"><time data-ashlar-date datetime="{{order_created_at}}"></time></td>
+										<td data-ashlar-label="Order status"><span class="badge">{{order_status}}</span></td>
+										<td data-ashlar-label="Quantity"><data value="{{quantity}}" data-ashlar-number data-ashlar-value="{{quantity}}"></data></td>
+										<td data-ashlar-label="Historical unit price"><data value="{{unit_price}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{unit_price}}"></data></td>
+										<td data-ashlar-label="Discount"><data value="{{discount_pct}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{discount_pct}}"></data>%</td>
+										<td data-ashlar-label="Line total"><data value="{{line_total}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{line_total}}"></data></td>
+									</tr>
+								</template>
+								<template data-ashlar-template="product-orders-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No order items reference this product</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="product-orders-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No order items reference this product</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+						<section data-ashlar-panel="activity" class="hidden">
+							<div id="product-activity" data-ashlar-table="product-activity" data-ashlar-table-source="activity_logs" data-meridian-product-related="entity_id">
+								<table aria-label="Product activity">
+									<thead>
+										<tr>
+											<th>Date</th>
+											<th>Action</th>
+											<th>Summary</th>
+											<th>Actor</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="product-activity-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Date"><time data-ashlar-date="medium datetime" datetime="{{created_at}}"></time></td>
+										<td data-ashlar-label="Action">{{action}}</td>
+										<td>{{summary}}</td>
+										<td data-ashlar-label="Actor">{{actor_name}}</td>
+									</tr>
+								</template>
+								<template data-ashlar-template="product-activity-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No recorded activity</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="product-activity-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No recorded activity</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+					</section>
+				</main>
+			</section>
+		</article>
+	</template>
+
+	<template data-ashlar-template="product-detail-empty">
+		<div id="product-missing-view">
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/products">Products</a></li>
+						<li aria-current="page">Product detail</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>Product not found</h1>
+					<p>This catalog item may have been deleted or the address may be incorrect.</p>
+				</hgroup>
+				<a href="/products" class="btn btn-ghost">Back to Products</a>
+			</header>
+			<div id="product-missing" data-ashlar-empty-state="no-data">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
+				<h3>Product not found</h3>
+				<p>This catalog item may have been deleted or the address may be incorrect.</p>
+				<a href="/products" class="btn">Return to products</a>
+			</div>
+		</div>
+	</template>
+
+	<template data-ashlar-template="product-detail-empty-filtered">
+		<div id="product-missing-view">
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/products">Products</a></li>
+						<li aria-current="page">Product detail</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>Product not found</h1>
+					<p>This catalog item may have been deleted or the address may be incorrect.</p>
+				</hgroup>
+				<a href="/products" class="btn btn-ghost">Back to Products</a>
+			</header>
+			<div id="product-missing" data-ashlar-empty-state="no-results">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
+				<h3>Product not found</h3>
+				<p>This catalog item may have been deleted or the address may be incorrect.</p>
+				<a href="/products" class="btn">Return to products</a>
+			</div>
+		</div>
+	</template>
+</section>

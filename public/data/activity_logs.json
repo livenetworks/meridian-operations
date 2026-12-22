@@ -1,0 +1,1502 @@
+[
+	{
+		"id": "act-001",
+		"entity_type": "customers",
+		"entity_id": "cus-001",
+		"entity_url": "/customers/cus-001",
+		"action": "created",
+		"summary": "Registered enterprise customer Nordic Steelworks Logistics AB (Sweden).",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-07-01T09:10:00Z"
+	},
+	{
+		"id": "act-002",
+		"entity_type": "customers",
+		"entity_id": "cus-002",
+		"entity_url": "/customers/cus-002",
+		"action": "created",
+		"summary": "Registered enterprise customer Rheinland Precision Assembly GmbH (Germany).",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-07-02T09:11:00Z"
+	},
+	{
+		"id": "act-003",
+		"entity_type": "customers",
+		"entity_id": "cus-003",
+		"entity_url": "/customers/cus-003",
+		"action": "created",
+		"summary": "Registered enterprise customer Danube Heavy Fabrication Kft (Hungary).",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-07-03T09:12:00Z"
+	},
+	{
+		"id": "act-004",
+		"entity_type": "customers",
+		"entity_id": "cus-004",
+		"entity_url": "/customers/cus-004",
+		"action": "created",
+		"summary": "Registered enterprise customer Alpine Autonomous Logistics AG (Switzerland).",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-07-04T09:13:00Z"
+	},
+	{
+		"id": "act-005",
+		"entity_type": "customers",
+		"entity_id": "cus-005",
+		"entity_url": "/customers/cus-005",
+		"action": "created",
+		"summary": "Registered enterprise customer Rotterdam Port Terminal Systems BV (Netherlands).",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-07-05T09:14:00Z"
+	},
+	{
+		"id": "act-006",
+		"entity_type": "customers",
+		"entity_id": "cus-006",
+		"entity_url": "/customers/cus-006",
+		"action": "created",
+		"summary": "Registered enterprise customer Bavaria Mechatronics Werk GmbH (Germany).",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-07-06T09:15:00Z"
+	},
+	{
+		"id": "act-007",
+		"entity_type": "customers",
+		"entity_id": "cus-007",
+		"entity_url": "/customers/cus-007",
+		"action": "created",
+		"summary": "Registered enterprise customer Vistula Industrial Packaging Sp. z o.o. (Poland).",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-07-07T09:16:00Z"
+	},
+	{
+		"id": "act-008",
+		"entity_type": "customers",
+		"entity_id": "cus-008",
+		"entity_url": "/customers/cus-008",
+		"action": "created",
+		"summary": "Registered enterprise customer Bohemia Automotive Tooling s.r.o. (Czechia).",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-07-08T09:17:00Z"
+	},
+	{
+		"id": "act-009",
+		"entity_type": "customers",
+		"entity_id": "cus-009",
+		"entity_url": "/customers/cus-009",
+		"action": "created",
+		"summary": "Registered enterprise customer Antwerp Chemical Processing NV (Belgium).",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-07-09T09:18:00Z"
+	},
+	{
+		"id": "act-010",
+		"entity_type": "customers",
+		"entity_id": "cus-010",
+		"entity_url": "/customers/cus-010",
+		"action": "created",
+		"summary": "Registered enterprise customer Styria Fluid Power Solutions GmbH (Austria).",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-07-10T09:19:00Z"
+	},
+	{
+		"id": "act-011",
+		"entity_type": "customers",
+		"entity_id": "cus-011",
+		"entity_url": "/customers/cus-011",
+		"action": "created",
+		"summary": "Registered enterprise customer Lombardia ColdChain Engineering S.r.l. (Italy).",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-07-11T09:20:00Z"
+	},
+	{
+		"id": "act-012",
+		"entity_type": "customers",
+		"entity_id": "cus-012",
+		"entity_url": "/customers/cus-012",
+		"action": "created",
+		"summary": "Registered enterprise customer Lyon Aerospace Composites SAS (France).",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-07-12T09:21:00Z"
+	},
+	{
+		"id": "act-013",
+		"entity_type": "customers",
+		"entity_id": "cus-013",
+		"entity_url": "/customers/cus-013",
+		"action": "created",
+		"summary": "Registered enterprise customer Oresund Pharma Packaging A/S (Denmark).",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-07-13T09:22:00Z"
+	},
+	{
+		"id": "act-014",
+		"entity_type": "customers",
+		"entity_id": "cus-014",
+		"entity_url": "/customers/cus-014",
+		"action": "created",
+		"summary": "Registered enterprise customer Silesia Mining & Conveyor Sp. z o.o. (Poland).",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-07-14T09:23:00Z"
+	},
+	{
+		"id": "act-015",
+		"entity_type": "customers",
+		"entity_id": "cus-015",
+		"entity_url": "/customers/cus-015",
+		"action": "created",
+		"summary": "Registered enterprise customer Stuttgart DriveTech Systems GmbH (Germany).",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-07-15T09:24:00Z"
+	},
+	{
+		"id": "act-016",
+		"entity_type": "customers",
+		"entity_id": "cus-016",
+		"entity_url": "/customers/cus-016",
+		"action": "created",
+		"summary": "Registered enterprise customer Utrecht Smart Warehousing BV (Netherlands).",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-07-16T09:25:00Z"
+	},
+	{
+		"id": "act-017",
+		"entity_type": "customers",
+		"entity_id": "cus-017",
+		"entity_url": "/customers/cus-017",
+		"action": "created",
+		"summary": "Registered enterprise customer Linz Metallurgical Controls GmbH (Austria).",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-07-17T09:26:00Z"
+	},
+	{
+		"id": "act-018",
+		"entity_type": "customers",
+		"entity_id": "cus-018",
+		"entity_url": "/customers/cus-018",
+		"action": "created",
+		"summary": "Registered enterprise customer Moravia Food Processing a.s. (Czechia).",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-07-18T09:27:00Z"
+	},
+	{
+		"id": "act-019",
+		"entity_type": "customers",
+		"entity_id": "cus-019",
+		"entity_url": "/customers/cus-019",
+		"action": "created",
+		"summary": "Registered enterprise customer Ghent Bulk Logistics NV (Belgium).",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-07-19T09:28:00Z"
+	},
+	{
+		"id": "act-020",
+		"entity_type": "customers",
+		"entity_id": "cus-020",
+		"entity_url": "/customers/cus-020",
+		"action": "created",
+		"summary": "Registered enterprise customer Malmo Marine Hydraulics AB (Sweden).",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-07-20T09:29:00Z"
+	},
+	{
+		"id": "act-021",
+		"entity_type": "customers",
+		"entity_id": "cus-021",
+		"entity_url": "/customers/cus-021",
+		"action": "created",
+		"summary": "Registered enterprise customer Hamburg Container Automation GmbH (Germany).",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-07-21T09:30:00Z"
+	},
+	{
+		"id": "act-022",
+		"entity_type": "customers",
+		"entity_id": "cus-022",
+		"entity_url": "/customers/cus-022",
+		"action": "created",
+		"summary": "Registered enterprise customer Basel Fine Chemicals AG (Switzerland).",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-07-22T09:31:00Z"
+	},
+	{
+		"id": "act-023",
+		"entity_type": "customers",
+		"entity_id": "cus-023",
+		"entity_url": "/customers/cus-023",
+		"action": "created",
+		"summary": "Registered enterprise customer Torino Robotics Integration S.p.A. (Italy).",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-07-23T09:32:00Z"
+	},
+	{
+		"id": "act-024",
+		"entity_type": "customers",
+		"entity_id": "cus-024",
+		"entity_url": "/customers/cus-024",
+		"action": "created",
+		"summary": "Registered enterprise customer Toulouse Precision Machining SAS (France).",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-07-24T09:33:00Z"
+	},
+	{
+		"id": "act-025",
+		"entity_type": "customers",
+		"entity_id": "cus-025",
+		"entity_url": "/customers/cus-025",
+		"action": "created",
+		"summary": "Registered enterprise customer Gdansk Shipyard Electrical Sp. z o.o. (Poland).",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-07-25T09:34:00Z"
+	},
+	{
+		"id": "act-026",
+		"entity_type": "orders",
+		"entity_id": "ord-001",
+		"entity_url": "/orders/ord-001",
+		"action": "approved",
+		"summary": "Order ORD-2026-0001 (Approved) processed for 12 line items.",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-09-01T11:00:00Z"
+	},
+	{
+		"id": "act-027",
+		"entity_type": "orders",
+		"entity_id": "ord-002",
+		"entity_url": "/orders/ord-002",
+		"action": "created",
+		"summary": "Order ORD-2026-0002 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-09-02T11:01:00Z"
+	},
+	{
+		"id": "act-028",
+		"entity_type": "orders",
+		"entity_id": "ord-003",
+		"entity_url": "/orders/ord-003",
+		"action": "approved",
+		"summary": "Order ORD-2026-0003 (Approved) processed for 4 line items.",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-09-03T11:02:00Z"
+	},
+	{
+		"id": "act-029",
+		"entity_type": "orders",
+		"entity_id": "ord-004",
+		"entity_url": "/orders/ord-004",
+		"action": "created",
+		"summary": "Order ORD-2026-0004 (Processing) processed for 4 line items.",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-09-04T11:03:00Z"
+	},
+	{
+		"id": "act-030",
+		"entity_type": "orders",
+		"entity_id": "ord-005",
+		"entity_url": "/orders/ord-005",
+		"action": "created",
+		"summary": "Order ORD-2026-0005 (Pending) processed for 4 line items.",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-09-05T11:04:00Z"
+	},
+	{
+		"id": "act-031",
+		"entity_type": "orders",
+		"entity_id": "ord-006",
+		"entity_url": "/orders/ord-006",
+		"action": "created",
+		"summary": "Order ORD-2026-0006 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-09-06T11:05:00Z"
+	},
+	{
+		"id": "act-032",
+		"entity_type": "orders",
+		"entity_id": "ord-007",
+		"entity_url": "/orders/ord-007",
+		"action": "created",
+		"summary": "Order ORD-2026-0007 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-09-07T11:06:00Z"
+	},
+	{
+		"id": "act-033",
+		"entity_type": "orders",
+		"entity_id": "ord-008",
+		"entity_url": "/orders/ord-008",
+		"action": "approved",
+		"summary": "Order ORD-2026-0008 (Approved) processed for 4 line items.",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-09-08T11:07:00Z"
+	},
+	{
+		"id": "act-034",
+		"entity_type": "orders",
+		"entity_id": "ord-009",
+		"entity_url": "/orders/ord-009",
+		"action": "created",
+		"summary": "Order ORD-2026-0009 (Processing) processed for 4 line items.",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-09-09T11:08:00Z"
+	},
+	{
+		"id": "act-035",
+		"entity_type": "orders",
+		"entity_id": "ord-010",
+		"entity_url": "/orders/ord-010",
+		"action": "created",
+		"summary": "Order ORD-2026-0010 (Pending) processed for 4 line items.",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-09-10T11:09:00Z"
+	},
+	{
+		"id": "act-036",
+		"entity_type": "orders",
+		"entity_id": "ord-011",
+		"entity_url": "/orders/ord-011",
+		"action": "created",
+		"summary": "Order ORD-2026-0011 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-09-11T11:10:00Z"
+	},
+	{
+		"id": "act-037",
+		"entity_type": "orders",
+		"entity_id": "ord-012",
+		"entity_url": "/orders/ord-012",
+		"action": "created",
+		"summary": "Order ORD-2026-0012 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-09-12T11:11:00Z"
+	},
+	{
+		"id": "act-038",
+		"entity_type": "orders",
+		"entity_id": "ord-013",
+		"entity_url": "/orders/ord-013",
+		"action": "approved",
+		"summary": "Order ORD-2026-0013 (Approved) processed for 4 line items.",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-09-13T11:12:00Z"
+	},
+	{
+		"id": "act-039",
+		"entity_type": "orders",
+		"entity_id": "ord-014",
+		"entity_url": "/orders/ord-014",
+		"action": "created",
+		"summary": "Order ORD-2026-0014 (Processing) processed for 4 line items.",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-09-14T11:13:00Z"
+	},
+	{
+		"id": "act-040",
+		"entity_type": "orders",
+		"entity_id": "ord-015",
+		"entity_url": "/orders/ord-015",
+		"action": "created",
+		"summary": "Order ORD-2026-0015 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-09-15T11:14:00Z"
+	},
+	{
+		"id": "act-041",
+		"entity_type": "orders",
+		"entity_id": "ord-016",
+		"entity_url": "/orders/ord-016",
+		"action": "created",
+		"summary": "Order ORD-2026-0016 (Pending) processed for 4 line items.",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-09-16T11:15:00Z"
+	},
+	{
+		"id": "act-042",
+		"entity_type": "orders",
+		"entity_id": "ord-017",
+		"entity_url": "/orders/ord-017",
+		"action": "approved",
+		"summary": "Order ORD-2026-0017 (Approved) processed for 4 line items.",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-09-17T11:16:00Z"
+	},
+	{
+		"id": "act-043",
+		"entity_type": "orders",
+		"entity_id": "ord-018",
+		"entity_url": "/orders/ord-018",
+		"action": "created",
+		"summary": "Order ORD-2026-0018 (Processing) processed for 4 line items.",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-09-18T11:17:00Z"
+	},
+	{
+		"id": "act-044",
+		"entity_type": "orders",
+		"entity_id": "ord-019",
+		"entity_url": "/orders/ord-019",
+		"action": "created",
+		"summary": "Order ORD-2026-0019 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-09-19T11:18:00Z"
+	},
+	{
+		"id": "act-045",
+		"entity_type": "orders",
+		"entity_id": "ord-020",
+		"entity_url": "/orders/ord-020",
+		"action": "created",
+		"summary": "Order ORD-2026-0020 (Pending) processed for 4 line items.",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-09-20T11:19:00Z"
+	},
+	{
+		"id": "act-046",
+		"entity_type": "orders",
+		"entity_id": "ord-021",
+		"entity_url": "/orders/ord-021",
+		"action": "status_changed",
+		"summary": "Order ORD-2026-0021 (Cancelled) processed for 4 line items.",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-09-21T11:20:00Z"
+	},
+	{
+		"id": "act-047",
+		"entity_type": "orders",
+		"entity_id": "ord-022",
+		"entity_url": "/orders/ord-022",
+		"action": "created",
+		"summary": "Order ORD-2026-0022 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-09-22T11:21:00Z"
+	},
+	{
+		"id": "act-048",
+		"entity_type": "orders",
+		"entity_id": "ord-023",
+		"entity_url": "/orders/ord-023",
+		"action": "created",
+		"summary": "Order ORD-2026-0023 (Draft) processed for 4 line items.",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-09-23T11:22:00Z"
+	},
+	{
+		"id": "act-049",
+		"entity_type": "orders",
+		"entity_id": "ord-024",
+		"entity_url": "/orders/ord-024",
+		"action": "approved",
+		"summary": "Order ORD-2026-0024 (Approved) processed for 4 line items.",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-09-24T11:23:00Z"
+	},
+	{
+		"id": "act-050",
+		"entity_type": "orders",
+		"entity_id": "ord-025",
+		"entity_url": "/orders/ord-025",
+		"action": "created",
+		"summary": "Order ORD-2026-0025 (Processing) processed for 4 line items.",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-09-25T11:24:00Z"
+	},
+	{
+		"id": "act-051",
+		"entity_type": "orders",
+		"entity_id": "ord-026",
+		"entity_url": "/orders/ord-026",
+		"action": "created",
+		"summary": "Order ORD-2026-0026 (Draft) processed for 4 line items.",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-09-26T11:25:00Z"
+	},
+	{
+		"id": "act-052",
+		"entity_type": "orders",
+		"entity_id": "ord-027",
+		"entity_url": "/orders/ord-027",
+		"action": "created",
+		"summary": "Order ORD-2026-0027 (Pending) processed for 4 line items.",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-09-27T11:26:00Z"
+	},
+	{
+		"id": "act-053",
+		"entity_type": "orders",
+		"entity_id": "ord-028",
+		"entity_url": "/orders/ord-028",
+		"action": "created",
+		"summary": "Order ORD-2026-0028 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-09-28T11:27:00Z"
+	},
+	{
+		"id": "act-054",
+		"entity_type": "orders",
+		"entity_id": "ord-029",
+		"entity_url": "/orders/ord-029",
+		"action": "created",
+		"summary": "Order ORD-2026-0029 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-09-01T11:28:00Z"
+	},
+	{
+		"id": "act-055",
+		"entity_type": "orders",
+		"entity_id": "ord-030",
+		"entity_url": "/orders/ord-030",
+		"action": "status_changed",
+		"summary": "Order ORD-2026-0030 (Cancelled) processed for 4 line items.",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-09-02T11:29:00Z"
+	},
+	{
+		"id": "act-056",
+		"entity_type": "orders",
+		"entity_id": "ord-031",
+		"entity_url": "/orders/ord-031",
+		"action": "created",
+		"summary": "Order ORD-2026-0031 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-09-03T11:30:00Z"
+	},
+	{
+		"id": "act-057",
+		"entity_type": "orders",
+		"entity_id": "ord-032",
+		"entity_url": "/orders/ord-032",
+		"action": "created",
+		"summary": "Order ORD-2026-0032 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-09-04T11:31:00Z"
+	},
+	{
+		"id": "act-058",
+		"entity_type": "orders",
+		"entity_id": "ord-033",
+		"entity_url": "/orders/ord-033",
+		"action": "approved",
+		"summary": "Order ORD-2026-0033 (Approved) processed for 4 line items.",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-09-05T11:32:00Z"
+	},
+	{
+		"id": "act-059",
+		"entity_type": "orders",
+		"entity_id": "ord-034",
+		"entity_url": "/orders/ord-034",
+		"action": "created",
+		"summary": "Order ORD-2026-0034 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-09-06T11:33:00Z"
+	},
+	{
+		"id": "act-060",
+		"entity_type": "orders",
+		"entity_id": "ord-035",
+		"entity_url": "/orders/ord-035",
+		"action": "created",
+		"summary": "Order ORD-2026-0035 (Processing) processed for 4 line items.",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-09-07T11:34:00Z"
+	},
+	{
+		"id": "act-061",
+		"entity_type": "orders",
+		"entity_id": "ord-036",
+		"entity_url": "/orders/ord-036",
+		"action": "created",
+		"summary": "Order ORD-2026-0036 (Pending) processed for 4 line items.",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-09-08T11:35:00Z"
+	},
+	{
+		"id": "act-062",
+		"entity_type": "orders",
+		"entity_id": "ord-037",
+		"entity_url": "/orders/ord-037",
+		"action": "created",
+		"summary": "Order ORD-2026-0037 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-09-09T11:36:00Z"
+	},
+	{
+		"id": "act-063",
+		"entity_type": "orders",
+		"entity_id": "ord-038",
+		"entity_url": "/orders/ord-038",
+		"action": "created",
+		"summary": "Order ORD-2026-0038 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-09-10T11:37:00Z"
+	},
+	{
+		"id": "act-064",
+		"entity_type": "orders",
+		"entity_id": "ord-039",
+		"entity_url": "/orders/ord-039",
+		"action": "created",
+		"summary": "Order ORD-2026-0039 (Draft) processed for 4 line items.",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-09-11T11:38:00Z"
+	},
+	{
+		"id": "act-065",
+		"entity_type": "orders",
+		"entity_id": "ord-040",
+		"entity_url": "/orders/ord-040",
+		"action": "created",
+		"summary": "Order ORD-2026-0040 (Processing) processed for 4 line items.",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-09-12T11:39:00Z"
+	},
+	{
+		"id": "act-066",
+		"entity_type": "orders",
+		"entity_id": "ord-041",
+		"entity_url": "/orders/ord-041",
+		"action": "created",
+		"summary": "Order ORD-2026-0041 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-09-13T11:40:00Z"
+	},
+	{
+		"id": "act-067",
+		"entity_type": "orders",
+		"entity_id": "ord-042",
+		"entity_url": "/orders/ord-042",
+		"action": "approved",
+		"summary": "Order ORD-2026-0042 (Approved) processed for 4 line items.",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-09-14T11:41:00Z"
+	},
+	{
+		"id": "act-068",
+		"entity_type": "orders",
+		"entity_id": "ord-043",
+		"entity_url": "/orders/ord-043",
+		"action": "created",
+		"summary": "Order ORD-2026-0043 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-09-15T11:42:00Z"
+	},
+	{
+		"id": "act-069",
+		"entity_type": "orders",
+		"entity_id": "ord-044",
+		"entity_url": "/orders/ord-044",
+		"action": "created",
+		"summary": "Order ORD-2026-0044 (Completed) processed for 4 line items.",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-09-16T11:43:00Z"
+	},
+	{
+		"id": "act-070",
+		"entity_type": "orders",
+		"entity_id": "ord-045",
+		"entity_url": "/orders/ord-045",
+		"action": "status_changed",
+		"summary": "Order ORD-2026-0045 (Cancelled) processed for 4 line items.",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-09-17T11:44:00Z"
+	},
+	{
+		"id": "act-071",
+		"entity_type": "payments",
+		"entity_id": "pay-001",
+		"entity_url": "/payments/pay-001",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0001 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-10-01T14:00:00Z"
+	},
+	{
+		"id": "act-072",
+		"entity_type": "payments",
+		"entity_id": "pay-002",
+		"entity_url": "/payments/pay-002",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0002 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-10-02T14:01:00Z"
+	},
+	{
+		"id": "act-073",
+		"entity_type": "payments",
+		"entity_id": "pay-003",
+		"entity_url": "/payments/pay-003",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0003 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-10-03T14:02:00Z"
+	},
+	{
+		"id": "act-074",
+		"entity_type": "payments",
+		"entity_id": "pay-004",
+		"entity_url": "/payments/pay-004",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0004 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-10-04T14:03:00Z"
+	},
+	{
+		"id": "act-075",
+		"entity_type": "payments",
+		"entity_id": "pay-005",
+		"entity_url": "/payments/pay-005",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0005 (Completed) recorded via Card.",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-10-05T14:04:00Z"
+	},
+	{
+		"id": "act-076",
+		"entity_type": "payments",
+		"entity_id": "pay-006",
+		"entity_url": "/payments/pay-006",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0006 (Completed) recorded via Cash.",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-10-06T14:05:00Z"
+	},
+	{
+		"id": "act-077",
+		"entity_type": "payments",
+		"entity_id": "pay-007",
+		"entity_url": "/payments/pay-007",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0007 (Failed) recorded via Card.",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-10-07T14:06:00Z"
+	},
+	{
+		"id": "act-078",
+		"entity_type": "payments",
+		"entity_id": "pay-008",
+		"entity_url": "/payments/pay-008",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0008 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-10-08T14:07:00Z"
+	},
+	{
+		"id": "act-079",
+		"entity_type": "payments",
+		"entity_id": "pay-009",
+		"entity_url": "/payments/pay-009",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0009 (Pending) recorded via Card.",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-10-09T14:08:00Z"
+	},
+	{
+		"id": "act-080",
+		"entity_type": "payments",
+		"entity_id": "pay-010",
+		"entity_url": "/payments/pay-010",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0010 (Completed) recorded via Cash.",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-10-10T14:09:00Z"
+	},
+	{
+		"id": "act-081",
+		"entity_type": "payments",
+		"entity_id": "pay-011",
+		"entity_url": "/payments/pay-011",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0011 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-10-11T14:10:00Z"
+	},
+	{
+		"id": "act-082",
+		"entity_type": "payments",
+		"entity_id": "pay-012",
+		"entity_url": "/payments/pay-012",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0012 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-10-12T14:11:00Z"
+	},
+	{
+		"id": "act-083",
+		"entity_type": "payments",
+		"entity_id": "pay-013",
+		"entity_url": "/payments/pay-013",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0013 (Completed) recorded via Card.",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-10-13T14:12:00Z"
+	},
+	{
+		"id": "act-084",
+		"entity_type": "payments",
+		"entity_id": "pay-014",
+		"entity_url": "/payments/pay-014",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0014 (Completed) recorded via Cash.",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-10-14T14:13:00Z"
+	},
+	{
+		"id": "act-085",
+		"entity_type": "payments",
+		"entity_id": "pay-015",
+		"entity_url": "/payments/pay-015",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0015 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-10-15T14:14:00Z"
+	},
+	{
+		"id": "act-086",
+		"entity_type": "payments",
+		"entity_id": "pay-016",
+		"entity_url": "/payments/pay-016",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0016 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-10-16T14:15:00Z"
+	},
+	{
+		"id": "act-087",
+		"entity_type": "payments",
+		"entity_id": "pay-017",
+		"entity_url": "/payments/pay-017",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0017 (Completed) recorded via Card.",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-10-17T14:16:00Z"
+	},
+	{
+		"id": "act-088",
+		"entity_type": "payments",
+		"entity_id": "pay-018",
+		"entity_url": "/payments/pay-018",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0018 (Pending) recorded via Cash.",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-10-18T14:17:00Z"
+	},
+	{
+		"id": "act-089",
+		"entity_type": "payments",
+		"entity_id": "pay-019",
+		"entity_url": "/payments/pay-019",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0019 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-10-19T14:18:00Z"
+	},
+	{
+		"id": "act-090",
+		"entity_type": "payments",
+		"entity_id": "pay-020",
+		"entity_url": "/payments/pay-020",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0020 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-10-20T14:19:00Z"
+	},
+	{
+		"id": "act-091",
+		"entity_type": "payments",
+		"entity_id": "pay-021",
+		"entity_url": "/payments/pay-021",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0021 (Completed) recorded via Card.",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-10-21T14:20:00Z"
+	},
+	{
+		"id": "act-092",
+		"entity_type": "payments",
+		"entity_id": "pay-022",
+		"entity_url": "/payments/pay-022",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0022 (Completed) recorded via Cash.",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-10-22T14:21:00Z"
+	},
+	{
+		"id": "act-093",
+		"entity_type": "payments",
+		"entity_id": "pay-023",
+		"entity_url": "/payments/pay-023",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0023 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-10-23T14:22:00Z"
+	},
+	{
+		"id": "act-094",
+		"entity_type": "payments",
+		"entity_id": "pay-024",
+		"entity_url": "/payments/pay-024",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0024 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-10-24T14:23:00Z"
+	},
+	{
+		"id": "act-095",
+		"entity_type": "payments",
+		"entity_id": "pay-025",
+		"entity_url": "/payments/pay-025",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0025 (Failed) recorded via Card.",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-10-25T14:24:00Z"
+	},
+	{
+		"id": "act-096",
+		"entity_type": "payments",
+		"entity_id": "pay-026",
+		"entity_url": "/payments/pay-026",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0026 (Completed) recorded via Cash.",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-10-26T14:25:00Z"
+	},
+	{
+		"id": "act-097",
+		"entity_type": "payments",
+		"entity_id": "pay-027",
+		"entity_url": "/payments/pay-027",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0027 (Pending) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-10-27T14:26:00Z"
+	},
+	{
+		"id": "act-098",
+		"entity_type": "payments",
+		"entity_id": "pay-028",
+		"entity_url": "/payments/pay-028",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0028 (Completed) recorded via Bank Transfer.",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-10-28T14:27:00Z"
+	},
+	{
+		"id": "act-099",
+		"entity_type": "payments",
+		"entity_id": "pay-029",
+		"entity_url": "/payments/pay-029",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0029 (Completed) recorded via Card.",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-10-01T14:28:00Z"
+	},
+	{
+		"id": "act-100",
+		"entity_type": "payments",
+		"entity_id": "pay-030",
+		"entity_url": "/payments/pay-030",
+		"action": "payment_recorded",
+		"summary": "Payment PAY-2026-0030 (Completed) recorded via Cash.",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-10-02T14:29:00Z"
+	},
+	{
+		"id": "act-101",
+		"entity_type": "products",
+		"entity_id": "prd-001",
+		"entity_url": "/products/prd-001",
+		"action": "updated",
+		"summary": "Catalog pricing and specification verified for MRD-AUT-1001.",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-11-01T08:15:00Z"
+	},
+	{
+		"id": "act-102",
+		"entity_type": "products",
+		"entity_id": "prd-002",
+		"entity_url": "/products/prd-002",
+		"action": "updated",
+		"summary": "Catalog pricing and specification verified for MRD-AUT-1002.",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-11-02T08:16:00Z"
+	},
+	{
+		"id": "act-103",
+		"entity_type": "products",
+		"entity_id": "prd-003",
+		"entity_url": "/products/prd-003",
+		"action": "updated",
+		"summary": "Catalog pricing and specification verified for MRD-AUT-1003.",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-11-03T08:17:00Z"
+	},
+	{
+		"id": "act-104",
+		"entity_type": "products",
+		"entity_id": "prd-004",
+		"entity_url": "/products/prd-004",
+		"action": "updated",
+		"summary": "Catalog pricing and specification verified for MRD-AUT-1004.",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-11-04T08:18:00Z"
+	},
+	{
+		"id": "act-105",
+		"entity_type": "products",
+		"entity_id": "prd-005",
+		"entity_url": "/products/prd-005",
+		"action": "updated",
+		"summary": "Low-stock threshold triggered for MRD-AUT-1005 (6/15 units).",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-11-05T08:19:00Z"
+	},
+	{
+		"id": "act-106",
+		"entity_type": "products",
+		"entity_id": "prd-006",
+		"entity_url": "/products/prd-006",
+		"action": "updated",
+		"summary": "Low-stock threshold triggered for MRD-AUT-1006 (7/15 units).",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-11-06T08:20:00Z"
+	},
+	{
+		"id": "act-107",
+		"entity_type": "products",
+		"entity_id": "prd-007",
+		"entity_url": "/products/prd-007",
+		"action": "updated",
+		"summary": "Low-stock threshold triggered for MRD-AUT-1007 (8/15 units).",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-11-07T08:21:00Z"
+	},
+	{
+		"id": "act-108",
+		"entity_type": "products",
+		"entity_id": "prd-008",
+		"entity_url": "/products/prd-008",
+		"action": "updated",
+		"summary": "Low-stock threshold triggered for MRD-AUT-1008 (9/15 units).",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-11-08T08:22:00Z"
+	},
+	{
+		"id": "act-109",
+		"entity_type": "products",
+		"entity_id": "prd-009",
+		"entity_url": "/products/prd-009",
+		"action": "updated",
+		"summary": "Low-stock threshold triggered for MRD-AUT-1009 (10/15 units).",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-11-09T08:23:00Z"
+	},
+	{
+		"id": "act-110",
+		"entity_type": "products",
+		"entity_id": "prd-010",
+		"entity_url": "/products/prd-010",
+		"action": "updated",
+		"summary": "Low-stock threshold triggered for MRD-AUT-1010 (11/15 units).",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-11-10T08:24:00Z"
+	},
+	{
+		"id": "act-111",
+		"entity_type": "products",
+		"entity_id": "prd-011",
+		"entity_url": "/products/prd-011",
+		"action": "updated",
+		"summary": "Low-stock threshold triggered for MRD-AUT-1011 (12/15 units).",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-11-11T08:25:00Z"
+	},
+	{
+		"id": "act-112",
+		"entity_type": "products",
+		"entity_id": "prd-012",
+		"entity_url": "/products/prd-012",
+		"action": "updated",
+		"summary": "Low-stock threshold triggered for MRD-HYD-1012 (13/15 units).",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-11-12T08:26:00Z"
+	},
+	{
+		"id": "act-113",
+		"entity_type": "products",
+		"entity_id": "prd-013",
+		"entity_url": "/products/prd-013",
+		"action": "updated",
+		"summary": "Low-stock threshold triggered for MRD-HYD-1013 (14/15 units).",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-11-13T08:27:00Z"
+	},
+	{
+		"id": "act-114",
+		"entity_type": "products",
+		"entity_id": "prd-014",
+		"entity_url": "/products/prd-014",
+		"action": "updated",
+		"summary": "Low-stock threshold triggered for MRD-HYD-1014 (1/15 units).",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-11-14T08:28:00Z"
+	},
+	{
+		"id": "act-115",
+		"entity_type": "products",
+		"entity_id": "prd-015",
+		"entity_url": "/products/prd-015",
+		"action": "updated",
+		"summary": "Stock alert: MRD-HYD-1015 (Kinetix Hydraulic Power Pack 175) reached zero inventory.",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-11-15T08:29:00Z"
+	},
+	{
+		"id": "act-116",
+		"entity_type": "products",
+		"entity_id": "prd-016",
+		"entity_url": "/products/prd-016",
+		"action": "updated",
+		"summary": "Stock alert: MRD-HYD-1016 (AxisCore Return-Line Filter Assembly 180) reached zero inventory.",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-11-16T08:30:00Z"
+	},
+	{
+		"id": "act-117",
+		"entity_type": "products",
+		"entity_id": "prd-017",
+		"entity_url": "/products/prd-017",
+		"action": "updated",
+		"summary": "Stock alert: MRD-HYD-1017 (OptiSense Accumulator Bladder Kit 185) reached zero inventory.",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-11-17T08:31:00Z"
+	},
+	{
+		"id": "act-118",
+		"entity_type": "products",
+		"entity_id": "prd-018",
+		"entity_url": "/products/prd-018",
+		"action": "updated",
+		"summary": "Stock alert: MRD-HYD-1018 (ThermoFlow Manifold Block 6-Station 190) reached zero inventory.",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-11-18T08:32:00Z"
+	},
+	{
+		"id": "act-119",
+		"entity_type": "products",
+		"entity_id": "prd-019",
+		"entity_url": "/products/prd-019",
+		"action": "updated",
+		"summary": "Stock alert: MRD-HYD-1019 (MeridianPro Check Valve Cartridge 195) reached zero inventory.",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-11-19T08:33:00Z"
+	},
+	{
+		"id": "act-120",
+		"entity_type": "products",
+		"entity_id": "prd-020",
+		"entity_url": "/products/prd-020",
+		"action": "updated",
+		"summary": "Stock alert: MRD-HYD-1020 (Aegis Electro-Hydraulic Actuator 200) reached zero inventory.",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-11-20T08:34:00Z"
+	},
+	{
+		"id": "act-121",
+		"entity_type": "projects",
+		"entity_id": "prj-001",
+		"entity_url": "/projects/prj-001",
+		"action": "updated",
+		"summary": "Project \"Nordic Automated Palletizing Cell Rollout\" milestone updated (75% complete).",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-12-01T10:20:00Z"
+	},
+	{
+		"id": "act-122",
+		"entity_type": "projects",
+		"entity_id": "prj-002",
+		"entity_url": "/projects/prj-002",
+		"action": "updated",
+		"summary": "Project \"Rheinland Hydraulic Press Line Retrofit\" milestone updated (38% complete).",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-12-02T10:21:00Z"
+	},
+	{
+		"id": "act-123",
+		"entity_type": "projects",
+		"entity_id": "prj-003",
+		"entity_url": "/projects/prj-003",
+		"action": "updated",
+		"summary": "Project \"Alpine Smart Cold-Storage HVAC Commissioning\" milestone updated (100% complete).",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-12-03T10:22:00Z"
+	},
+	{
+		"id": "act-124",
+		"entity_type": "projects",
+		"entity_id": "prj-004",
+		"entity_url": "/projects/prj-004",
+		"action": "updated",
+		"summary": "Project \"Rotterdam Terminal Switchgear Modernization\" milestone updated (25% complete).",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-12-04T10:23:00Z"
+	},
+	{
+		"id": "act-125",
+		"entity_type": "projects",
+		"entity_id": "prj-005",
+		"entity_url": "/projects/prj-005",
+		"action": "updated",
+		"summary": "Project \"Hamburg Crane Encoder & Redundancy Upgrade\" milestone updated (40% complete).",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-12-05T10:24:00Z"
+	},
+	{
+		"id": "act-126",
+		"entity_type": "projects",
+		"entity_id": "prj-006",
+		"entity_url": "/projects/prj-006",
+		"action": "updated",
+		"summary": "Project \"Oresund GMP Packaging & Vision Verification\" milestone updated (0% complete).",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-12-06T10:25:00Z"
+	},
+	{
+		"id": "act-127",
+		"entity_type": "projects",
+		"entity_id": "prj-007",
+		"entity_url": "/projects/prj-007",
+		"action": "updated",
+		"summary": "Project \"Stuttgart Servo Assembly Line Safety Audit\" milestone updated (100% complete).",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-12-07T10:26:00Z"
+	},
+	{
+		"id": "act-128",
+		"entity_type": "projects",
+		"entity_id": "prj-008",
+		"entity_url": "/projects/prj-008",
+		"action": "updated",
+		"summary": "Project \"Vistula Legacy Wrapper Decommissioning\" milestone updated (29% complete).",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-12-08T10:27:00Z"
+	},
+	{
+		"id": "act-129",
+		"entity_type": "tasks",
+		"entity_id": "tsk-001",
+		"entity_url": "/projects/prj-001",
+		"action": "status_changed",
+		"summary": "Task \"Site electrical & mechanical survey (PRJ-001)\" marked as Completed.",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-12-01T15:10:00Z"
+	},
+	{
+		"id": "act-130",
+		"entity_type": "tasks",
+		"entity_id": "tsk-002",
+		"entity_url": "/projects/prj-001",
+		"action": "status_changed",
+		"summary": "Task \"Control schematic & BOM sign-off (PRJ-001)\" marked as Completed.",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-12-02T15:11:00Z"
+	},
+	{
+		"id": "act-131",
+		"entity_type": "tasks",
+		"entity_id": "tsk-003",
+		"entity_url": "/projects/prj-001",
+		"action": "status_changed",
+		"summary": "Task \"Hardware procurement & staging (PRJ-001)\" marked as Completed.",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-12-03T15:12:00Z"
+	},
+	{
+		"id": "act-132",
+		"entity_type": "tasks",
+		"entity_id": "tsk-004",
+		"entity_url": "/projects/prj-001",
+		"action": "status_changed",
+		"summary": "Task \"PLC & fieldbus firmware configuration (PRJ-001)\" marked as Completed.",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-12-04T15:13:00Z"
+	},
+	{
+		"id": "act-133",
+		"entity_type": "tasks",
+		"entity_id": "tsk-005",
+		"entity_url": "/projects/prj-001",
+		"action": "status_changed",
+		"summary": "Task \"Factory acceptance test (FAT) (PRJ-001)\" marked as Completed.",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-12-05T15:14:00Z"
+	},
+	{
+		"id": "act-134",
+		"entity_type": "tasks",
+		"entity_id": "tsk-006",
+		"entity_url": "/projects/prj-001",
+		"action": "status_changed",
+		"summary": "Task \"On-site installation & cabling (PRJ-001)\" marked as Completed.",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-12-06T15:15:00Z"
+	},
+	{
+		"id": "act-135",
+		"entity_type": "tasks",
+		"entity_id": "tsk-007",
+		"entity_url": "/projects/prj-001",
+		"action": "status_changed",
+		"summary": "Task \"Safety interlock & sensor calibration (PRJ-001)\" marked as In Progress.",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-12-07T15:16:00Z"
+	},
+	{
+		"id": "act-136",
+		"entity_type": "tasks",
+		"entity_id": "tsk-008",
+		"entity_url": "/projects/prj-001",
+		"action": "status_changed",
+		"summary": "Task \"Site acceptance test (SAT) & handover (PRJ-001)\" marked as Todo.",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-12-08T15:17:00Z"
+	},
+	{
+		"id": "act-137",
+		"entity_type": "tasks",
+		"entity_id": "tsk-009",
+		"entity_url": "/projects/prj-002",
+		"action": "status_changed",
+		"summary": "Task \"Site electrical & mechanical survey (PRJ-002)\" marked as Completed.",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-12-09T15:18:00Z"
+	},
+	{
+		"id": "act-138",
+		"entity_type": "tasks",
+		"entity_id": "tsk-010",
+		"entity_url": "/projects/prj-002",
+		"action": "status_changed",
+		"summary": "Task \"Control schematic & BOM sign-off (PRJ-002)\" marked as Completed.",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-12-10T15:19:00Z"
+	},
+	{
+		"id": "act-139",
+		"entity_type": "tasks",
+		"entity_id": "tsk-011",
+		"entity_url": "/projects/prj-002",
+		"action": "status_changed",
+		"summary": "Task \"Hardware procurement & staging (PRJ-002)\" marked as Completed.",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-12-11T15:20:00Z"
+	},
+	{
+		"id": "act-140",
+		"entity_type": "tasks",
+		"entity_id": "tsk-012",
+		"entity_url": "/projects/prj-002",
+		"action": "status_changed",
+		"summary": "Task \"PLC & fieldbus firmware configuration (PRJ-002)\" marked as In Progress.",
+		"actor_employee_id": "emp-009",
+		"created_at": "2026-12-12T15:21:00Z"
+	},
+	{
+		"id": "act-141",
+		"entity_type": "tasks",
+		"entity_id": "tsk-013",
+		"entity_url": "/projects/prj-002",
+		"action": "status_changed",
+		"summary": "Task \"Factory acceptance test (FAT) (PRJ-002)\" marked as Todo.",
+		"actor_employee_id": "emp-010",
+		"created_at": "2026-12-13T15:22:00Z"
+	},
+	{
+		"id": "act-142",
+		"entity_type": "tasks",
+		"entity_id": "tsk-014",
+		"entity_url": "/projects/prj-002",
+		"action": "status_changed",
+		"summary": "Task \"On-site installation & cabling (PRJ-002)\" marked as Review.",
+		"actor_employee_id": "emp-011",
+		"created_at": "2026-12-01T15:23:00Z"
+	},
+	{
+		"id": "act-143",
+		"entity_type": "tasks",
+		"entity_id": "tsk-015",
+		"entity_url": "/projects/prj-002",
+		"action": "status_changed",
+		"summary": "Task \"Safety interlock & sensor calibration (PRJ-002)\" marked as In Progress.",
+		"actor_employee_id": "emp-001",
+		"created_at": "2026-12-02T15:24:00Z"
+	},
+	{
+		"id": "act-144",
+		"entity_type": "tasks",
+		"entity_id": "tsk-016",
+		"entity_url": "/projects/prj-002",
+		"action": "status_changed",
+		"summary": "Task \"Site acceptance test (SAT) & handover (PRJ-002)\" marked as Todo.",
+		"actor_employee_id": "emp-002",
+		"created_at": "2026-12-03T15:25:00Z"
+	},
+	{
+		"id": "act-145",
+		"entity_type": "employees",
+		"entity_id": "emp-001",
+		"entity_url": "/employees/emp-001",
+		"action": "updated",
+		"summary": "Updated operational roster profile for Elena Kostova (Executive).",
+		"actor_employee_id": "emp-003",
+		"created_at": "2026-12-14T16:10:00Z"
+	},
+	{
+		"id": "act-146",
+		"entity_type": "employees",
+		"entity_id": "emp-002",
+		"entity_url": "/employees/emp-002",
+		"action": "updated",
+		"summary": "Updated operational roster profile for Martin Weber (Operations).",
+		"actor_employee_id": "emp-004",
+		"created_at": "2026-12-14T16:15:00Z"
+	},
+	{
+		"id": "act-147",
+		"entity_type": "employees",
+		"entity_id": "emp-003",
+		"entity_url": "/employees/emp-003",
+		"action": "updated",
+		"summary": "Updated operational roster profile for Ana Novak (Engineering).",
+		"actor_employee_id": "emp-005",
+		"created_at": "2026-12-14T16:20:00Z"
+	},
+	{
+		"id": "act-148",
+		"entity_type": "employees",
+		"entity_id": "emp-004",
+		"entity_url": "/employees/emp-004",
+		"action": "updated",
+		"summary": "Updated operational roster profile for Daniel Richter (Engineering).",
+		"actor_employee_id": "emp-006",
+		"created_at": "2026-12-14T16:25:00Z"
+	},
+	{
+		"id": "act-149",
+		"entity_type": "employees",
+		"entity_id": "emp-005",
+		"entity_url": "/employees/emp-005",
+		"action": "updated",
+		"summary": "Updated operational roster profile for Klara Horvat (Sales & Accounts).",
+		"actor_employee_id": "emp-007",
+		"created_at": "2026-12-14T16:30:00Z"
+	},
+	{
+		"id": "act-150",
+		"entity_type": "employees",
+		"entity_id": "emp-006",
+		"entity_url": "/employees/emp-006",
+		"action": "updated",
+		"summary": "Updated operational roster profile for Viktor Stojanov (Logistics).",
+		"actor_employee_id": "emp-008",
+		"created_at": "2026-12-14T16:35:00Z"
+	}
+]

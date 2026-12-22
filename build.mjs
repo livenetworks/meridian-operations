@@ -5,8 +5,11 @@ import * as sass from 'sass-embedded';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, 'dist');
+const PUBLIC_DIR = path.join(__dirname, 'public');
 const SCSS_ENTRY = path.join(__dirname, 'scss', 'main.scss');
 const CSS_OUT = path.join(DIST_DIR, 'app.css');
+const STATIC_RUNTIME_ASSETS = ['index.html', 'assets', 'coordinators', 'data', 'models', 'partials'];
+const PUBLIC_DIST_ASSETS = ['ashlar.css', 'ashlar.iife.js', 'app.css'];
 
 function resolveAshlarDir() {
 	const pkgDir = path.join(__dirname, 'node_modules', '@livenetworks', 'ashlar');
@@ -38,7 +41,26 @@ function build() {
 	});
 
 	fs.writeFileSync(CSS_OUT, result.css);
-	console.log(`[meridian-operations] built in ${Date.now() - t0}ms -> ${path.relative(process.cwd(), CSS_OUT)}`);
+	syncPublicDir();
+	console.log(`[meridian-operations] built in ${Date.now() - t0}ms -> ${path.relative(process.cwd(), CSS_OUT)} + ${path.relative(process.cwd(), PUBLIC_DIR)}/`);
+}
+
+function syncPublicDir() {
+	fs.rmSync(PUBLIC_DIR, { recursive: true, force: true });
+	fs.mkdirSync(path.join(PUBLIC_DIR, 'dist'), { recursive: true });
+
+	for (const entry of STATIC_RUNTIME_ASSETS) {
+		const src = path.join(__dirname, entry);
+		if (fs.existsSync(src)) {
+			fs.cpSync(src, path.join(PUBLIC_DIR, entry), { recursive: true });
+		}
+	}
+	for (const file of PUBLIC_DIST_ASSETS) {
+		const src = path.join(DIST_DIR, file);
+		if (fs.existsSync(src)) {
+			fs.copyFileSync(src, path.join(PUBLIC_DIR, 'dist', file));
+		}
+	}
 }
 
 build();

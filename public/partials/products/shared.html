@@ -1,0 +1,164 @@
+<dialog class="ashlar-modal" id="product-modal" data-ashlar-modal data-ashlar-modal-mode="new" aria-labelledby="product-modal-title">
+	<form method="post" id="product-form" data-ashlar-form="product-form" action="/products" data-ashlar-form-action-edit="/products/:id" data-ashlar-data-coordinator-scope="products" data-ashlar-autosave="meridian-product-form">
+		<input type="hidden" name="id" data-ashlar-autosave-exclude>
+		<input type="hidden" name="_method" data-ashlar-autosave-exclude>
+		<header>
+			<hgroup>
+				<h3 id="product-modal-title">
+					<span data-ashlar-modal-when="new">New Product</span>
+					<span data-ashlar-modal-when="edit">Edit Product</span>
+				</h3>
+				<p>Catalog specification, pricing and stock thresholds</p>
+			</hgroup>
+			<button type="button" data-ashlar-modal-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+		</header>
+		<main id="product-form-fields">
+			<div class="form-element">
+				<label for="product-name">Product name</label>
+				<input id="product-name" name="name" type="text" required data-ashlar-validate autofocus>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Product name is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="product-sku">SKU</label>
+				<input id="product-sku" name="sku" type="text" required autocorrect="off" autocapitalize="characters" spellcheck="false" data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">SKU is required.</li>
+					<li class="hidden" data-ashlar-validate-error="sku_taken">A product with this SKU already exists.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="product-category-id">Category</label>
+				<select id="product-category-id" name="category_id" required data-ashlar-options="product_categories" data-ashlar-validate>
+					<option value="">Select category…</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select a product category.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="product-status">Status</label>
+				<select id="product-status" name="status">
+					<option>Active</option>
+					<option>Inactive</option>
+					<option>Discontinued</option>
+				</select>
+			</div>
+			<div class="form-element">
+				<label for="product-sale-price">Sale price</label>
+				<input id="product-sale-price" name="sale_price" type="number" value="0" min="0" step="0.01" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Sale price is required.</li>
+					<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Sale price cannot be negative.</li>
+					<li class="hidden" data-ashlar-validate-error="stepMismatch">Enter a value with up to two decimal places.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="product-cost-price">Cost price</label>
+				<input id="product-cost-price" name="cost_price" type="number" value="0" min="0" step="0.01" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Cost price is required.</li>
+					<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Cost price cannot be negative.</li>
+					<li class="hidden" data-ashlar-validate-error="stepMismatch">Enter a value with up to two decimal places.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="product-stock-qty">Stock quantity</label>
+				<input id="product-stock-qty" name="stock_qty" type="number" value="0" min="0" step="1" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Stock quantity is required.</li>
+					<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Stock quantity cannot be negative.</li>
+					<li class="hidden" data-ashlar-validate-error="stepMismatch">Enter a whole integer quantity.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="product-min-stock-qty">Minimum stock threshold</label>
+				<input id="product-min-stock-qty" name="min_stock_qty" type="number" value="0" min="0" step="1" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Minimum stock threshold is required.</li>
+					<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Minimum stock threshold cannot be negative.</li>
+					<li class="hidden" data-ashlar-validate-error="stepMismatch">Enter a whole integer quantity.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="product-description">Description</label>
+				<textarea id="product-description" name="description" rows="3" data-ashlar-autoresize></textarea>
+			</div>
+		</main>
+		<footer>
+			<button type="button" class="btn btn-ghost" data-ashlar-modal-close>Cancel</button>
+			<button type="submit" class="btn">Save Product</button>
+		</footer>
+	</form>
+</dialog>
+
+<dialog class="ashlar-modal" id="category-modal" data-ashlar-modal data-ashlar-modal-mode="new" aria-labelledby="category-modal-title">
+	<form method="post" id="category-form" data-ashlar-form="category-form" action="/product_categories" data-ashlar-form-action-edit="/product_categories/:id" data-ashlar-data-coordinator-scope="product_categories" data-ashlar-autosave="meridian-category-form">
+		<input type="hidden" name="id" data-ashlar-autosave-exclude>
+		<input type="hidden" name="_method" data-ashlar-autosave-exclude>
+		<header>
+			<hgroup>
+				<h3 id="category-modal-title">
+					<span data-ashlar-modal-when="new">New Category</span>
+					<span data-ashlar-modal-when="edit">Edit Category</span>
+				</h3>
+				<p>Catalog classification and code</p>
+			</hgroup>
+			<button type="button" data-ashlar-modal-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+		</header>
+		<main id="category-form-fields">
+			<div class="form-element">
+				<label for="category-name">Category name</label>
+				<input id="category-name" name="name" type="text" required data-ashlar-validate autofocus>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Category name is required.</li>
+					<li class="hidden" data-ashlar-validate-error="name_taken">A category with this name already exists.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="category-code">Category code</label>
+				<input id="category-code" name="code" type="text" required maxlength="8" autocorrect="off" autocapitalize="characters" spellcheck="false" data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Category code is required.</li>
+					<li class="hidden" data-ashlar-validate-error="code_taken">A category with this code already exists.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="category-description">Description</label>
+				<textarea id="category-description" name="description" rows="3" data-ashlar-autoresize></textarea>
+			</div>
+		</main>
+		<footer>
+			<button type="button" class="btn btn-ghost" data-ashlar-modal-close>Cancel</button>
+			<button type="submit" class="btn">Save Category</button>
+		</footer>
+	</form>
+</dialog>
+
+<ul hidden id="product-dict">
+	<li data-meridian-dict="product-created-title">Product created</li>
+	<li data-meridian-dict="product-created-message">The product has been added to the catalog.</li>
+	<li data-meridian-dict="product-updated-title">Product updated</li>
+	<li data-meridian-dict="product-updated-message">Product changes have been saved.</li>
+	<li data-meridian-dict="product-deleted-title">Product deleted</li>
+	<li data-meridian-dict="product-deleted-message">The product has been removed from the catalog.</li>
+	<li data-meridian-dict="product-blocked-title">Product deletion restricted</li>
+	<li data-meridian-dict="product-blocked-message">This product is referenced by existing order items and cannot be deleted.</li>
+	<li data-meridian-dict="product-missing-title">Product not found</li>
+	<li data-meridian-dict="product-missing-message">The requested product is unavailable.</li>
+	<li data-meridian-dict="product-error-title">Product operation failed</li>
+	<li data-meridian-dict="product-error-message">The product operation could not be completed. Please try again.</li>
+	<li data-meridian-dict="category-created-title">Category created</li>
+	<li data-meridian-dict="category-created-message">The product category has been added.</li>
+	<li data-meridian-dict="category-updated-title">Category updated</li>
+	<li data-meridian-dict="category-updated-message">Category changes have been saved.</li>
+	<li data-meridian-dict="category-deleted-title">Category deleted</li>
+	<li data-meridian-dict="category-deleted-message">The product category has been removed.</li>
+	<li data-meridian-dict="category-blocked-title">Category deletion restricted</li>
+	<li data-meridian-dict="category-blocked-message">This category contains products and cannot be deleted.</li>
+	<li data-meridian-dict="category-missing-title">Category not found</li>
+	<li data-meridian-dict="category-missing-message">The requested product category is unavailable.</li>
+	<li data-meridian-dict="category-error-title">Category operation failed</li>
+	<li data-meridian-dict="category-error-message">The category operation could not be completed. Please try again.</li>
+</ul>

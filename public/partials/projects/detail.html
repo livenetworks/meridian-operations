@@ -1,0 +1,39 @@
+<header class="page-header">
+	<nav aria-label="Breadcrumb">
+		<ol>
+			<li><a href="/">Dashboard</a></li>
+			<li><a href="/projects">Projects</a></li>
+			<li aria-current="page">Project Detail</li>
+		</ol>
+	</nav>
+	<hgroup>
+		<h1>Project Workspace</h1>
+		<p>Dynamic route <code>/projects/:id</code> shell — tasks, assignees, and computed progress.</p>
+	</hgroup>
+	<a href="/projects" class="btn btn-ghost">Back to Projects</a>
+</header>
+
+<section class="section-card">
+	<main>
+		<section id="project-tabs" data-ashlar-tabs data-ashlar-tabs-default="tasks">
+			<nav aria-label="Project workspace sections">
+				<a href="#project-tabs:tasks" data-ashlar-tab>Tasks</a>
+				<a href="#project-tabs:team" data-ashlar-tab>Assigned Team</a>
+				<a href="#project-tabs:overview" data-ashlar-tab>Overview</a>
+				<a href="#project-tabs:activity" data-ashlar-tab>Activity</a>
+			</nav>
+			<section data-ashlar-panel="tasks">
+				<p>Project tasks table and task CRUD modal will render here in Phase 8.</p>
+			</section>
+			<section data-ashlar-panel="team" class="hidden">
+				<p>Assigned team members and workload shell (Phase 8).</p>
+			</section>
+			<section data-ashlar-panel="overview" class="hidden">
+				<p>Project budget, deadlines, and client summary shell (Phase 8).</p>
+			</section>
+			<section data-ashlar-panel="activity" class="hidden">
+				<p>Project activity log shell (Phase 8).</p>
+			</section>
+		</section>
+	</main>
+</section>
