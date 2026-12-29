@@ -14,7 +14,8 @@
  *    and single / bulk delete requests before they reach the native coordinator or store.
  * 4. Emits `ashlar-data-store:synced` for presenter refreshes and relational delete rejections
  *    (`meridian-customers:delete-rejected`, `meridian-product-categories:delete-rejected`,
- *    `meridian-products:delete-rejected`) when dependent records would be orphaned or indexes are not loaded.
+ *    `meridian-products:delete-rejected`, `meridian-orders:delete-rejected`) when dependent records
+ *    would be orphaned or indexes are not loaded.
  *    Exposes read-only CQS query helpers `records(entity)` and `isLoaded(entity)`.
  * 5. Strict boundaries: Performs no IndexedDB writes, knows nothing about rollup formulas, modals, or toasts.
  *    Zero `document.*` selectors/listeners, zero hardcoded UI text in JS.
@@ -33,7 +34,7 @@ import { computeStockState, computeProductMargin } from '../models/catalog-model
 	const DOM_SELECTOR = 'data-meridian-relations';
 	const DOM_ATTRIBUTE = 'meridianRelations';
 
-	const LOOKUP_STORES = ['customers', 'product_categories', 'products', 'orders', 'order_items', 'employees', 'projects'];
+	const LOOKUP_STORES = ['customers', 'product_categories', 'products', 'orders', 'order_items', 'payments', 'employees', 'projects'];
 
 	const DEPENDENTS = {
 		customers: ['orders', 'order_items', 'payments', 'projects'],
@@ -56,6 +57,10 @@ import { computeStockState, computeProductMargin } from '../models/catalog-model
 		products: {
 			deps: [['order_items', 'product_id']],
 			event: 'meridian-products:delete-rejected'
+		},
+		orders: {
+			deps: [['payments', 'order_id']],
+			event: 'meridian-orders:delete-rejected'
 		}
 	};
 
@@ -186,11 +191,25 @@ import { computeStockState, computeProductMargin } from '../models/catalog-model
 			}
 			if (entity === 'orders') return {
 				customer_name: (r) => idx.customers.get(r.customer_id)?.company_name || '',
-				customer_status: (r) => idx.customers.get(r.customer_id)?.status || ''
+				customer_status: (r) => idx.customers.get(r.customer_id)?.status || '',
+				customer_status_tone: (r) => ({ Active: 'success', Inactive: 'neutral', Suspended: 'warning' })[idx.customers.get(r.customer_id)?.status] || 'neutral',
+				status_tone: (r) => ({ Draft: 'neutral', Pending: 'warning', Approved: 'info', Processing: 'info', Completed: 'success', Cancelled: 'error' })[r.status] || 'neutral',
+				payment_status_tone: (r) => ({ Paid: 'success', Partial: 'warning', Unpaid: 'error' })[r.payment_status] || 'neutral',
+				can_approve: (r) => r.status === 'Draft' || r.status === 'Pending',
+				can_process: (r) => r.status === 'Approved',
+				can_complete: (r) => r.status === 'Approved' || r.status === 'Processing',
+				can_cancel: (r) => r.status !== 'Cancelled' && r.status !== 'Completed',
+				can_record_payment: (r) => r.status !== 'Cancelled' && Number(r.outstanding_amount) > 0,
+				payment_option_label: (r) => {
+					const cust = idx.customers.get(r.customer_id)?.company_name || r.customer_id || '';
+					const out = Number(r.outstanding_amount || 0).toFixed(2);
+					return `${r.order_number} — ${cust} (${r.status}, ${out})`;
+				}
 			};
 			if (entity === 'order_items') return {
 				order_number: (r) => idx.orders.get(r.order_id)?.order_number || '',
 				order_status: (r) => idx.orders.get(r.order_id)?.status || '',
+				order_status_tone: (r) => ({ Draft: 'neutral', Pending: 'warning', Approved: 'info', Processing: 'info', Completed: 'success', Cancelled: 'error' })[idx.orders.get(r.order_id)?.status] || 'neutral',
 				order_created_at: (r) => idx.orders.get(r.order_id)?.created_at || '',
 				order_customer_id: (r) => idx.orders.get(r.order_id)?.customer_id || '',
 				order_customer_name: (r) => {
@@ -198,11 +217,26 @@ import { computeStockState, computeProductMargin } from '../models/catalog-model
 					return ord ? (idx.customers.get(ord.customer_id)?.company_name || '') : '';
 				},
 				product_name: (r) => idx.products.get(r.product_id)?.name || '',
-				product_sku: (r) => idx.products.get(r.product_id)?.sku || ''
+				product_sku: (r) => idx.products.get(r.product_id)?.sku || '',
+				product_status: (r) => idx.products.get(r.product_id)?.status || '',
+				product_status_tone: (r) => ({ Active: 'success', Inactive: 'neutral', Discontinued: 'error' })[idx.products.get(r.product_id)?.status] || 'neutral'
 			};
 			if (entity === 'payments') return {
 				customer_name: (r) => idx.customers.get(r.customer_id)?.company_name || '',
-				order_number: (r) => idx.orders.get(r.order_id)?.order_number || ''
+				customer_status: (r) => idx.customers.get(r.customer_id)?.status || '',
+				customer_status_tone: (r) => ({ Active: 'success', Inactive: 'neutral', Suspended: 'warning' })[idx.customers.get(r.customer_id)?.status] || 'neutral',
+				order_number: (r) => idx.orders.get(r.order_id)?.order_number || '',
+				order_status: (r) => idx.orders.get(r.order_id)?.status || '',
+				order_status_tone: (r) => ({ Draft: 'neutral', Pending: 'warning', Approved: 'info', Processing: 'info', Completed: 'success', Cancelled: 'error' })[idx.orders.get(r.order_id)?.status] || 'neutral',
+				order_payment_status: (r) => idx.orders.get(r.order_id)?.payment_status || '',
+				order_payment_status_tone: (r) => ({ Paid: 'success', Partial: 'warning', Unpaid: 'error' })[idx.orders.get(r.order_id)?.payment_status] || 'neutral',
+				order_total: (r) => idx.orders.get(r.order_id)?.total ?? 0,
+				order_paid_amount: (r) => idx.orders.get(r.order_id)?.paid_amount ?? 0,
+				order_outstanding_amount: (r) => idx.orders.get(r.order_id)?.outstanding_amount ?? 0,
+				order_refunded_amount: (r) => idx.orders.get(r.order_id)?.refunded_amount ?? 0,
+				status_tone: (r) => ({ Completed: 'success', Pending: 'warning', Failed: 'error', Refunded: 'neutral' })[r.status] || 'neutral',
+				can_mark_completed: (r) => r.status !== 'Completed' && idx.orders.get(r.order_id)?.status !== 'Cancelled',
+				can_mark_refunded: (r) => r.status === 'Completed'
 			};
 			if (entity === 'employees') return {
 				manager_name: (r) => (r.manager_id ? (idx.employees.get(r.manager_id)?.full_name || '') : '')

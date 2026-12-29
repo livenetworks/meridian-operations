@@ -7,25 +7,175 @@
 	</nav>
 	<hgroup>
 		<h1>Orders</h1>
-		<p>Sales orders, line items, approvals, and payment balances (UI module scheduled in Phase 5).</p>
+		<p>Manage B2B sales orders, line items, approvals and payment balances.</p>
 	</hgroup>
-	<menu>
-		<li><a href="/orders/ord-001" class="btn btn-ghost">Sample Order Detail</a></li>
-		<li><a href="/orders/new" class="btn">New Order</a></li>
-	</menu>
+	<a href="/orders/new" class="btn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg> New Order</a>
 </header>
 
-<section class="section-card">
-	<header>
-		<h2>Orders Module Shell</h2>
-		<span class="badge neutral">Phase 5 Target</span>
-	</header>
-	<main>
-		<div data-ashlar-empty-state="no-data">
-			<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-shopping-cart"></use></svg>
-			<h3>Orders Ledger Shell Ready</h3>
-			<p>Order list, status workflow, and multi-line repeater forms will be connected in Phase 5.</p>
-			<a href="/orders/new" class="btn">Test /orders/new Route</a>
-		</div>
-	</main>
+<section class="section-card" id="orders-directory" data-ashlar-table-coordinator data-meridian-orders-directory>
+	<div id="orders-table" data-ashlar-table="orders" data-ashlar-table-source="orders">
+		<header class="ashlar-table__toolbar">
+			<search aria-label="Search orders">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+				<input id="order-search" type="search" placeholder="Search order number or customer…" aria-label="Search orders" data-ashlar-search-for="orders">
+				<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="orders"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+			</search>
+			<button type="button" class="btn btn-outline" data-ashlar-popover-for="order-status-popover">Status <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+			<div id="order-status-popover" data-ashlar-popover>
+				<ul id="order-status-filter" data-ashlar-filter="orders" data-ashlar-hash="orders-status">
+					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
+					<li><label><input type="checkbox" value="Draft" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label></li>
+					<li><label><input type="checkbox" value="Pending" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending"> Pending</label></li>
+					<li><label><input type="checkbox" value="Approved" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved"> Approved</label></li>
+					<li><label><input type="checkbox" value="Processing" data-ashlar-filter-key="status" data-ashlar-filter-value="Processing"> Processing</label></li>
+					<li><label><input type="checkbox" value="Completed" data-ashlar-filter-key="status" data-ashlar-filter-value="Completed"> Completed</label></li>
+					<li><label><input type="checkbox" value="Cancelled" data-ashlar-filter-key="status" data-ashlar-filter-value="Cancelled"> Cancelled</label></li>
+				</ul>
+			</div>
+			<button type="button" class="btn btn-outline" data-ashlar-popover-for="order-payment-popover">Payment <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+			<div id="order-payment-popover" data-ashlar-popover>
+				<ul id="order-payment-filter" data-ashlar-filter="orders" data-ashlar-hash="orders-payment">
+					<li><label><input type="checkbox" data-ashlar-filter-key="payment_status" data-ashlar-filter-reset checked> All payment statuses</label></li>
+					<li><label><input type="checkbox" value="Unpaid" data-ashlar-filter-key="payment_status" data-ashlar-filter-value="Unpaid"> Unpaid</label></li>
+					<li><label><input type="checkbox" value="Partial" data-ashlar-filter-key="payment_status" data-ashlar-filter-value="Partial"> Partial</label></li>
+					<li><label><input type="checkbox" value="Paid" data-ashlar-filter-key="payment_status" data-ashlar-filter-value="Paid"> Paid</label></li>
+				</ul>
+			</div>
+			<button type="button" class="btn btn-outline" data-ashlar-popover-for="order-customer-popover">Customer <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+			<div id="order-customer-popover" data-ashlar-popover>
+				<ul id="order-customer-filter" data-ashlar-filter="orders" data-ashlar-hash="orders-customer">
+					<li><label><input type="checkbox" data-ashlar-filter-key="customer_id" data-ashlar-filter-reset checked> All customers</label></li>
+				</ul>
+			</div>
+			<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+		</header>
+		<table aria-label="Sales orders">
+			<thead>
+				<tr>
+					<th scope="col">
+						<span>Order</span>
+						<ul data-ashlar-sort="orders" data-ashlar-sort-field="order_number" data-ashlar-sort-state="none" data-ashlar-hash="orders-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Order ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Order descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Order sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">Customer</th>
+					<th scope="col">
+						<span>Created</span>
+						<ul data-ashlar-sort="orders" data-ashlar-sort-field="created_at" data-ashlar-sort-state="none" data-ashlar-hash="orders-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Created ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Created descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Created sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Delivery</span>
+						<ul data-ashlar-sort="orders" data-ashlar-sort-field="expected_delivery_at" data-ashlar-sort-state="none" data-ashlar-hash="orders-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Delivery ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Delivery descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Delivery sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Items</span>
+						<ul data-ashlar-sort="orders" data-ashlar-sort-field="items_count" data-ashlar-sort-state="none" data-ashlar-hash="orders-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Items ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Items descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Items sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Status</span>
+						<ul data-ashlar-sort="orders" data-ashlar-sort-field="status" data-ashlar-sort-state="none" data-ashlar-hash="orders-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Status ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Status descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Status sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Total</span>
+						<ul data-ashlar-sort="orders" data-ashlar-sort-field="total" data-ashlar-sort-state="none" data-ashlar-hash="orders-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Total ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Total descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Total sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Paid</span>
+						<ul data-ashlar-sort="orders" data-ashlar-sort-field="paid_amount" data-ashlar-sort-state="none" data-ashlar-hash="orders-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Paid ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Paid descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Paid sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Outstanding</span>
+						<ul data-ashlar-sort="orders" data-ashlar-sort-field="outstanding_amount" data-ashlar-sort-state="none" data-ashlar-hash="orders-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Outstanding ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Outstanding descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Outstanding sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Payment</span>
+						<ul data-ashlar-sort="orders" data-ashlar-sort-field="payment_status" data-ashlar-sort-state="none" data-ashlar-hash="orders-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Payment ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Payment descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Payment sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">Actions</th>
+				</tr>
+			</thead>
+			<tbody data-ashlar-table-body></tbody>
+		</table>
+		<footer class="ashlar-table__footer">
+			<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+			<span><strong data-ashlar-table-total data-ashlar-number></strong> orders</span>
+		</footer>
+		<template data-ashlar-template="orders-row">
+			<tr data-ashlar-table-row>
+				<td><a href="/orders/{{id}}"><strong>{{order_number}}</strong></a></td>
+				<td data-ashlar-label="Customer"><a href="/customers/{{customer_id}}">{{customer_name}}</a><br><small><span class="badge {{customer_status_tone}}">{{customer_status}}</span></small></td>
+				<td data-ashlar-label="Created"><time data-ashlar-date datetime="{{created_at}}"></time></td>
+				<td data-ashlar-label="Delivery"><time data-ashlar-date datetime="{{expected_delivery_at}}"></time></td>
+				<td data-ashlar-label="Items"><data value="{{items_count}}" data-ashlar-number data-ashlar-value="{{items_count}}"></data></td>
+				<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+				<td data-ashlar-label="Total"><data value="{{total}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total}}"></data></td>
+				<td data-ashlar-label="Paid"><data value="{{paid_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{paid_amount}}"></data></td>
+				<td data-ashlar-label="Outstanding"><data value="{{outstanding_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{outstanding_amount}}"></data></td>
+				<td data-ashlar-label="Payment"><span class="badge {{payment_status_tone}}">{{payment_status}}</span></td>
+				<td>
+					<menu>
+						<li><a href="/orders/{{id}}/edit" class="btn btn-ghost">Edit</a></li>
+						<li>
+							<button type="button" class="btn btn-ghost error" data-ashlar-table-row-action="delete" data-ashlar-confirm>
+								<span data-ashlar-confirm-idle>Delete</span><span data-ashlar-confirm-active hidden>Confirm?</span>
+							</button>
+						</li>
+					</menu>
+				</td>
+			</tr>
+		</template>
+		<template data-ashlar-template="orders-empty">
+			<div data-ashlar-empty-state="no-data">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-shopping-cart"></use></svg>
+				<h3>No orders yet</h3>
+				<p>Create a sales order to start tracking line items, approvals and payments.</p>
+				<a href="/orders/new" class="btn">New Order</a>
+			</div>
+		</template>
+		<template data-ashlar-template="orders-empty-filtered">
+			<div data-ashlar-empty-state="no-results">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+				<h3>No matching orders</h3>
+				<p>Adjust your search or filters.</p>
+				<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+			</div>
+		</template>
+		<template data-ashlar-template="order-customer-option">
+			<li><label><input type="checkbox" data-ashlar-filter-key="customer_id" data-ashlar-attr="data-ashlar-filter-value:id"> <span data-ashlar-field="company_name"></span></label></li>
+		</template>
+	</div>
 </section>

@@ -1,38 +1,248 @@
-<header class="page-header">
-	<nav aria-label="Breadcrumb">
-		<ol>
-			<li><a href="/">Dashboard</a></li>
-			<li><a href="/orders">Orders</a></li>
-			<li aria-current="page">Order Detail</li>
-		</ol>
-	</nav>
-	<hgroup>
-		<h1>Order Summary</h1>
-		<p>Dynamic route <code>/orders/:id</code> shell — line items, taxes, and linked payments.</p>
-	</hgroup>
-	<menu>
-		<li><a href="/orders" class="btn btn-ghost">Back to Orders</a></li>
-		<li><a href="/orders/ord-001/edit" class="btn">Edit Order</a></li>
-	</menu>
-</header>
+<section id="order-detail" data-ashlar-list="order-detail" data-ashlar-list-source="orders">
+	<div data-ashlar-list-body></div>
 
-<section class="section-card">
-	<main>
-		<section id="order-tabs" data-ashlar-tabs data-ashlar-tabs-default="items">
-			<nav aria-label="Order detail sections">
-				<a href="#order-tabs:items" data-ashlar-tab>Line Items</a>
-				<a href="#order-tabs:payments" data-ashlar-tab>Payments</a>
-				<a href="#order-tabs:activity" data-ashlar-tab>Activity</a>
-			</nav>
-			<section data-ashlar-panel="items">
-				<p>Order line items and historical unit prices shell (Phase 5).</p>
+	<template data-ashlar-template="order-detail-row">
+		<article data-ashlar-item>
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/orders">Orders</a></li>
+						<li aria-current="page">{{order_number}}</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>{{order_number}}</h1>
+					<p><span>{{id}}</span> &bull; <a href="/customers/{{customer_id}}">{{customer_name}}</a> <span class="badge {{status_tone}}">{{status}}</span> <span class="badge {{payment_status_tone}}">{{payment_status}}</span></p>
+				</hgroup>
+				<menu>
+					<li><a href="/orders" class="btn btn-ghost">Back to Orders</a></li>
+					<li data-ashlar-show="can_record_payment"><a href="/payments?order_id={{id}}#payment-modal" class="btn btn-outline">Record Payment</a></li>
+					<li data-ashlar-show="can_approve"><button type="button" class="btn" data-meridian-order-status="Approved">Approve Order</button></li>
+					<li data-ashlar-show="can_process"><button type="button" class="btn btn-outline" data-meridian-order-status="Processing">Mark Processing</button></li>
+					<li data-ashlar-show="can_complete"><button type="button" class="btn btn-outline" data-meridian-order-status="Completed">Mark Completed</button></li>
+					<li data-ashlar-show="can_cancel">
+						<button type="button" class="btn btn-ghost error" data-meridian-order-status="Cancelled" data-ashlar-confirm>
+							<span data-ashlar-confirm-idle>Cancel Order</span><span data-ashlar-confirm-active hidden>Confirm Cancel?</span>
+						</button>
+					</li>
+					<li><a href="/orders/{{id}}/edit" class="btn">Edit Order</a></li>
+				</menu>
+			</header>
+
+			<section id="order-kpis" aria-label="Order financial summary">
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Subtotal</p>
+					<data data-ashlar-stat-value value="{{subtotal}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{subtotal}}"></data>
+				</article>
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Tax (18%)</p>
+					<data data-ashlar-stat-value value="{{tax}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{tax}}"></data>
+				</article>
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Total</p>
+					<data data-ashlar-stat-value value="{{total}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total}}"></data>
+					<small data-ashlar-stat-trend><data value="{{items_count}}" data-ashlar-number data-ashlar-value="{{items_count}}"></data> line items</small>
+				</article>
+				<article data-ashlar-stat-card class="success">
+					<p data-ashlar-stat-label>Paid Amount</p>
+					<data data-ashlar-stat-value value="{{paid_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{paid_amount}}"></data>
+				</article>
+				<article data-ashlar-stat-card class="warning">
+					<p data-ashlar-stat-label>Outstanding Amount</p>
+					<data data-ashlar-stat-value value="{{outstanding_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{outstanding_amount}}"></data>
+				</article>
 			</section>
-			<section data-ashlar-panel="payments" class="hidden">
-				<p>Order linked payments shell (Phase 5).</p>
+
+			<section class="section-card">
+				<main>
+					<dl class="meta-grid">
+						<dt>Order number</dt>
+						<dd>{{order_number}}</dd>
+						<dt>Customer</dt>
+						<dd><a href="/customers/{{customer_id}}">{{customer_name}}</a> <span class="badge {{customer_status_tone}}">{{customer_status}}</span></dd>
+						<dt>Order status</dt>
+						<dd><span class="badge {{status_tone}}">{{status}}</span></dd>
+						<dt>Payment status</dt>
+						<dd><span class="badge {{payment_status_tone}}">{{payment_status}}</span></dd>
+						<dt>Created date</dt>
+						<dd><time data-ashlar-date="medium" datetime="{{created_at}}"></time></dd>
+						<dt>Expected delivery</dt>
+						<dd><time data-ashlar-date="medium" datetime="{{expected_delivery_at}}"></time></dd>
+						<dt>Refunded amount</dt>
+						<dd><data value="{{refunded_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{refunded_amount}}"></data></dd>
+						<dt>Notes</dt>
+						<dd>{{notes}}</dd>
+					</dl>
+
+					<section id="order-tabs" data-ashlar-tabs data-ashlar-tabs-default="items">
+						<nav aria-label="Order detail sections">
+							<a href="#order-tabs:items" data-ashlar-tab>Line Items</a>
+							<a href="#order-tabs:payments" data-ashlar-tab>Payments</a>
+							<a href="#order-tabs:activity" data-ashlar-tab>Activity</a>
+						</nav>
+						<section data-ashlar-panel="items">
+							<div id="order-line-items" data-ashlar-table="order-line-items" data-ashlar-table-source="order_items" data-meridian-order-related="order_id">
+								<table aria-label="Order line items">
+									<thead>
+										<tr>
+											<th>Product</th>
+											<th>SKU</th>
+											<th>Catalog Status</th>
+											<th>Quantity</th>
+											<th>Historical Unit Price</th>
+											<th>Discount</th>
+											<th>Line Total</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="order-line-items-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Product"><a href="/products/{{product_id}}"><strong>{{product_name}}</strong></a></td>
+										<td data-ashlar-label="SKU"><code>{{product_sku}}</code></td>
+										<td data-ashlar-label="Catalog Status"><span class="badge {{product_status_tone}}">{{product_status}}</span></td>
+										<td data-ashlar-label="Quantity"><data value="{{quantity}}" data-ashlar-number data-ashlar-value="{{quantity}}"></data></td>
+										<td data-ashlar-label="Historical Unit Price"><data value="{{unit_price}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{unit_price}}"></data></td>
+										<td data-ashlar-label="Discount"><data value="{{discount_pct}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{discount_pct}}"></data>%</td>
+										<td data-ashlar-label="Line Total"><data value="{{line_total}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{line_total}}"></data></td>
+									</tr>
+								</template>
+								<template data-ashlar-template="order-line-items-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No line items on this order</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="order-line-items-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No line items on this order</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+						<section data-ashlar-panel="payments" class="hidden">
+							<div id="order-payments" data-ashlar-table="order-payments" data-ashlar-table-source="payments" data-meridian-order-related="order_id">
+								<table aria-label="Order payments">
+									<thead>
+										<tr>
+											<th>Payment</th>
+											<th>Date</th>
+											<th>Amount</th>
+											<th>Method</th>
+											<th>Status</th>
+											<th>Reference</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="order-payments-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Payment"><a href="/payments/{{id}}">{{payment_number}}</a></td>
+										<td data-ashlar-label="Date"><time data-ashlar-date datetime="{{payment_date}}"></time></td>
+										<td data-ashlar-label="Amount"><data value="{{amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{amount}}"></data></td>
+										<td data-ashlar-label="Method">{{method}}</td>
+										<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+										<td data-ashlar-label="Reference">{{reference_number}}</td>
+									</tr>
+								</template>
+								<template data-ashlar-template="order-payments-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No payments recorded for this order</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="order-payments-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No payments recorded for this order</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+						<section data-ashlar-panel="activity" class="hidden">
+							<div id="order-activity" data-ashlar-table="order-activity" data-ashlar-table-source="activity_logs" data-meridian-order-related="entity_url">
+								<table aria-label="Order activity">
+									<thead>
+										<tr>
+											<th>Date</th>
+											<th>Action</th>
+											<th>Summary</th>
+											<th>Actor</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="order-activity-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Date"><time data-ashlar-date="medium datetime" datetime="{{created_at}}"></time></td>
+										<td data-ashlar-label="Action">{{action}}</td>
+										<td>{{summary}}</td>
+										<td data-ashlar-label="Actor">{{actor_name}}</td>
+									</tr>
+								</template>
+								<template data-ashlar-template="order-activity-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No recorded activity</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="order-activity-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No recorded activity</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+					</section>
+				</main>
 			</section>
-			<section data-ashlar-panel="activity" class="hidden">
-				<p>Order audit log shell (Phase 5).</p>
-			</section>
-		</section>
-	</main>
+		</article>
+	</template>
+
+	<template data-ashlar-template="order-detail-empty">
+		<div id="order-missing-view">
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/orders">Orders</a></li>
+						<li aria-current="page">Order detail</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>Order not found</h1>
+					<p>This order may have been deleted or the address may be incorrect.</p>
+				</hgroup>
+				<a href="/orders" class="btn btn-ghost">Back to Orders</a>
+			</header>
+			<div id="order-missing" data-ashlar-empty-state="no-data">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-shopping-cart"></use></svg>
+				<h3>Order not found</h3>
+				<p>This order may have been deleted or the address may be incorrect.</p>
+				<a href="/orders" class="btn">Return to orders</a>
+			</div>
+		</div>
+	</template>
+
+	<template data-ashlar-template="order-detail-empty-filtered">
+		<div id="order-missing-view">
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/orders">Orders</a></li>
+						<li aria-current="page">Order detail</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>Order not found</h1>
+					<p>This order may have been deleted or the address may be incorrect.</p>
+				</hgroup>
+				<a href="/orders" class="btn btn-ghost">Back to Orders</a>
+			</header>
+			<div id="order-missing" data-ashlar-empty-state="no-results">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-shopping-cart"></use></svg>
+				<h3>Order not found</h3>
+				<p>This order may have been deleted or the address may be incorrect.</p>
+				<a href="/orders" class="btn">Return to orders</a>
+			</div>
+		</div>
+	</template>
 </section>

@@ -10,8 +10,227 @@
 
 export const VAT_RATE = 0.18;
 
+export const ORDER_STATUSES = Object.freeze(['Draft', 'Pending', 'Approved', 'Processing', 'Completed', 'Cancelled']);
+export const APPROVAL_ORDER_STATUSES = Object.freeze(['Approved', 'Processing', 'Completed']);
+export const PAYMENT_METHODS = Object.freeze(['Bank Transfer', 'Cash', 'Card']);
+export const PAYMENT_STATUSES = Object.freeze(['Pending', 'Completed', 'Failed', 'Refunded']);
+
 function isTempId(id) {
 	return String(id || '').startsWith('_temp_');
+}
+
+export function normalizePaymentNumber(value) {
+	return String(value ?? '').trim().toLowerCase();
+}
+
+export function hasDuplicatePaymentNumber(payments = [], paymentNumber = '', excludeId = '') {
+	const needle = normalizePaymentNumber(paymentNumber);
+	if (!needle) return false;
+	return payments.some((rec) => {
+		if (!rec || rec.id == null || isTempId(rec.id)) return false;
+		if (excludeId && rec.id === excludeId) return false;
+		return normalizePaymentNumber(rec.payment_number) === needle;
+	});
+}
+
+export function suggestNextPaymentNumber(payments = [], year = 2026) {
+	let max = 0;
+	for (const rec of (payments || [])) {
+		if (!rec || rec.id == null || isTempId(rec.id)) continue;
+		const numMatch = String(rec.payment_number ?? '').trim().match(/^PAY-\d{4}-(\d+)$/i);
+		if (numMatch) max = Math.max(max, parseInt(numMatch[1], 10));
+		const idMatch = String(rec.id).trim().match(/^pay-(\d+)$/i);
+		if (idMatch) max = Math.max(max, parseInt(idMatch[1], 10));
+	}
+	return 'PAY-' + year + '-' + String(max + 1).padStart(4, '0');
+}
+
+export function computeOrderAvailableToPay(order, orderPayments = [], excludePaymentId = '') {
+	if (!order || order.status === 'Cancelled') return 0;
+	const otherCompletedSum = (orderPayments || []).reduce((sum, p) => {
+		if (!p || p.id == null || isTempId(p.id)) return sum;
+		if (excludePaymentId && p.id === excludePaymentId) return sum;
+		if (p.order_id !== order.id || p.status !== 'Completed') return sum;
+		return sum + Math.max(0, Number(p.amount) || 0);
+	}, 0);
+	return round2(Math.max(0, round2(order.total) - otherCompletedSum));
+}
+
+export function validatePaymentRules({ order, existingPayment = null, orderPayments = [], amount, status } = {}) {
+	if (!order) {
+		return { ok: false, error: 'order_required', availableToPay: 0, customerId: '' };
+	}
+	const availableToPay = computeOrderAvailableToPay(order, orderPayments, existingPayment?.id || '');
+	const customerId = order.customer_id || '';
+
+	const amtEmpty = amount === '' || amount == null || (typeof amount === 'string' && amount.trim() === '');
+	const amtNum = amtEmpty ? NaN : Number(amount);
+	const amt = round2(amtNum);
+	if (!Number.isFinite(amtNum) || amt <= 0) {
+		return { ok: false, error: 'amount_positive', availableToPay, customerId };
+	}
+
+	if (order.status === 'Cancelled') {
+		if (status === 'Completed' && (!existingPayment || existingPayment.status !== 'Completed' || existingPayment.order_id !== order.id)) {
+			return { ok: false, error: 'order_cancelled', availableToPay: 0, customerId };
+		}
+		if (!existingPayment && status === 'Pending') {
+			return { ok: false, error: 'order_cancelled', availableToPay: 0, customerId };
+		}
+	}
+
+	const checkOverpayment =
+		status === 'Completed' ||
+		(status === 'Pending' && (!existingPayment || existingPayment.order_id !== order.id || amt !== round2(existingPayment.amount)));
+	if (checkOverpayment && amt > availableToPay) {
+		return { ok: false, error: 'overpayment', availableToPay, customerId };
+	}
+
+	return { ok: true, error: '', availableToPay, customerId };
+}
+
+export function isApprovalOrderStatus(status) {
+	return APPROVAL_ORDER_STATUSES.includes(status);
+}
+
+export function normalizeOrderNumber(value) {
+	return String(value ?? '').trim().toLowerCase();
+}
+
+export function hasDuplicateOrderNumber(orders = [], orderNumber = '', excludeId = '') {
+	const needle = normalizeOrderNumber(orderNumber);
+	if (!needle) return false;
+	return orders.some((rec) => {
+		if (!rec || rec.id == null || isTempId(rec.id)) return false;
+		if (excludeId && rec.id === excludeId) return false;
+		return normalizeOrderNumber(rec.order_number) === needle;
+	});
+}
+
+export function suggestNextOrderNumber(orders = [], year = 2026) {
+	let max = 0;
+	for (const rec of (orders || [])) {
+		if (!rec || rec.id == null || isTempId(rec.id)) continue;
+		const numMatch = String(rec.order_number ?? '').trim().match(/^ORD-\d{4}-(\d+)$/i);
+		if (numMatch) max = Math.max(max, parseInt(numMatch[1], 10));
+		const idMatch = String(rec.id).trim().match(/^ord-(\d+)$/i);
+		if (idMatch) max = Math.max(max, parseInt(idMatch[1], 10));
+	}
+	return 'ORD-' + year + '-' + String(max + 1).padStart(4, '0');
+}
+
+export function canTransitionOrderForCustomer(customer, nextStatus, existingOrder = null) {
+	if (
+		customer?.status === 'Suspended' &&
+		isApprovalOrderStatus(nextStatus) &&
+		(!existingOrder || existingOrder.status !== nextStatus || existingOrder.customer_id !== customer.id)
+	) {
+		return false;
+	}
+	return true;
+}
+
+export function validateOrderItemsDraft(rows = [], productsById = new Map(), savedItemsById = new Map()) {
+	const list = Array.isArray(rows) ? rows : [];
+	const emptyItems = list.length === 0;
+	const invalidRows = [];
+	const inactiveRows = [];
+	const normalizedItems = [];
+
+	for (let index = 0; index < list.length; index++) {
+		const row = list[index];
+		const product_id = String(row?.product_id ?? '').trim();
+		const hasProduct = Boolean(product_id && productsById.has(product_id));
+
+		const qtyEmpty = row?.quantity === '' || row?.quantity == null || (typeof row.quantity === 'string' && row.quantity.trim() === '');
+		const qtyNum = qtyEmpty ? NaN : Number(row.quantity);
+		const qtyValid = Number.isFinite(qtyNum) && Number.isInteger(qtyNum) && qtyNum >= 1;
+
+		const priceEmpty = row?.unit_price === '' || row?.unit_price == null || (typeof row.unit_price === 'string' && row.unit_price.trim() === '');
+		const priceNum = priceEmpty ? NaN : Number(row.unit_price);
+		const priceValid = Number.isFinite(priceNum) && priceNum >= 0;
+
+		const discEmpty = row?.discount_pct === '' || row?.discount_pct == null || (typeof row.discount_pct === 'string' && row.discount_pct.trim() === '');
+		const discNum = discEmpty ? 0 : Number(row.discount_pct);
+		const discValid = Number.isFinite(discNum) && discNum >= 0 && discNum <= 100;
+
+		const saved = row?.id ? savedItemsById.get(row.id) : null;
+		const product = hasProduct ? productsById.get(product_id) : null;
+		if (product && (!saved || saved.product_id !== product_id) && product.status !== 'Active') {
+			inactiveRows.push(index);
+		}
+
+		if (!hasProduct || !qtyValid || !priceValid || !discValid) {
+			invalidRows.push(index);
+			continue;
+		}
+
+		const quantity = Math.trunc(qtyNum);
+		const unit_price = round2(priceNum);
+		const discount_pct = round2(discNum);
+		normalizedItems.push({
+			id: saved ? saved.id : '',
+			product_id,
+			quantity,
+			unit_price,
+			discount_pct,
+			line_total: computeLineTotal(quantity, unit_price, discount_pct)
+		});
+	}
+
+	return {
+		ok: !emptyItems && invalidRows.length === 0 && inactiveRows.length === 0,
+		emptyItems,
+		invalidRows,
+		inactiveRows,
+		normalizedItems
+	};
+}
+
+export function diffOrderItems(existingItems = [], normalizedItems = [], orderId = '') {
+	const existingById = new Map();
+	for (const item of (existingItems || [])) {
+		if (!item || item.id == null || isTempId(item.id)) continue;
+		existingById.set(item.id, item);
+	}
+
+	const keptIds = new Set();
+	const toCreate = [];
+	const toUpdate = [];
+
+	for (const item of (normalizedItems || [])) {
+		const data = {
+			order_id: orderId,
+			product_id: item.product_id,
+			quantity: item.quantity,
+			unit_price: item.unit_price,
+			discount_pct: item.discount_pct,
+			line_total: item.line_total
+		};
+		if (item.id && existingById.has(item.id)) {
+			keptIds.add(item.id);
+			const prev = existingById.get(item.id);
+			if (
+				prev.order_id !== data.order_id ||
+				prev.product_id !== data.product_id ||
+				prev.quantity !== data.quantity ||
+				prev.unit_price !== data.unit_price ||
+				prev.discount_pct !== data.discount_pct ||
+				prev.line_total !== data.line_total
+			) {
+				toUpdate.push({ id: item.id, data });
+			}
+		} else {
+			toCreate.push(data);
+		}
+	}
+
+	const toDeleteIds = [];
+	for (const id of existingById.keys()) {
+		if (!keptIds.has(id)) toDeleteIds.push(id);
+	}
+
+	return { toCreate, toUpdate, toDeleteIds };
 }
 
 export function round2(value) {

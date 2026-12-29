@@ -1,0 +1,116 @@
+<dialog class="ashlar-modal" id="payment-modal" data-ashlar-modal data-ashlar-modal-mode="new" aria-labelledby="payment-modal-title">
+	<form method="post" id="payment-form" data-ashlar-form="payment-form" action="/payments" data-ashlar-form-action-edit="/payments/:id" data-ashlar-data-coordinator-scope="payments" data-ashlar-autosave="meridian-payment-form">
+		<input type="hidden" name="id" data-ashlar-autosave-exclude>
+		<input type="hidden" name="_method" value="POST" data-ashlar-autosave-exclude>
+		<input type="hidden" name="customer_id" id="payment-customer-id">
+		<header>
+			<hgroup>
+				<h3 id="payment-modal-title">
+					<span data-ashlar-modal-when="new">Record Payment</span>
+					<span data-ashlar-modal-when="edit">Edit Payment</span>
+				</h3>
+				<p>Allocation, settlement method, status and overpayment verification</p>
+			</hgroup>
+			<button type="button" data-ashlar-modal-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+		</header>
+		<main id="payment-form-fields">
+			<div class="form-element">
+				<label for="payment-order-id">Order</label>
+				<select id="payment-order-id" name="order_id" required data-ashlar-options="orders" data-ashlar-options-value="id" data-ashlar-options-label="payment_option_label" data-ashlar-validate autofocus>
+					<option value="">Select order…</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select an order.</li>
+					<li class="hidden" data-ashlar-validate-error="order_cancelled">Completed payments cannot be recorded against a Cancelled order.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="payment-number">Payment number</label>
+				<input id="payment-number" name="payment_number" type="text" required autocorrect="off" autocapitalize="characters" spellcheck="false" data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Payment number is required.</li>
+					<li class="hidden" data-ashlar-validate-error="payment_number_taken">A payment with this number already exists.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="payment-date">Payment date</label>
+				<input id="payment-date" name="payment_date" type="date" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Payment date is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="payment-amount">Amount</label>
+				<input id="payment-amount" name="amount" type="number" min="0.01" step="0.01" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Amount is required.</li>
+					<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Amount must be greater than zero.</li>
+					<li class="hidden" data-ashlar-validate-error="stepMismatch">Enter a value with up to two decimal places.</li>
+					<li class="hidden" data-ashlar-validate-error="amount_positive">Amount must be greater than zero.</li>
+					<li class="hidden" data-ashlar-validate-error="overpayment">Amount exceeds the remaining balance available to pay on this order.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="payment-method">Method</label>
+				<select id="payment-method" name="method" required data-ashlar-validate>
+					<option>Bank Transfer</option>
+					<option>Cash</option>
+					<option>Card</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select a payment method.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="payment-status">Status</label>
+				<select id="payment-status" name="status" required data-ashlar-validate>
+					<option>Completed</option>
+					<option>Pending</option>
+					<option>Failed</option>
+					<option>Refunded</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select a payment status.</li>
+					<li class="hidden" data-ashlar-validate-error="order_cancelled">Completed payments cannot be recorded against a Cancelled order.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="payment-reference">Reference number</label>
+				<input id="payment-reference" name="reference_number" type="text" autocorrect="off" spellcheck="false">
+			</div>
+			<div class="form-element">
+				<label for="payment-notes">Notes</label>
+				<textarea id="payment-notes" name="notes" rows="3" data-ashlar-autoresize></textarea>
+			</div>
+		</main>
+		<footer>
+			<button type="button" class="btn btn-ghost" data-ashlar-modal-close>Cancel</button>
+			<button type="submit" class="btn">Save Payment</button>
+		</footer>
+	</form>
+</dialog>
+
+<ul hidden id="payment-dict">
+	<li data-meridian-dict="payment-created-title">Payment recorded</li>
+	<li data-meridian-dict="payment-created-message">The payment has been saved and linked balances have been updated.</li>
+	<li data-meridian-dict="payment-updated-title">Payment updated</li>
+	<li data-meridian-dict="payment-updated-message">Payment changes have been saved and balances reconciled.</li>
+	<li data-meridian-dict="payment-deleted-title">Payment deleted</li>
+	<li data-meridian-dict="payment-deleted-message">The payment has been removed and order balances recalculated.</li>
+	<li data-meridian-dict="payment-completed-title">Payment marked Completed</li>
+	<li data-meridian-dict="payment-completed-message">Collected funds and customer receivables have been updated.</li>
+	<li data-meridian-dict="payment-refunded-title">Payment marked Refunded</li>
+	<li data-meridian-dict="payment-refunded-message">The order balance has been restored and the refund recorded.</li>
+	<li data-meridian-dict="payment-overpayment-title">Overpayment blocked</li>
+	<li data-meridian-dict="payment-overpayment-message">The payment amount exceeds the remaining balance available to pay on this order.</li>
+	<li data-meridian-dict="payment-cancelled-title">Order cancelled</li>
+	<li data-meridian-dict="payment-cancelled-message">New Completed or Pending payments cannot be recorded against a Cancelled order.</li>
+	<li data-meridian-dict="payment-amount-title">Invalid amount</li>
+	<li data-meridian-dict="payment-amount-message">Payment amount must be greater than zero.</li>
+	<li data-meridian-dict="payment-duplicate-title">Duplicate payment number</li>
+	<li data-meridian-dict="payment-duplicate-message">A payment with this payment number already exists.</li>
+	<li data-meridian-dict="payment-missing-title">Payment not found</li>
+	<li data-meridian-dict="payment-missing-message">The requested payment record is unavailable.</li>
+	<li data-meridian-dict="payment-error-title">Payment operation failed</li>
+	<li data-meridian-dict="payment-error-message">The payment operation could not be completed. Please try again.</li>
+</ul>

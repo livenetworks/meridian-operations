@@ -1,24 +1,211 @@
-<header class="page-header">
-	<nav aria-label="Breadcrumb">
-		<ol>
-			<li><a href="/">Dashboard</a></li>
-			<li><a href="/payments">Payments</a></li>
-			<li aria-current="page">Payment Detail</li>
-		</ol>
-	</nav>
-	<hgroup>
-		<h1>Payment Receipt</h1>
-		<p>Dynamic route <code>/payments/:id</code> shell — linked order, customer balance impact, and audit trail.</p>
-	</hgroup>
-	<a href="/payments" class="btn btn-ghost">Back to Payments</a>
-</header>
+<section id="payment-detail" data-ashlar-list="payment-detail" data-ashlar-list-source="payments">
+	<div data-ashlar-list-body></div>
 
-<section class="section-card">
-	<header>
-		<h2>Payment Detail Shell</h2>
-		<span class="badge neutral">Phase 6 Target</span>
-	</header>
-	<main>
-		<p>Payment metadata and linked customer order history will render here in Phase 6.</p>
-	</main>
+	<template data-ashlar-template="payment-detail-row">
+		<article data-ashlar-item>
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/payments">Payments</a></li>
+						<li aria-current="page">{{payment_number}}</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>{{payment_number}}</h1>
+					<p><span>{{id}}</span> &bull; <a href="/customers/{{customer_id}}">{{customer_name}}</a> &bull; <a href="/orders/{{order_id}}">{{order_number}}</a> <span class="badge {{status_tone}}">{{status}}</span></p>
+				</hgroup>
+				<menu>
+					<li><a href="/payments" class="btn btn-ghost">Back to Payments</a></li>
+					<li data-ashlar-show="can_mark_completed"><button type="button" class="btn" data-meridian-payment-status="Completed">Mark Completed</button></li>
+					<li data-ashlar-show="can_mark_refunded">
+						<button type="button" class="btn btn-outline" data-meridian-payment-status="Refunded" data-ashlar-confirm>
+							<span data-ashlar-confirm-idle>Mark Refunded</span><span data-ashlar-confirm-active hidden>Confirm Refund?</span>
+						</button>
+					</li>
+					<li><a href="#payment-modal:{{id}}" class="btn">Edit Payment</a></li>
+					<li>
+						<button type="button" class="btn btn-ghost error" data-meridian-payment-delete="{{id}}" data-ashlar-confirm>
+							<span data-ashlar-confirm-idle>Delete</span><span data-ashlar-confirm-active hidden>Confirm?</span>
+						</button>
+					</li>
+				</menu>
+			</header>
+
+			<section id="payment-kpis" aria-label="Payment and order balance summary">
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Payment Amount</p>
+					<data data-ashlar-stat-value value="{{amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{amount}}"></data>
+					<small data-ashlar-stat-trend>{{method}} &bull; {{status}}</small>
+				</article>
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Order Total</p>
+					<data data-ashlar-stat-value value="{{order_total}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{order_total}}"></data>
+					<small data-ashlar-stat-trend><a href="/orders/{{order_id}}">{{order_number}}</a></small>
+				</article>
+				<article data-ashlar-stat-card class="success">
+					<p data-ashlar-stat-label>Order Paid Amount</p>
+					<data data-ashlar-stat-value value="{{order_paid_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{order_paid_amount}}"></data>
+					<small data-ashlar-stat-trend><span class="badge {{order_payment_status_tone}}">{{order_payment_status}}</span></small>
+				</article>
+				<article data-ashlar-stat-card class="warning">
+					<p data-ashlar-stat-label>Order Outstanding</p>
+					<data data-ashlar-stat-value value="{{order_outstanding_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{order_outstanding_amount}}"></data>
+					<small data-ashlar-stat-trend>Refunded: <data value="{{order_refunded_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{order_refunded_amount}}"></data></small>
+				</article>
+			</section>
+
+			<section class="section-card">
+				<main>
+					<dl class="meta-grid">
+						<dt>Payment number</dt>
+						<dd>{{payment_number}}</dd>
+						<dt>Status</dt>
+						<dd><span class="badge {{status_tone}}">{{status}}</span></dd>
+						<dt>Customer</dt>
+						<dd><a href="/customers/{{customer_id}}">{{customer_name}}</a> <span class="badge {{customer_status_tone}}">{{customer_status}}</span></dd>
+						<dt>Order</dt>
+						<dd><a href="/orders/{{order_id}}">{{order_number}}</a> <span class="badge {{order_status_tone}}">{{order_status}}</span> <span class="badge {{order_payment_status_tone}}">{{order_payment_status}}</span></dd>
+						<dt>Payment date</dt>
+						<dd><time data-ashlar-date="medium" datetime="{{payment_date}}"></time></dd>
+						<dt>Amount</dt>
+						<dd><data value="{{amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{amount}}"></data></dd>
+						<dt>Method</dt>
+						<dd>{{method}}</dd>
+						<dt>Reference number</dt>
+						<dd><code>{{reference_number}}</code></dd>
+						<dt>Notes</dt>
+						<dd>{{notes}}</dd>
+					</dl>
+
+					<section id="payment-tabs" data-ashlar-tabs data-ashlar-tabs-default="history">
+						<nav aria-label="Payment detail sections">
+							<a href="#payment-tabs:history" data-ashlar-tab>Order Payment History</a>
+							<a href="#payment-tabs:activity" data-ashlar-tab>Activity</a>
+						</nav>
+						<section data-ashlar-panel="history">
+							<div id="payment-order-history" data-ashlar-table="payment-order-history" data-ashlar-table-source="payments" data-meridian-payment-related="order_id" data-meridian-order-id="{{order_id}}">
+								<table aria-label="Order payment history">
+									<thead>
+										<tr>
+											<th>Payment</th>
+											<th>Date</th>
+											<th>Amount</th>
+											<th>Method</th>
+											<th>Status</th>
+											<th>Reference</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="payment-order-history-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Payment"><a href="/payments/{{id}}"><strong>{{payment_number}}</strong></a></td>
+										<td data-ashlar-label="Date"><time data-ashlar-date datetime="{{payment_date}}"></time></td>
+										<td data-ashlar-label="Amount"><data value="{{amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{amount}}"></data></td>
+										<td data-ashlar-label="Method">{{method}}</td>
+										<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+										<td data-ashlar-label="Reference"><code>{{reference_number}}</code></td>
+									</tr>
+								</template>
+								<template data-ashlar-template="payment-order-history-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No payments recorded for this order</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="payment-order-history-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No payments recorded for this order</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+						<section data-ashlar-panel="activity" class="hidden">
+							<div id="payment-activity" data-ashlar-table="payment-activity" data-ashlar-table-source="activity_logs" data-meridian-payment-related="entity_url">
+								<table aria-label="Payment activity">
+									<thead>
+										<tr>
+											<th>Date</th>
+											<th>Action</th>
+											<th>Summary</th>
+											<th>Actor</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="payment-activity-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Date"><time data-ashlar-date="medium datetime" datetime="{{created_at}}"></time></td>
+										<td data-ashlar-label="Action">{{action}}</td>
+										<td>{{summary}}</td>
+										<td data-ashlar-label="Actor">{{actor_name}}</td>
+									</tr>
+								</template>
+								<template data-ashlar-template="payment-activity-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No recorded activity</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="payment-activity-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No recorded activity</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+					</section>
+				</main>
+			</section>
+		</article>
+	</template>
+
+	<template data-ashlar-template="payment-detail-empty">
+		<div id="payment-missing-view">
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/payments">Payments</a></li>
+						<li aria-current="page">Payment detail</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>Payment not found</h1>
+					<p>This payment may have been deleted or the address may be incorrect.</p>
+				</hgroup>
+				<a href="/payments" class="btn btn-ghost">Back to Payments</a>
+			</header>
+			<div id="payment-missing" data-ashlar-empty-state="no-data">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-credit-card"></use></svg>
+				<h3>Payment not found</h3>
+				<p>This payment may have been deleted or the address may be incorrect.</p>
+				<a href="/payments" class="btn">Return to payments</a>
+			</div>
+		</div>
+	</template>
+
+	<template data-ashlar-template="payment-detail-empty-filtered">
+		<div id="payment-missing-view">
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/payments">Payments</a></li>
+						<li aria-current="page">Payment detail</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>Payment not found</h1>
+					<p>This payment may have been deleted or the address may be incorrect.</p>
+				</hgroup>
+				<a href="/payments" class="btn btn-ghost">Back to Payments</a>
+			</header>
+			<div id="payment-missing" data-ashlar-empty-state="no-results">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-credit-card"></use></svg>
+				<h3>Payment not found</h3>
+				<p>This payment may have been deleted or the address may be incorrect.</p>
+				<a href="/payments" class="btn">Return to payments</a>
+			</div>
+		</div>
+	</template>
 </section>

@@ -1,24 +1,183 @@
-<header class="page-header">
-	<nav aria-label="Breadcrumb">
-		<ol>
-			<li><a href="/">Dashboard</a></li>
-			<li><a href="/orders">Orders</a></li>
-			<li aria-current="page">Order Editor</li>
-		</ol>
-	</nav>
-	<hgroup>
-		<h1>Order Form</h1>
-		<p>Shared route shell for <code>/orders/new</code> and <code>/orders/:id/edit</code> (repeater &amp; autosave wired in Phase 5).</p>
-	</hgroup>
-	<a href="/orders" class="btn btn-ghost">Back to Orders</a>
-</header>
-
-<section class="section-card">
-	<header>
-		<h2>Order Line-Item Editor Shell</h2>
-		<span class="badge neutral">Phase 5 Target</span>
+<div id="order-editor" data-meridian-order-editor>
+	<header class="page-header">
+		<nav aria-label="Breadcrumb">
+			<ol>
+				<li><a href="/">Dashboard</a></li>
+				<li><a href="/orders">Orders</a></li>
+				<li aria-current="page">
+					<span data-ashlar-show="is_new">New Order</span>
+					<span class="hidden" data-ashlar-show="is_edit">Edit <span data-ashlar-field="order_number"></span></span>
+				</li>
+			</ol>
+		</nav>
+		<hgroup>
+			<h1>
+				<span data-ashlar-show="is_new">New Order</span>
+				<span class="hidden" data-ashlar-show="is_edit">Edit Order <span data-ashlar-field="order_number"></span></span>
+			</h1>
+			<p>Assign customer, manage delivery schedule, and configure line items with live financial totals.</p>
+		</hgroup>
+		<a href="/orders" data-ashlar-attr="href:back_href" class="btn btn-ghost">Back to Orders</a>
 	</header>
-	<main>
-		<p>Static specificity check: <code>/orders/new</code> resolves cleanly ahead of <code>/orders/:id</code>, and <code>/orders/:id/edit</code> resolves to this editor shell.</p>
-	</main>
-</section>
+
+	<div id="order-form-missing" class="hidden" data-ashlar-show="is_missing" data-ashlar-empty-state="no-data">
+		<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-shopping-cart"></use></svg>
+		<h3>Order not found</h3>
+		<p>This order may have been deleted or the address may be incorrect.</p>
+		<a href="/orders" class="btn">Return to orders</a>
+	</div>
+
+	<form method="post" id="order-form" data-ashlar-form action="/orders" data-ashlar-form-action-edit="/orders/:id" data-ashlar-autosave="meridian-order-form" data-ashlar-show="is_ready">
+		<input type="hidden" name="id" data-ashlar-autosave-exclude>
+		<input type="hidden" name="_method" data-ashlar-autosave-exclude>
+
+		<section class="section-card">
+			<header>
+				<h2>Order Details</h2>
+			</header>
+			<main id="order-form-fields">
+				<div class="form-element">
+					<label for="order-number">Order number</label>
+					<input id="order-number" name="order_number" type="text" required autocorrect="off" autocapitalize="characters" spellcheck="false" data-ashlar-validate>
+					<ul class="form-errors" data-ashlar-validate-errors>
+						<li class="hidden" data-ashlar-validate-error="required">Order number is required.</li>
+						<li class="hidden" data-ashlar-validate-error="order_number_taken">An order with this number already exists.</li>
+					</ul>
+				</div>
+				<div class="form-element">
+					<label for="order-customer-id">Customer</label>
+					<select id="order-customer-id" name="customer_id" required data-ashlar-options="customers" data-ashlar-options-label="company_name" data-ashlar-validate>
+						<option value="">Select customer…</option>
+					</select>
+					<ul class="form-errors" data-ashlar-validate-errors>
+						<li class="hidden" data-ashlar-validate-error="required">Select a customer.</li>
+						<li class="hidden" data-ashlar-validate-error="customer_suspended">Orders cannot be approved or completed for a Suspended customer.</li>
+					</ul>
+				</div>
+				<div class="form-element">
+					<label for="order-status">Status</label>
+					<select id="order-status" name="status" required data-ashlar-validate>
+						<option value="Draft">Draft</option>
+						<option value="Pending">Pending</option>
+						<option value="Approved">Approved</option>
+						<option value="Processing">Processing</option>
+						<option value="Completed">Completed</option>
+						<option value="Cancelled">Cancelled</option>
+					</select>
+					<ul class="form-errors" data-ashlar-validate-errors>
+						<li class="hidden" data-ashlar-validate-error="required">Select an order status.</li>
+						<li class="hidden" data-ashlar-validate-error="customer_suspended">Orders cannot be approved or completed for a Suspended customer.</li>
+					</ul>
+				</div>
+				<div class="form-element">
+					<label for="order-created-at">Created date</label>
+					<input id="order-created-at" name="created_at" type="date" required data-ashlar-validate>
+					<ul class="form-errors" data-ashlar-validate-errors>
+						<li class="hidden" data-ashlar-validate-error="required">Created date is required.</li>
+					</ul>
+				</div>
+				<div class="form-element">
+					<label for="order-delivery-at">Expected delivery</label>
+					<input id="order-delivery-at" name="expected_delivery_at" type="date" required data-ashlar-validate>
+					<ul class="form-errors" data-ashlar-validate-errors>
+						<li class="hidden" data-ashlar-validate-error="required">Expected delivery date is required.</li>
+						<li class="hidden" data-ashlar-validate-error="delivery_before_created">Expected delivery date cannot be earlier than the created date.</li>
+					</ul>
+				</div>
+				<div class="form-element">
+					<label for="order-notes">Notes</label>
+					<textarea id="order-notes" name="notes" rows="2" data-ashlar-autoresize></textarea>
+				</div>
+			</main>
+		</section>
+
+		<section class="section-card">
+			<header>
+				<h2>Line Items</h2>
+				<button type="button" class="btn btn-outline" data-ashlar-repeater-add-for="order-items-repeater"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg> Add Line Item</button>
+			</header>
+			<main>
+				<div id="order-items-repeater" data-ashlar-repeater="order_items" data-ashlar-repeater-min="1" data-ashlar-repeater-reindex>
+					<ul data-ashlar-repeater-list></ul>
+					<template data-ashlar-template="order_items">
+						<li data-ashlar-repeater-item>
+							<input type="hidden" name="order_items[{index}][id]" data-meridian-item-id data-ashlar-autosave-exclude>
+							<div class="form-element">
+								<label for="order-item-product-{index}">Product</label>
+								<select id="order-item-product-{index}" name="order_items[{index}][product_id]" required data-ashlar-options="products" data-ashlar-validate>
+									<option value="">Select product…</option>
+								</select>
+								<ul class="form-errors" data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Select a product.</li>
+									<li class="hidden" data-ashlar-validate-error="product_inactive">Select an Active product.</li>
+								</ul>
+							</div>
+							<div class="form-element">
+								<label for="order-item-qty-{index}">Quantity</label>
+								<input id="order-item-qty-{index}" name="order_items[{index}][quantity]" type="number" value="1" min="1" step="1" required data-ashlar-validate>
+								<ul class="form-errors" data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Quantity is required.</li>
+									<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Quantity must be at least 1.</li>
+									<li class="hidden" data-ashlar-validate-error="stepMismatch">Enter a whole integer quantity.</li>
+								</ul>
+							</div>
+							<div class="form-element">
+								<label for="order-item-price-{index}">Unit price</label>
+								<input id="order-item-price-{index}" name="order_items[{index}][unit_price]" type="number" value="0" min="0" step="0.01" required data-ashlar-validate>
+								<ul class="form-errors" data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Unit price is required.</li>
+									<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Unit price cannot be negative.</li>
+									<li class="hidden" data-ashlar-validate-error="stepMismatch">Enter a value with up to two decimal places.</li>
+								</ul>
+							</div>
+							<div class="form-element">
+								<label for="order-item-discount-{index}">Discount (%)</label>
+								<input id="order-item-discount-{index}" name="order_items[{index}][discount_pct]" type="number" value="0" min="0" max="100" step="0.01" required data-ashlar-validate>
+								<ul class="form-errors" data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Discount is required.</li>
+									<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Discount cannot be negative.</li>
+									<li class="hidden" data-ashlar-validate-error="rangeOverflow">Discount cannot exceed 100%.</li>
+									<li class="hidden" data-ashlar-validate-error="stepMismatch">Enter a value with up to two decimal places.</li>
+								</ul>
+							</div>
+							<div class="form-element">
+								<span class="form-label">Line total</span>
+								<output><data value="0" data-meridian-line-total data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0">0.00</data></output>
+							</div>
+							<button type="button" data-ashlar-repeater-remove aria-label="Remove line item {index1}"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg></button>
+						</li>
+					</template>
+				</div>
+			</main>
+		</section>
+
+		<section id="order-form-summary" aria-label="Live order financial summary" data-ashlar-fillable>
+			<article data-ashlar-stat-card>
+				<p data-ashlar-stat-label>Subtotal</p>
+				<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:subtotal,data-ashlar-value:subtotal">0.00</data>
+			</article>
+			<article data-ashlar-stat-card>
+				<p data-ashlar-stat-label>Tax (18%)</p>
+				<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:tax,data-ashlar-value:tax">0.00</data>
+			</article>
+			<article data-ashlar-stat-card>
+				<p data-ashlar-stat-label>Total</p>
+				<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total,data-ashlar-value:total">0.00</data>
+			</article>
+			<article data-ashlar-stat-card class="success">
+				<p data-ashlar-stat-label>Paid Amount</p>
+				<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:paid_amount,data-ashlar-value:paid_amount">0.00</data>
+			</article>
+			<article data-ashlar-stat-card class="warning">
+				<p data-ashlar-stat-label>Outstanding Amount</p>
+				<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:outstanding_amount,data-ashlar-value:outstanding_amount">0.00</data>
+			</article>
+		</section>
+
+		<ul class="form-actions">
+			<li><a href="/orders" data-ashlar-attr="href:back_href" class="btn btn-ghost">Cancel</a></li>
+			<li><button type="button" class="btn btn-outline" data-ashlar-autosave-clear data-ashlar-show="is_new">Discard Draft</button></li>
+			<li><button type="submit" class="btn">Save Order</button></li>
+		</ul>
+	</form>
+</div>

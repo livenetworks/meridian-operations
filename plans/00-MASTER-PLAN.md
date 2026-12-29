@@ -13,9 +13,9 @@ This document serves as the central index and architectural contract for buildin
 | 2 | Data Layer (10 stores + 990 records + IndexedDB + Demo Reset) | Completed and verified | [02-data-layer.md](./02-data-layer.md) |
 | 3 | Customers (list, CRUD modal, detail, business rules) | Verified including layout, first-frame form and delete protections | [03-customers.md](./03-customers.md) |
 | 4 | Products & Product Categories (catalog, SKU, stock) | Verified including catalog/categories CRUD, SKU & category uniqueness, stock states, delete protections and Scenario C historical prices | [04-products.md](./04-products.md) |
-| 5 | Orders & Order Items (`repeater`, calculations, historical prices) | Next | [05-orders.md](./05-orders.md) |
-| 6 | Payments (linking, overpayment, `Refunded`) | Planned | [06-payments.md](./06-payments.md) |
-| 7 | Employees (directory, manager, detail, workload) | Planned | [07-employees.md](./07-employees.md) |
+| 5 | Orders & Order Items (`repeater`, calculations, historical prices) | Verified including directory cross-field search/filters/sorts, multi-line repeater CRUD, live VAT & receivable calculations (Scenario B), historical unit prices & inactive row preservation (Scenario C), suspended customer & inactive product guards, and payment-linked delete protection | [05-orders.md](./05-orders.md) |
+| 6 | Payments (linking, overpayment, `Refunded`) | Verified including native store search/filters/sorts, `/payments?order_id=...#payment-modal` deep link, native options order selector, Customer↔Order alignment, overpayment & Cancelled-order guards, `Pending`/`Failed`/`Refunded` accounting rules, Scenario D live rollups, and reload persistence | [06-payments.md](./06-payments.md) |
+| 7 | Employees (directory, manager, detail, workload) | Next | [07-employees.md](./07-employees.md) |
 | 8 | Projects & Tasks (tasks, task-driven progress, due dates) | Planned | [08-projects-and-tasks.md](./08-projects-and-tasks.md) |
 | 9 | Dashboard (9 live KPIs + 5 visualizations) | Planned | [09-dashboard.md](./09-dashboard.md) |
 | 10 | Reports (8 reports over the same IndexedDB data) | Planned | [10-reports.md](./10-reports.md) |

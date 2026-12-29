@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
 	ENTITIES,
@@ -26,7 +29,23 @@ import {
 	computeLineTotal,
 	computeOrderFinancials,
 	computeCustomerBalance,
-	reconcileLedgerRollups
+	reconcileLedgerRollups,
+	ORDER_STATUSES,
+	APPROVAL_ORDER_STATUSES,
+	isApprovalOrderStatus,
+	normalizeOrderNumber,
+	hasDuplicateOrderNumber,
+	suggestNextOrderNumber,
+	canTransitionOrderForCustomer,
+	validateOrderItemsDraft,
+	diffOrderItems,
+	PAYMENT_METHODS,
+	PAYMENT_STATUSES,
+	normalizePaymentNumber,
+	hasDuplicatePaymentNumber,
+	suggestNextPaymentNumber,
+	computeOrderAvailableToPay,
+	validatePaymentRules
 } from '../models/ledger-model.js';
 import {
 	isTaskOverdue,
@@ -310,13 +329,281 @@ test('Persistence Model: store ID isolation, monotonic deleted-ID high-water mar
 	assert.equal(coercedCat.name, 'Controls');
 	assert.equal(coercedCat.code, 'CTL');
 
+	const coercedOrd = coercePayload('orders', { order_number: '  ORD-2026-0121  ', notes: '  Urgent freight  ' });
+	assert.equal(coercedOrd.order_number, 'ORD-2026-0121');
+	assert.equal(coercedOrd.notes, 'Urgent freight');
+
 	const ordDefaults = createDefaults('orders', 'ord-121', '2026-12-15');
 	assert.equal(ordDefaults.order_number, 'ORD-2026-0121');
 	assert.equal(ordDefaults.created_at, '2026-12-15');
+	assert.equal(ordDefaults.expected_delivery_at, '2026-12-15');
 
 	// Autosave key isolation (Ashlar `ashlar-autosave:{pathname}:{identifier}` format)
 	assert.equal(isMeridianAutosaveKey('ashlar-autosave:/customers:meridian-customer-form'), true);
 	assert.equal(isMeridianAutosaveKey('ashlar-autosave:/orders/new:meridian-order-form'), true);
 	assert.equal(isMeridianAutosaveKey('ashlar-autosave:/admin/tenants:tenant-form'), false);
 	assert.equal(isMeridianAutosaveKey('ashlar:main-sidebar:data-ashlar-toggle'), false);
+});
+
+test('Ledger Model Stage 1: order statuses, numbering, customer guard, item draft validation, and diffing', () => {
+	assert.deepEqual(ORDER_STATUSES, ['Draft', 'Pending', 'Approved', 'Processing', 'Completed', 'Cancelled']);
+	assert.deepEqual(APPROVAL_ORDER_STATUSES, ['Approved', 'Processing', 'Completed']);
+	assert.equal(Object.isFrozen(ORDER_STATUSES), true);
+	assert.equal(Object.isFrozen(APPROVAL_ORDER_STATUSES), true);
+
+	assert.equal(isApprovalOrderStatus('Draft'), false);
+	assert.equal(isApprovalOrderStatus('Pending'), false);
+	assert.equal(isApprovalOrderStatus('Cancelled'), false);
+	assert.equal(isApprovalOrderStatus('Approved'), true);
+	assert.equal(isApprovalOrderStatus('Processing'), true);
+	assert.equal(isApprovalOrderStatus('Completed'), true);
+
+	assert.equal(normalizeOrderNumber('  ORD-2026-0007  '), 'ord-2026-0007');
+	assert.equal(normalizeOrderNumber(null), '');
+
+	const sampleOrders = [
+		{ id: 'ord-001', order_number: 'ORD-2026-0001' },
+		{ id: '_temp_99', order_number: 'ORD-2026-9999' }
+	];
+	assert.equal(hasDuplicateOrderNumber(sampleOrders, '  ord-2026-0001 '), true);
+	assert.equal(hasDuplicateOrderNumber(sampleOrders, 'ORD-2026-0001', 'ord-001'), false);
+	assert.equal(hasDuplicateOrderNumber(sampleOrders, 'ORD-2026-9999'), false);
+	assert.equal(hasDuplicateOrderNumber(sampleOrders, '   '), false);
+
+	assert.equal(suggestNextOrderNumber([]), 'ORD-2026-0001');
+	assert.equal(suggestNextOrderNumber(sampleOrders, 2026), 'ORD-2026-0002');
+	assert.equal(suggestNextOrderNumber([{ id: 'ord-005', order_number: 'CUSTOM-002' }]), 'ORD-2026-0006');
+	assert.equal(suggestNextOrderNumber([{ id: 'ord-002', order_number: 'ORD-2025-0015' }], 2027), 'ORD-2027-0016');
+
+	// Verify against actual 120 seed orders
+	const here = path.dirname(fileURLToPath(import.meta.url));
+	const seedOrders = JSON.parse(fs.readFileSync(path.resolve(here, '../data/orders.json'), 'utf8'));
+	assert.equal(seedOrders.length, 120);
+	assert.equal(suggestNextOrderNumber(seedOrders, 2026), 'ORD-2026-0121');
+
+	// Suspended customer transition guard
+	const suspended = { id: 'cus-003', status: 'Suspended' };
+	const active = { id: 'cus-001', status: 'Active' };
+	assert.equal(canTransitionOrderForCustomer(active, 'Approved', null), true);
+	assert.equal(canTransitionOrderForCustomer(suspended, 'Draft', null), true);
+	assert.equal(canTransitionOrderForCustomer(suspended, 'Pending', null), true);
+	assert.equal(canTransitionOrderForCustomer(suspended, 'Cancelled', null), true);
+	assert.equal(canTransitionOrderForCustomer(suspended, 'Approved', null), false);
+	assert.equal(canTransitionOrderForCustomer(suspended, 'Processing', { customer_id: 'cus-003', status: 'Approved' }), false);
+	assert.equal(canTransitionOrderForCustomer(suspended, 'Completed', { customer_id: 'cus-003', status: 'Processing' }), false);
+	assert.equal(canTransitionOrderForCustomer(suspended, 'Approved', { customer_id: 'cus-003', status: 'Approved' }), true);
+	assert.equal(canTransitionOrderForCustomer(suspended, 'Approved', { customer_id: 'cus-001', status: 'Approved' }), false);
+	assert.equal(canTransitionOrderForCustomer(null, 'Approved', null), true);
+
+	// Order items draft validation
+	const productsById = new Map([
+		['prd-001', { id: 'prd-001', status: 'Active' }],
+		['prd-002', { id: 'prd-002', status: 'Inactive' }],
+		['prd-003', { id: 'prd-003', status: 'Discontinued' }]
+	]);
+	const savedItemsById = new Map([
+		['itm-001', { id: 'itm-001', order_id: 'ord-001', product_id: 'prd-002', quantity: 2, unit_price: 100, discount_pct: 0, line_total: 200 }]
+	]);
+
+	const emptyRes = validateOrderItemsDraft([], productsById, savedItemsById);
+	assert.equal(emptyRes.ok, false);
+	assert.equal(emptyRes.emptyItems, true);
+	assert.deepEqual(emptyRes.invalidRows, []);
+	assert.deepEqual(emptyRes.inactiveRows, []);
+
+	// Existing line item keeping its saved inactive product is allowed
+	const keepSavedInactive = validateOrderItemsDraft(
+		[
+			{ id: 'itm-001', product_id: 'prd-002', quantity: '3', unit_price: '100.5', discount_pct: '' },
+			{ id: '', product_id: 'prd-001', quantity: 2, unit_price: 50, discount_pct: 10 }
+		],
+		productsById,
+		savedItemsById
+	);
+	assert.equal(keepSavedInactive.ok, true);
+	assert.equal(keepSavedInactive.emptyItems, false);
+	assert.deepEqual(keepSavedInactive.invalidRows, []);
+	assert.deepEqual(keepSavedInactive.inactiveRows, []);
+	assert.deepEqual(keepSavedInactive.normalizedItems, [
+		{ id: 'itm-001', product_id: 'prd-002', quantity: 3, unit_price: 100.5, discount_pct: 0, line_total: 301.5 },
+		{ id: '', product_id: 'prd-001', quantity: 2, unit_price: 50, discount_pct: 10, line_total: 90 }
+	]);
+
+	// New inactive product, changed-to-inactive product, and invalid rows are rejected
+	const rejected = validateOrderItemsDraft(
+		[
+			{ id: 'itm-001', product_id: 'prd-003', quantity: 1, unit_price: 10, discount_pct: 0 },
+			{ id: '', product_id: 'prd-002', quantity: 1, unit_price: 10, discount_pct: 0 },
+			{ id: '', product_id: 'prd-999', quantity: 1, unit_price: 10, discount_pct: 0 },
+			{ id: '', product_id: 'prd-001', quantity: 1.5, unit_price: 10, discount_pct: 0 },
+			{ id: '', product_id: 'prd-001', quantity: 0, unit_price: 10, discount_pct: 0 },
+			{ id: '', product_id: 'prd-001', quantity: 1, unit_price: -5, discount_pct: 0 },
+			{ id: '', product_id: 'prd-001', quantity: 1, unit_price: 10, discount_pct: 101 }
+		],
+		productsById,
+		savedItemsById
+	);
+	assert.equal(rejected.ok, false);
+	assert.deepEqual(rejected.inactiveRows, [0, 1]);
+	assert.deepEqual(rejected.invalidRows, [2, 3, 4, 5, 6]);
+
+	// Diffing order items (unchanged, updated, created, deleted, ignoring _temp_*)
+	const existing = [
+		{ id: 'itm-001', order_id: 'ord-001', product_id: 'prd-001', quantity: 2, unit_price: 50, discount_pct: 0, line_total: 100 },
+		{ id: 'itm-002', order_id: 'ord-001', product_id: 'prd-002', quantity: 1, unit_price: 100, discount_pct: 0, line_total: 100 },
+		{ id: 'itm-003', order_id: 'ord-001', product_id: 'prd-003', quantity: 1, unit_price: 20, discount_pct: 0, line_total: 20 },
+		{ id: '_temp_opt', order_id: 'ord-001', product_id: 'prd-001', quantity: 9, unit_price: 9, discount_pct: 0, line_total: 81 }
+	];
+	const nextNormalized = [
+		{ id: 'itm-001', product_id: 'prd-001', quantity: 2, unit_price: 50, discount_pct: 0, line_total: 100 },
+		{ id: 'itm-002', product_id: 'prd-002', quantity: 3, unit_price: 100, discount_pct: 10, line_total: 270 },
+		{ id: '', product_id: 'prd-001', quantity: 1, unit_price: 25, discount_pct: 0, line_total: 25 }
+	];
+	assert.deepEqual(diffOrderItems(existing, nextNormalized, 'ord-001'), {
+		toCreate: [{ order_id: 'ord-001', product_id: 'prd-001', quantity: 1, unit_price: 25, discount_pct: 0, line_total: 25 }],
+		toUpdate: [{ id: 'itm-002', data: { order_id: 'ord-001', product_id: 'prd-002', quantity: 3, unit_price: 100, discount_pct: 10, line_total: 270 } }],
+		toDeleteIds: ['itm-003']
+	});
+});
+
+test('Ledger Model Phase 6: payment constants, numbering, available balance, rules, and payload coercion', () => {
+	assert.deepEqual(PAYMENT_METHODS, ['Bank Transfer', 'Cash', 'Card']);
+	assert.deepEqual(PAYMENT_STATUSES, ['Pending', 'Completed', 'Failed', 'Refunded']);
+	assert.equal(Object.isFrozen(PAYMENT_METHODS), true);
+	assert.equal(Object.isFrozen(PAYMENT_STATUSES), true);
+
+	assert.equal(normalizePaymentNumber('  PAY-2026-0009  '), 'pay-2026-0009');
+	assert.equal(normalizePaymentNumber(null), '');
+
+	const samplePayments = [
+		{ id: 'pay-001', order_id: 'ord-001', payment_number: 'PAY-2026-0001', amount: 400, status: 'Completed' },
+		{ id: 'pay-002', order_id: 'ord-001', payment_number: 'PAY-2026-0002', amount: 250, status: 'Pending' },
+		{ id: 'pay-003', order_id: 'ord-001', payment_number: 'PAY-2026-0003', amount: 150, status: 'Failed' },
+		{ id: 'pay-004', order_id: 'ord-001', payment_number: 'PAY-2026-0004', amount: 100, status: 'Refunded' },
+		{ id: '_temp_pay', order_id: 'ord-001', payment_number: 'PAY-2026-9999', amount: 999, status: 'Completed' }
+	];
+	assert.equal(hasDuplicatePaymentNumber(samplePayments, '  pay-2026-0001 '), true);
+	assert.equal(hasDuplicatePaymentNumber(samplePayments, 'PAY-2026-0001', 'pay-001'), false);
+	assert.equal(hasDuplicatePaymentNumber(samplePayments, 'PAY-2026-9999'), false);
+	assert.equal(hasDuplicatePaymentNumber(samplePayments, '   '), false);
+
+	assert.equal(suggestNextPaymentNumber([]), 'PAY-2026-0001');
+	assert.equal(suggestNextPaymentNumber(samplePayments, 2026), 'PAY-2026-0005');
+	assert.equal(suggestNextPaymentNumber([{ id: 'pay-009', payment_number: 'CUSTOM-002' }]), 'PAY-2026-0010');
+
+	// Verify against actual 90 seed payments
+	const here = path.dirname(fileURLToPath(import.meta.url));
+	const seedPayments = JSON.parse(fs.readFileSync(path.resolve(here, '../data/payments.json'), 'utf8'));
+	assert.equal(seedPayments.length, 90);
+	assert.equal(suggestNextPaymentNumber(seedPayments, 2026), 'PAY-2026-0091');
+
+	// Available to pay (ignores Pending/Failed/Refunded/_temp_* and excluded payment id)
+	const openOrder = { id: 'ord-001', customer_id: 'cus-001', status: 'Approved', total: 1000 };
+	const cancelledOrder = { id: 'ord-021', customer_id: 'cus-003', status: 'Cancelled', total: 1000 };
+	assert.equal(computeOrderAvailableToPay(openOrder, samplePayments), 600);
+	assert.equal(computeOrderAvailableToPay(openOrder, samplePayments, 'pay-001'), 1000);
+	assert.equal(computeOrderAvailableToPay(cancelledOrder, samplePayments), 0);
+	assert.equal(computeOrderAvailableToPay(null, samplePayments), 0);
+
+	// Rule checks
+	assert.deepEqual(
+		validatePaymentRules({ order: null, amount: 100, status: 'Completed' }),
+		{ ok: false, error: 'order_required', availableToPay: 0, customerId: '' }
+	);
+	assert.equal(
+		validatePaymentRules({ order: openOrder, orderPayments: samplePayments, amount: 0, status: 'Completed' }).error,
+		'amount_positive'
+	);
+	assert.equal(
+		validatePaymentRules({ order: openOrder, orderPayments: samplePayments, amount: -50, status: 'Completed' }).error,
+		'amount_positive'
+	);
+	assert.equal(
+		validatePaymentRules({ order: openOrder, orderPayments: samplePayments, amount: '', status: 'Completed' }).error,
+		'amount_positive'
+	);
+	assert.equal(
+		validatePaymentRules({ order: cancelledOrder, orderPayments: [], amount: 10, status: 'Completed' }).error,
+		'order_cancelled'
+	);
+	assert.equal(
+		validatePaymentRules({ order: cancelledOrder, orderPayments: [], amount: 10, status: 'Pending' }).error,
+		'order_cancelled'
+	);
+	// Refunded or Failed payment edit on a cancelled order is allowed
+	assert.equal(
+		validatePaymentRules({
+			order: cancelledOrder,
+			existingPayment: { id: 'pay-085', order_id: 'ord-021', amount: 10, status: 'Refunded' },
+			orderPayments: [],
+			amount: 10,
+			status: 'Refunded'
+		}).ok,
+		true
+	);
+	// Overpayment blocked for Completed and new Pending
+	assert.equal(
+		validatePaymentRules({ order: openOrder, orderPayments: samplePayments, amount: 600.01, status: 'Completed' }).error,
+		'overpayment'
+	);
+	assert.equal(
+		validatePaymentRules({ order: openOrder, orderPayments: samplePayments, amount: 600.01, status: 'Pending' }).error,
+		'overpayment'
+	);
+	// Exact remaining balance succeeds
+	assert.deepEqual(
+		validatePaymentRules({ order: openOrder, orderPayments: samplePayments, amount: 600, status: 'Completed' }),
+		{ ok: true, error: '', availableToPay: 600, customerId: 'cus-001' }
+	);
+	// Self-exclusion when editing Completed payment
+	assert.deepEqual(
+		validatePaymentRules({
+			order: openOrder,
+			existingPayment: samplePayments[0],
+			orderPayments: samplePayments,
+			amount: 1000,
+			status: 'Completed'
+		}),
+		{ ok: true, error: '', availableToPay: 1000, customerId: 'cus-001' }
+	);
+	assert.equal(
+		validatePaymentRules({
+			order: openOrder,
+			existingPayment: samplePayments[0],
+			orderPayments: samplePayments,
+			amount: 1000.01,
+			status: 'Completed'
+		}).error,
+		'overpayment'
+	);
+	// Failed/Refunded bypass overpayment check
+	assert.equal(
+		validatePaymentRules({ order: openOrder, orderPayments: samplePayments, amount: 1500, status: 'Failed' }).ok,
+		true
+	);
+	// Editing notes/date of an existing Pending payment with unchanged amount skips overpayment guard
+	assert.equal(
+		validatePaymentRules({
+			order: openOrder,
+			existingPayment: { id: 'pay-002', order_id: 'ord-001', amount: 900, status: 'Pending' },
+			orderPayments: samplePayments,
+			amount: 900,
+			status: 'Pending'
+		}).ok,
+		true
+	);
+
+	// Payload coercion trims strings and parses amount
+	const coercedPay = coercePayload('payments', {
+		payment_number: '  PAY-2026-0091  ',
+		reference_number: '  BNK-99  ',
+		notes: '  Wire receipt  ',
+		method: 'Card',
+		amount: '1250.456'
+	});
+	assert.equal(coercedPay.payment_number, 'PAY-2026-0091');
+	assert.equal(coercedPay.reference_number, 'BNK-99');
+	assert.equal(coercedPay.notes, 'Wire receipt');
+	assert.equal(coercedPay.method, 'Card');
+	assert.equal(coercedPay.amount, 1250.46);
 });

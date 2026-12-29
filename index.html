@@ -22,9 +22,11 @@
 	<script type="module" src="coordinators/demo-reset.js"></script>
 	<script type="module" src="coordinators/customers-coordinator.js"></script>
 	<script type="module" src="coordinators/products-coordinator.js"></script>
+	<script type="module" src="coordinators/orders-coordinator.js"></script>
+	<script type="module" src="coordinators/payments-coordinator.js"></script>
 </head>
 <body>
-	<div class="app-wrapper" id="meridian-shell" data-meridian-demo-reset data-meridian-customers data-meridian-products>
+	<div class="app-wrapper" id="meridian-shell" data-meridian-demo-reset data-meridian-customers data-meridian-products data-meridian-orders data-meridian-payments>
 		<header class="app-header" id="app-header" data-ashlar-route-keep></header>
 
 		<main class="app-main" id="app-main" data-ashlar-ui-coordinator>
@@ -51,6 +53,8 @@
 		<div id="app-system-dialogs" data-ashlar-route-keep></div>
 		<div id="customer-overlays"></div>
 		<div id="product-overlays"></div>
+		<div id="order-overlays"></div>
+		<div id="payment-overlays"></div>
 
 		<!-- Persistent Local-First Data Layer (10 IndexedDB Stores hydrated natively via api-connector) -->
 		<div id="meridian-data-layer"
@@ -108,7 +112,7 @@
 					    data-ashlar-api-path="/customers.json"></li>
 				</ul>
 
-				<ul data-ashlar-data-coordinator="orders" data-ashlar-data-coordinator-mapper="orders" id="orders-coordinator" hidden>
+				<ul data-ashlar-data-coordinator="orders" data-ashlar-data-coordinator-mapper="orders" id="orders" data-ashlar-search data-ashlar-hash="orders-search" hidden>
 					<li data-ashlar-data-store
 					    id="meridian_orders"
 					    data-ashlar-data-store-stale="never"
@@ -130,12 +134,12 @@
 					    data-ashlar-api-path="/order_items.json"></li>
 				</ul>
 
-				<ul data-ashlar-data-coordinator="payments" data-ashlar-data-coordinator-mapper="payments" id="payments-coordinator" hidden>
+				<ul data-ashlar-data-coordinator="payments" data-ashlar-data-coordinator-mapper="payments" id="payments" data-ashlar-search data-ashlar-hash="payments-search" hidden>
 					<li data-ashlar-data-store
 					    id="meridian_payments"
 					    data-ashlar-data-store-stale="never"
 					    data-ashlar-data-store-indexes="customer_id,order_id,status,method,payment_date"
-					    data-ashlar-data-store-search-fields="id,payment_number,reference_number,customer_id,order_id,method,status"></li>
+					    data-ashlar-data-store-search-fields="id,payment_number,reference_number,customer_id,order_id,method,status,notes"></li>
 					<li data-ashlar-api-connector
 					    data-ashlar-api-base-url="data"
 					    data-ashlar-api-path="/payments.json"></li>
@@ -202,6 +206,12 @@
 	<template data-ashlar-route="/customers/:id" data-ashlar-route-target="customer-overlays" data-ashlar-include="partials/customers/shared.html"></template>
 	<template data-ashlar-route="/products" data-ashlar-route-target="product-overlays" data-ashlar-include="partials/products/shared.html"></template>
 	<template data-ashlar-route="/products/:id" data-ashlar-route-target="product-overlays" data-ashlar-include="partials/products/shared.html"></template>
+	<template data-ashlar-route="/orders" data-ashlar-route-target="order-overlays" data-ashlar-include="partials/orders/shared.html"></template>
+	<template data-ashlar-route="/orders/new" data-ashlar-route-target="order-overlays" data-ashlar-include="partials/orders/shared.html"></template>
+	<template data-ashlar-route="/orders/:id" data-ashlar-route-target="order-overlays" data-ashlar-include="partials/orders/shared.html"></template>
+	<template data-ashlar-route="/orders/:id/edit" data-ashlar-route-target="order-overlays" data-ashlar-include="partials/orders/shared.html"></template>
+	<template data-ashlar-route="/payments" data-ashlar-route-target="payment-overlays" data-ashlar-include="partials/payments/shared.html"></template>
+	<template data-ashlar-route="/payments/:id" data-ashlar-route-target="payment-overlays" data-ashlar-include="partials/payments/shared.html"></template>
 
 	<!-- Primary SPA Route Templates (swapped into #app-outlet by ashlar-router) -->
 	<template data-ashlar-route="/" data-ashlar-route-title="Dashboard — Meridian Operations" data-ashlar-include="partials/dashboard/index.html"></template>

@@ -86,3 +86,129 @@
 		}
 	}
 }
+
+:is(#order-kpis, #order-form-summary) {
+	@include grid-auto(11rem);
+	@include p(var(--size-md));
+	@include gap(var(--size-md));
+}
+
+:is(#order-editor, #order-form) {
+	@include flex-col;
+	@include gap(var(--size-md));
+}
+
+#order-form-fields {
+	@include form-grid;
+
+	> .form-element { grid-column: span 2; }
+	> .form-element:nth-child(4),
+	> .form-element:nth-child(5) { grid-column: span 3; }
+	> .form-element:last-child { grid-column: 1 / -1; }
+}
+
+#order-items-repeater {
+	[data-ashlar-repeater-item] {
+		@include flex-wrap;
+		@include items-start;
+		@include gap(var(--size-sm));
+
+		> .form-element {
+			flex: 1 1 6.5rem;
+		}
+
+		> .form-element:nth-of-type(1) {
+			flex: 2 1 16rem;
+		}
+
+		> .form-element:last-of-type output {
+			@include flex;
+			@include items-center;
+			@include justify-end;
+			min-height: calc(var(--control-line-height) + 2 * var(--input-padding-y, var(--size-xs-up)) + 2 * var(--border-width));
+		}
+
+		> [data-ashlar-repeater-remove] {
+			@include mt(calc(var(--size-lg) + var(--size-2xs)));
+		}
+
+		@include mq-down(lg) {
+			> .form-element:nth-of-type(1) { flex-basis: 100%; }
+		}
+	}
+}
+
+#order-form > .form-actions {
+	@include flex-row;
+	@include flex-wrap;
+	@include justify-end;
+	@include gap(var(--size-sm));
+	@include p(var(--size-md));
+	list-style: none;
+}
+
+#order-tabs {
+	> nav { @include flex-wrap; }
+	dd { overflow-wrap: anywhere; }
+}
+
+:is(#orders-table, #order-line-items, #order-payments, #order-activity) {
+	@include overflow-x-auto;
+}
+
+#orders-table {
+	th { --th-single-action-min-width: 4.5rem; }
+	td > menu { @include flex-row; @include gap(var(--size-xs)); }
+
+	@include mq-down(md) {
+		> .ashlar-table__toolbar {
+			@include flex-wrap;
+			@include gap(var(--size-sm));
+			--table-toolbar-block-size: auto;
+
+			> search { flex-basis: 100%; }
+		}
+	}
+}
+
+#payment-kpis {
+	@include grid-4(true);
+	@include p(var(--size-md));
+	@include gap(var(--size-md));
+}
+
+#payment-modal > #payment-form {
+	@include modal-lg;
+}
+
+#payment-form-fields {
+	@include form-grid;
+
+	> .form-element { grid-column: span 3; }
+	> .form-element:first-child { grid-column: 1 / -1; }
+	> .form-element:last-child { grid-column: 1 / -1; }
+}
+
+#payment-tabs {
+	> nav { @include flex-wrap; }
+	dd { overflow-wrap: anywhere; }
+}
+
+:is(#payments-table, #payment-order-history, #payment-activity) {
+	@include overflow-x-auto;
+}
+
+#payments-table {
+	th { --th-single-action-min-width: 4.5rem; }
+	td > menu { @include flex-row; @include gap(var(--size-xs)); }
+
+	@include mq-down(md) {
+		> .ashlar-table__toolbar {
+			@include flex-wrap;
+			@include gap(var(--size-sm));
+			--table-toolbar-block-size: auto;
+
+			> search { flex-basis: 100%; }
+		}
+	}
+}
