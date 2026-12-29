@@ -48,10 +48,15 @@ import {
 	validatePaymentRules
 } from '../models/ledger-model.js';
 import {
+	EMPLOYEE_STATUSES,
+	WORKLOAD_LEVELS,
+	WORKLOAD_PROGRESS_MAX,
 	isTaskOverdue,
 	computeWorkloadLevel,
 	calculateProjectProgress,
+	findEmployeeProjectIds,
 	calculateEmployeeWorkload,
+	validateEmployeeHierarchy,
 	reconcileDeliveryRollups
 } from '../models/delivery-model.js';
 
@@ -606,4 +611,70 @@ test('Ledger Model Phase 6: payment constants, numbering, available balance, rul
 	assert.equal(coercedPay.notes, 'Wire receipt');
 	assert.equal(coercedPay.method, 'Card');
 	assert.equal(coercedPay.amount, 1250.46);
+});
+
+test('Delivery Model Phase 7: employee constants, payload coercion, hierarchy cycles, and project ID deduplication', () => {
+	assert.deepEqual(EMPLOYEE_STATUSES, ['Active', 'On Leave', 'Inactive']);
+	assert.deepEqual(WORKLOAD_LEVELS, ['Idle', 'Balanced', 'High', 'Overloaded']);
+	assert.equal(Object.isFrozen(EMPLOYEE_STATUSES), true);
+	assert.equal(Object.isFrozen(WORKLOAD_LEVELS), true);
+	assert.equal(WORKLOAD_PROGRESS_MAX, 8);
+
+	const coerced = coercePayload('employees', {
+		full_name: '  Mia Kralj  ',
+		position: '  Analyst ',
+		department: ' Finance ',
+		email: ' mia@meridian.example ',
+		phone: ' +43 1 590 9999 ',
+		manager_id: '   '
+	});
+	assert.equal(coerced.full_name, 'Mia Kralj');
+	assert.equal(coerced.position, 'Analyst');
+	assert.equal(coerced.department, 'Finance');
+	assert.equal(coerced.email, 'mia@meridian.example');
+	assert.equal(coerced.phone, '+43 1 590 9999');
+	assert.equal(coerced.manager_id, null);
+
+	const empDefaults = createDefaults('employees', 'emp-013', '2026-12-29');
+	assert.equal(empDefaults.phone, '');
+	assert.equal(empDefaults.hire_date, '2026-12-29');
+	assert.equal(empDefaults.status, 'Active');
+	assert.equal(empDefaults.manager_id, null);
+	assert.equal(empDefaults.workload_level, 'Idle');
+	assert.equal(empDefaults.projects_count, 0);
+	assert.equal(empDefaults.active_tasks_count, 0);
+	assert.equal(empDefaults.completed_tasks_count, 0);
+	assert.equal(empDefaults.overdue_tasks_count, 0);
+
+	// Guard against completed tasks flagged is_overdue
+	assert.equal(calculateProjectProgress([
+		{ id: 't1', status: 'Completed', is_overdue: true },
+		{ id: 't2', status: 'In Progress', is_overdue: true }
+	]).overdue_tasks_count, 1);
+	assert.equal(calculateEmployeeWorkload('emp-001', [
+		{ id: 't1', project_id: 'prj-001', assignee_id: 'emp-001', status: 'Completed', is_overdue: true },
+		{ id: 't2', project_id: 'prj-001', assignee_id: 'emp-001', status: 'Todo', is_overdue: true }
+	], []).overdue_tasks_count, 1);
+
+	const here = path.dirname(fileURLToPath(import.meta.url));
+	const seedEmployees = JSON.parse(fs.readFileSync(path.resolve(here, '../data/employees.json'), 'utf8'));
+	const seedProjects = JSON.parse(fs.readFileSync(path.resolve(here, '../data/projects.json'), 'utf8'));
+	const seedTasks = JSON.parse(fs.readFileSync(path.resolve(here, '../data/tasks.json'), 'utf8'));
+
+	assert.deepEqual(validateEmployeeHierarchy(seedEmployees, 'emp-001', null), { ok: true, error: '' });
+	assert.deepEqual(validateEmployeeHierarchy(seedEmployees, 'emp-001', ''), { ok: true, error: '' });
+	assert.deepEqual(validateEmployeeHierarchy(seedEmployees, 'emp-004', 'emp-002'), { ok: true, error: '' });
+	assert.deepEqual(validateEmployeeHierarchy(seedEmployees, '', 'emp-001'), { ok: true, error: '' });
+	assert.deepEqual(validateEmployeeHierarchy(seedEmployees, 'emp-001', 'emp-001'), { ok: false, error: 'manager_self' });
+	assert.deepEqual(validateEmployeeHierarchy(seedEmployees, 'emp-001', 'emp-002'), { ok: false, error: 'manager_cycle' });
+	assert.deepEqual(validateEmployeeHierarchy(seedEmployees, 'emp-001', 'emp-004'), { ok: false, error: 'manager_cycle' });
+	assert.deepEqual(validateEmployeeHierarchy(seedEmployees, 'emp-001', 'emp-999'), { ok: false, error: 'manager_missing' });
+
+	for (const emp of seedEmployees) {
+		assert.equal(findEmployeeProjectIds(emp.id, seedProjects, seedTasks).length, emp.projects_count, emp.id + ' projects_count mismatch');
+	}
+	assert.equal(findEmployeeProjectIds('emp-001', seedProjects, seedTasks).length, 4);
+	assert.equal(findEmployeeProjectIds('emp-002', seedProjects, seedTasks).length, 7);
+	assert.equal(findEmployeeProjectIds('emp-004', seedProjects, seedTasks).length, 8);
+	assert.equal(findEmployeeProjectIds('emp-012', seedProjects, seedTasks).length, 0);
 });

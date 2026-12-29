@@ -87,7 +87,7 @@
 	}
 }
 
-:is(#order-kpis, #order-form-summary) {
+:is(#order-kpis, #order-form-summary, #employee-kpis) {
 	@include grid-auto(11rem);
 	@include p(var(--size-md));
 	@include gap(var(--size-md));
@@ -177,7 +177,7 @@
 	@include gap(var(--size-md));
 }
 
-#payment-modal > #payment-form {
+:is(#payment-modal > #payment-form, #employee-modal > #employee-form) {
 	@include modal-lg;
 }
 
@@ -199,6 +199,47 @@
 }
 
 #payments-table {
+	th { --th-single-action-min-width: 4.5rem; }
+	td > menu { @include flex-row; @include gap(var(--size-xs)); }
+
+	@include mq-down(md) {
+		> .ashlar-table__toolbar {
+			@include flex-wrap;
+			@include gap(var(--size-sm));
+			--table-toolbar-block-size: auto;
+
+			> search { flex-basis: 100%; }
+		}
+	}
+}
+
+#employee-form-fields {
+	@include form-grid;
+
+	datalist { @include hidden; }
+	> .form-element { grid-column: span 3; }
+}
+
+#employee-detail .meta-grid dd {
+	overflow-wrap: anywhere;
+}
+
+#employee-tabs {
+	> nav { @include flex-wrap; }
+	dd { overflow-wrap: anywhere; }
+}
+
+:is(#employees-table, #employee-tasks, #employee-projects, #employee-reports, #employee-activity) {
+	@include overflow-x-auto;
+}
+
+:is(#employees-table, #employee-projects) td > :has(> [data-ashlar-progress]) {
+	@include mt(var(--size-2xs));
+	min-inline-size: 5rem;
+}
+
+#employees-table {
+	[data-meridian-contact] { overflow-wrap: anywhere; }
 	th { --th-single-action-min-width: 4.5rem; }
 	td > menu { @include flex-row; @include gap(var(--size-xs)); }
 

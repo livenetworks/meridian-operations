@@ -77,7 +77,7 @@ test('Phase 2 Architecture: 10 api-connector + data-store pairs and 7 idiomatic 
 
 	// All 10 coordinators + namespaced meridian_* stores + api-connectors declared outside #app-outlet
 	for (const entity of Object.keys(EXPECTED_COUNTS)) {
-		const id = ['customers', 'products', 'product_categories', 'orders', 'payments'].includes(entity) ? entity : entity + '-coordinator';
+		const id = ['customers', 'products', 'product_categories', 'orders', 'payments', 'employees'].includes(entity) ? entity : entity + '-coordinator';
 		const coordRe = new RegExp('data-ashlar-data-coordinator="' + entity + '"[^>]*id="' + id + '"');
 		const storeRe = new RegExp(`<li\\s+data-ashlar-data-store[\\s\\S]*?id="meridian_${entity}"[\\s\\S]*?data-ashlar-data-store-stale="never"[\\s\\S]*?><\\/li>`);
 		const connRe = new RegExp(`<li\\s+data-ashlar-api-connector[\\s\\S]*?data-ashlar-api-base-url="data"[\\s\\S]*?data-ashlar-api-path="\\/${entity}\\.json"\\s*><\\/li>`);
@@ -121,6 +121,7 @@ test('Phase 2 Architecture: 10 api-connector + data-store pairs and 7 idiomatic 
 	assert.match(indexHtml, /data-ashlar-hash="products-search"/, 'Missing hash-backed search host on products coordinator');
 	assert.match(indexHtml, /data-ashlar-hash="categories-search"/, 'Missing hash-backed search host on product_categories coordinator');
 	assert.match(indexHtml, /data-ashlar-hash="orders-search"/, 'Missing hash-backed search host on orders coordinator');
+	assert.match(indexHtml, /data-ashlar-hash="employees-search"/, 'Missing hash-backed search host on employees coordinator');
 });
 
 test('Phase 2 Seed Dataset: exact 990 records across 10 JSON files with canonical string IDs and unique business keys', () => {

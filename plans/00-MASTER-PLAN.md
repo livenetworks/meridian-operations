@@ -15,8 +15,8 @@ This document serves as the central index and architectural contract for buildin
 | 4 | Products & Product Categories (catalog, SKU, stock) | Verified including catalog/categories CRUD, SKU & category uniqueness, stock states, delete protections and Scenario C historical prices | [04-products.md](./04-products.md) |
 | 5 | Orders & Order Items (`repeater`, calculations, historical prices) | Verified including directory cross-field search/filters/sorts, multi-line repeater CRUD, live VAT & receivable calculations (Scenario B), historical unit prices & inactive row preservation (Scenario C), suspended customer & inactive product guards, and payment-linked delete protection | [05-orders.md](./05-orders.md) |
 | 6 | Payments (linking, overpayment, `Refunded`) | Verified including native store search/filters/sorts, `/payments?order_id=...#payment-modal` deep link, native options order selector, Customer↔Order alignment, overpayment & Cancelled-order guards, `Pending`/`Failed`/`Refunded` accounting rules, Scenario D live rollups, and reload persistence | [06-payments.md](./06-payments.md) |
-| 7 | Employees (directory, manager, detail, workload) | Next | [07-employees.md](./07-employees.md) |
-| 8 | Projects & Tasks (tasks, task-driven progress, due dates) | Planned | [08-projects-and-tasks.md](./08-projects-and-tasks.md) |
+| 7 | Employees (directory, manager, detail, workload) | Verified including workforce directory search/filters/sorts, obfuscated contacts, workload progress indicators, manager options & hierarchy cycle guards, 4-tab employee detail with direct reports, delete protections, and reload persistence | [07-employees.md](./07-employees.md) |
+| 8 | Projects & Tasks (tasks, task-driven progress, due dates) | Next | [08-projects-and-tasks.md](./08-projects-and-tasks.md) |
 | 9 | Dashboard (9 live KPIs + 5 visualizations) | Planned | [09-dashboard.md](./09-dashboard.md) |
 | 10 | Reports (8 reports over the same IndexedDB data) | Planned | [10-reports.md](./10-reports.md) |
 | 11 | Final Verification (Scenarios A–F) + cleanup of legacy demos | Planned | [11-final-verification-and-cleanup.md](./11-final-verification-and-cleanup.md) |
@@ -30,7 +30,7 @@ This document serves as the central index and architectural contract for buildin
 Copy the following prompt at the start of a new session (replacing the phase number/file):
 
 ```text
-Read plans/00-MASTER-PLAN.md and plans/05-orders.md and implement ONLY that phase according to the rules. Upon completion, verify, present a structured report in Macedonian, and stop.
+Read plans/00-MASTER-PLAN.md and plans/08-projects-and-tasks.md and implement ONLY that phase according to the rules. Upon completion, verify, present a structured report in Macedonian, and stop.
 ```
 
 ---

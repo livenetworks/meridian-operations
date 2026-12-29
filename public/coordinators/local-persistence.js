@@ -4,7 +4,7 @@
  * writes for static `data/*.json` stores (GET sync stays 100% native in `api-connector`).
  * 2) Static `.json` files return 405 on POST/PUT/DELETE, which would roll back IndexedDB.
  * 3) Listens on `this.dom` for connector write requests, store ready/error/mutation events,
- * coordinator request-* tracking (deletes in bubble), and `meridian-demo-reset:completed`.
+ * coordinator request-* tracking (bubble phase so capture guards can reject first), and `meridian-demo-reset:completed`.
  * 4) Dispatches `ashlar-api-connector:created|updated|deleted|bulk-deleted` and `meridian-data:ready`.
  * 5) Pure rules live in `models/persistence-model.js`. Zero `document.*`, zero UI text.
  */
@@ -55,8 +55,8 @@ import {
 			}
 		}
 
-		on('ashlar-data-coordinator:request-create', () => this._track(2), true);
-		on('ashlar-data-coordinator:request-update', () => this._track(1), true);
+		on('ashlar-data-coordinator:request-create', () => this._track(2));
+		on('ashlar-data-coordinator:request-update', () => this._track(1));
 		on('ashlar-data-coordinator:request-delete', () => this._track(1));
 		on('ashlar-data-coordinator:request-bulk-delete', () => this._track(1));
 		for (const ev of ['created', 'updated', 'deleted']) on('ashlar-data-store:' + ev, () => this._ack());

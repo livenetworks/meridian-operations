@@ -1,0 +1,114 @@
+<dialog class="ashlar-modal" id="employee-modal" data-ashlar-modal data-ashlar-modal-mode="new" aria-labelledby="employee-modal-title">
+	<form method="post" id="employee-form" data-ashlar-form="employee-form" action="/employees" data-ashlar-form-action-edit="/employees/:id" data-ashlar-data-coordinator-scope="employees" data-ashlar-autosave="meridian-employee-form">
+		<input type="hidden" name="id" data-ashlar-autosave-exclude>
+		<input type="hidden" name="_method" data-ashlar-autosave-exclude>
+		<header>
+			<hgroup>
+				<h3 id="employee-modal-title">
+					<span data-ashlar-modal-when="new">New Employee</span>
+					<span data-ashlar-modal-when="edit">Edit Employee</span>
+				</h3>
+				<p>Role assignment, reporting manager and contact details</p>
+			</hgroup>
+			<button type="button" data-ashlar-modal-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+		</header>
+		<main id="employee-form-fields">
+			<div class="form-element">
+				<label for="employee-full-name">Full name</label>
+				<input id="employee-full-name" name="full_name" type="text" required data-ashlar-validate autofocus>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Full name is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="employee-position">Position</label>
+				<input id="employee-position" name="position" type="text" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Position is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="employee-department">Department</label>
+				<input id="employee-department" name="department" type="text" list="employee-department-options" required data-ashlar-validate>
+				<datalist id="employee-department-options"></datalist>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Department is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="employee-status">Status</label>
+				<select id="employee-status" name="status" required data-ashlar-validate>
+					<option>Active</option>
+					<option>On Leave</option>
+					<option>Inactive</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select an employee status.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="employee-email">Email</label>
+				<input id="employee-email" name="email" type="email" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Email is required.</li>
+					<li class="hidden" data-ashlar-validate-error="typeMismatch">Enter a valid email address.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="employee-phone">Phone</label>
+				<input id="employee-phone" name="phone" type="tel">
+			</div>
+			<div class="form-element">
+				<label for="employee-hire-date">Hire date</label>
+				<input id="employee-hire-date" name="hire_date" type="date" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Hire date is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="employee-manager-id">Reporting manager</label>
+				<select id="employee-manager-id" name="manager_id" data-ashlar-options="employees" data-ashlar-options-value="id" data-ashlar-options-label="manager_option_label" data-ashlar-validate>
+					<option value="">None / Top-level</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="manager_self">An employee cannot be their own reporting manager.</li>
+					<li class="hidden" data-ashlar-validate-error="manager_cycle">This reporting line creates a cycle in the management hierarchy.</li>
+					<li class="hidden" data-ashlar-validate-error="manager_missing">Select an existing employee or None / Top-level.</li>
+				</ul>
+			</div>
+		</main>
+		<footer>
+			<button type="button" class="btn btn-ghost" data-ashlar-modal-close>Cancel</button>
+			<button type="submit" class="btn">Save Employee</button>
+		</footer>
+	</form>
+</dialog>
+
+<template data-ashlar-template="employee-department-suggestion">
+	<option value="{{department}}"></option>
+</template>
+
+<template data-ashlar-template="employee-contact">
+	<a data-ashlar-obfuscator data-ashlar-obfuscator-codec="base64" href="{{href}}">{{text}}</a>
+</template>
+
+<ul hidden id="employee-dict">
+	<li data-meridian-dict="employee-created-title">Employee added</li>
+	<li data-meridian-dict="employee-created-message">The employee profile has been added to the directory.</li>
+	<li data-meridian-dict="employee-updated-title">Employee updated</li>
+	<li data-meridian-dict="employee-updated-message">Employee profile changes have been saved.</li>
+	<li data-meridian-dict="employee-deleted-title">Employee deleted</li>
+	<li data-meridian-dict="employee-deleted-message">The employee profile has been removed from the directory.</li>
+	<li data-meridian-dict="employee-blocked-title">Employee deletion restricted</li>
+	<li data-meridian-dict="employee-blocked-message">This employee manages projects, direct reports, or assigned tasks. Reassign them before deleting.</li>
+	<li data-meridian-dict="employee-self-title">Invalid reporting line</li>
+	<li data-meridian-dict="employee-self-message">An employee cannot be assigned as their own reporting manager.</li>
+	<li data-meridian-dict="employee-cycle-title">Management cycle blocked</li>
+	<li data-meridian-dict="employee-cycle-message">The selected reporting manager creates a cycle in the management hierarchy.</li>
+	<li data-meridian-dict="employee-manager-missing-title">Reporting manager unavailable</li>
+	<li data-meridian-dict="employee-manager-missing-message">Select an existing employee or None / Top-level.</li>
+	<li data-meridian-dict="employee-missing-title">Employee not found</li>
+	<li data-meridian-dict="employee-missing-message">The requested employee profile is unavailable.</li>
+	<li data-meridian-dict="employee-error-title">Employee operation failed</li>
+	<li data-meridian-dict="employee-error-message">The employee operation could not be completed. Please try again.</li>
+</ul>

@@ -74,7 +74,13 @@ export function coercePayload(entity, raw) {
 			if (Number.isFinite(n)) out[field] = INTEGER_FIELDS.has(field) ? Math.trunc(n) : round2(n);
 		}
 	}
-	if (entity === 'employees' && out.manager_id === '') out.manager_id = null;
+	if (entity === 'employees') {
+		for (const k of ['full_name', 'position', 'department', 'email', 'phone']) {
+			if (typeof out[k] === 'string') out[k] = out[k].trim();
+		}
+		if (typeof out.manager_id === 'string') out.manager_id = out.manager_id.trim();
+		if (out.manager_id === '') out.manager_id = null;
+	}
 	if (entity === 'tasks' && out.assignee_id === '') out.assignee_id = null;
 	if (entity === 'products') {
 		if (typeof out.name === 'string') out.name = out.name.trim();
@@ -107,7 +113,7 @@ export function createDefaults(entity, canonicalId, todayIso = new Date().toISOS
 	if (entity === 'orders') return { order_number: 'ORD-2026-' + seq4, created_at: todayIso, expected_delivery_at: todayIso, status: 'Draft', items_count: 0, subtotal: 0, tax: 0, total: 0, paid_amount: 0, refunded_amount: 0, outstanding_amount: 0, payment_status: 'Unpaid', notes: '' };
 	if (entity === 'order_items') return { quantity: 1, unit_price: 0, discount_pct: 0, line_total: 0 };
 	if (entity === 'payments') return { payment_number: 'PAY-2026-' + seq4, payment_date: todayIso, amount: 0, method: 'Bank Transfer', status: 'Completed', reference_number: '', notes: '' };
-	if (entity === 'employees') return { hire_date: todayIso, status: 'Active', manager_id: null, projects_count: 0, active_tasks_count: 0, completed_tasks_count: 0, overdue_tasks_count: 0, workload_level: 'Idle' };
+	if (entity === 'employees') return { phone: '', hire_date: todayIso, status: 'Active', manager_id: null, projects_count: 0, active_tasks_count: 0, completed_tasks_count: 0, overdue_tasks_count: 0, workload_level: 'Idle' };
 	if (entity === 'projects') return { start_date: todayIso, due_date: todayIso, status: 'Planning', priority: 'Medium', budget: 0, tasks_count: 0, completed_tasks_count: 0, overdue_tasks_count: 0, progress: 0 };
 	if (entity === 'tasks') return { assignee_id: null, status: 'Todo', priority: 'Medium', start_date: todayIso, due_date: todayIso, completed_at: null, is_overdue: false };
 	return {};

@@ -24,9 +24,10 @@
 	<script type="module" src="coordinators/products-coordinator.js"></script>
 	<script type="module" src="coordinators/orders-coordinator.js"></script>
 	<script type="module" src="coordinators/payments-coordinator.js"></script>
+	<script type="module" src="coordinators/employees-coordinator.js"></script>
 </head>
 <body>
-	<div class="app-wrapper" id="meridian-shell" data-meridian-demo-reset data-meridian-customers data-meridian-products data-meridian-orders data-meridian-payments>
+	<div class="app-wrapper" id="meridian-shell" data-meridian-demo-reset data-meridian-customers data-meridian-products data-meridian-orders data-meridian-payments data-meridian-employees>
 		<header class="app-header" id="app-header" data-ashlar-route-keep></header>
 
 		<main class="app-main" id="app-main" data-ashlar-ui-coordinator>
@@ -55,6 +56,7 @@
 		<div id="product-overlays"></div>
 		<div id="order-overlays"></div>
 		<div id="payment-overlays"></div>
+		<div id="employee-overlays"></div>
 
 		<!-- Persistent Local-First Data Layer (10 IndexedDB Stores hydrated natively via api-connector) -->
 		<div id="meridian-data-layer"
@@ -148,7 +150,7 @@
 
 			<!-- Domain Subtree 3: Delivery & Workforce (Employees, Projects, Tasks) -->
 			<div id="meridian-delivery-domain" data-meridian-delivery-rollups>
-				<ul data-ashlar-data-coordinator="employees" data-ashlar-data-coordinator-mapper="employees" id="employees-coordinator" hidden>
+				<ul data-ashlar-data-coordinator="employees" data-ashlar-data-coordinator-mapper="employees" id="employees" data-ashlar-search data-ashlar-hash="employees-search" hidden>
 					<li data-ashlar-data-store
 					    id="meridian_employees"
 					    data-ashlar-data-store-stale="never"
@@ -212,6 +214,8 @@
 	<template data-ashlar-route="/orders/:id/edit" data-ashlar-route-target="order-overlays" data-ashlar-include="partials/orders/shared.html"></template>
 	<template data-ashlar-route="/payments" data-ashlar-route-target="payment-overlays" data-ashlar-include="partials/payments/shared.html"></template>
 	<template data-ashlar-route="/payments/:id" data-ashlar-route-target="payment-overlays" data-ashlar-include="partials/payments/shared.html"></template>
+	<template data-ashlar-route="/employees" data-ashlar-route-target="employee-overlays" data-ashlar-include="partials/employees/shared.html"></template>
+	<template data-ashlar-route="/employees/:id" data-ashlar-route-target="employee-overlays" data-ashlar-include="partials/employees/shared.html"></template>
 
 	<!-- Primary SPA Route Templates (swapped into #app-outlet by ashlar-router) -->
 	<template data-ashlar-route="/" data-ashlar-route-title="Dashboard — Meridian Operations" data-ashlar-include="partials/dashboard/index.html"></template>

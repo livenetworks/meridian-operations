@@ -7,22 +7,150 @@
 	</nav>
 	<hgroup>
 		<h1>Employees</h1>
-		<p>Staff directory, reporting hierarchy, and active task workload (UI module scheduled in Phase 7).</p>
+		<p>Manage workforce directory, reporting lines, project assignments and active task workload.</p>
 	</hgroup>
-	<a href="/employees/emp-001" class="btn">Sample Employee Detail</a>
+	<a href="#employee-modal" class="btn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg> New Employee</a>
 </header>
 
-<section class="section-card">
-	<header>
-		<h2>Employees Module Shell</h2>
-		<span class="badge neutral">Phase 7 Target</span>
-	</header>
-	<main>
-		<div data-ashlar-empty-state="no-data">
-			<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-users"></use></svg>
-			<h3>Employees Directory Shell Ready</h3>
-			<p>Employee management, assigned projects, and workload analytics will be connected in Phase 7.</p>
-			<a href="/employees/emp-001" class="btn">Open Employee Detail (/employees/emp-001)</a>
-		</div>
-	</main>
+<section class="section-card" id="employees-directory" data-ashlar-table-coordinator data-meridian-employees-directory>
+	<div id="employees-table" data-ashlar-table="employees" data-ashlar-table-source="employees">
+		<header class="ashlar-table__toolbar">
+			<search aria-label="Search employees">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+				<input id="employee-search" type="search" placeholder="Search name, position or department…" aria-label="Search employees" data-ashlar-search-for="employees">
+				<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="employees"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+			</search>
+			<button type="button" class="btn btn-outline" data-ashlar-popover-for="employee-status-popover">Status <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+			<div id="employee-status-popover" data-ashlar-popover>
+				<ul id="employee-status-filter" data-ashlar-filter="employees" data-ashlar-hash="employees-status">
+					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
+					<li><label><input type="checkbox" value="Active" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
+					<li><label><input type="checkbox" value="On Leave" data-ashlar-filter-key="status" data-ashlar-filter-value="On Leave"> On Leave</label></li>
+					<li><label><input type="checkbox" value="Inactive" data-ashlar-filter-key="status" data-ashlar-filter-value="Inactive"> Inactive</label></li>
+				</ul>
+			</div>
+			<button type="button" class="btn btn-outline" data-ashlar-popover-for="employee-department-popover">Department <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+			<div id="employee-department-popover" data-ashlar-popover>
+				<ul id="employee-department-filter" data-ashlar-filter="employees" data-ashlar-hash="employees-department">
+					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All departments</label></li>
+				</ul>
+			</div>
+			<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+		</header>
+		<table aria-label="Employees directory">
+			<thead>
+				<tr>
+					<th scope="col">
+						<span>Employee</span>
+						<ul data-ashlar-sort="employees" data-ashlar-sort-field="full_name" data-ashlar-sort-state="none" data-ashlar-hash="employees-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Employee ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Employee descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Employee sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Department</span>
+						<ul data-ashlar-sort="employees" data-ashlar-sort-field="department" data-ashlar-sort-state="none" data-ashlar-hash="employees-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Department ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Department descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Department sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">Manager</th>
+					<th scope="col">Contact</th>
+					<th scope="col">
+						<span>Hire date</span>
+						<ul data-ashlar-sort="employees" data-ashlar-sort-field="hire_date" data-ashlar-sort-state="none" data-ashlar-hash="employees-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Hire date ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Hire date descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Hire date sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Status</span>
+						<ul data-ashlar-sort="employees" data-ashlar-sort-field="status" data-ashlar-sort-state="none" data-ashlar-hash="employees-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Status ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Status descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Status sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Projects</span>
+						<ul data-ashlar-sort="employees" data-ashlar-sort-field="projects_count" data-ashlar-sort-state="none" data-ashlar-hash="employees-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Projects ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Projects descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Projects sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Workload</span>
+						<ul data-ashlar-sort="employees" data-ashlar-sort-field="active_tasks_count" data-ashlar-sort-state="none" data-ashlar-hash="employees-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Workload ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Workload descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Workload sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">Actions</th>
+				</tr>
+			</thead>
+			<tbody data-ashlar-table-body></tbody>
+		</table>
+		<footer class="ashlar-table__footer">
+			<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+			<span><strong data-ashlar-table-total data-ashlar-number></strong> employees</span>
+		</footer>
+		<template data-ashlar-template="employees-row">
+			<tr data-ashlar-table-row>
+				<td><a href="/employees/{{id}}"><strong>{{full_name}}</strong></a><br><small>{{position}}</small></td>
+				<td data-ashlar-label="Department">{{department}}</td>
+				<td data-ashlar-label="Manager">
+					<a href="/employees/{{manager_id}}" class="hidden" data-ashlar-show="has_manager">{{manager_name}}</a>
+					<span class="badge neutral hidden" data-ashlar-show="is_top_level">Top-level</span>
+				</td>
+				<td data-ashlar-label="Contact">
+					<span data-meridian-contact="email" data-contact-text="{{email_encoded}}" data-contact-href="{{email_href}}"></span><br>
+					<span data-meridian-contact="phone" data-contact-text="{{phone_encoded}}" data-contact-href="{{phone_href}}"></span>
+				</td>
+				<td data-ashlar-label="Hire date"><time data-ashlar-date datetime="{{hire_date}}"></time></td>
+				<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+				<td data-ashlar-label="Projects"><data value="{{projects_count}}" data-ashlar-number data-ashlar-value="{{projects_count}}"></data></td>
+				<td data-ashlar-label="Workload">
+					<span class="badge {{workload_tone}}">{{workload_level}}</span>
+					<small><data value="{{active_tasks_count}}" data-ashlar-number data-ashlar-value="{{active_tasks_count}}"></data> active</small>
+					<div class="progress">
+						<div data-ashlar-progress="{{active_tasks_count}}" data-ashlar-progress-max="8" class="{{workload_bar_tone}}" aria-label="Active task workload"></div>
+					</div>
+				</td>
+				<td>
+					<menu>
+						<li><a href="#employee-modal:{{id}}" class="btn btn-ghost">Edit</a></li>
+						<li>
+							<button type="button" class="btn btn-ghost error" data-ashlar-table-row-action="delete" data-ashlar-confirm>
+								<span data-ashlar-confirm-idle>Delete</span><span data-ashlar-confirm-active hidden>Confirm?</span>
+							</button>
+						</li>
+					</menu>
+				</td>
+			</tr>
+		</template>
+		<template data-ashlar-template="employees-empty">
+			<div data-ashlar-empty-state="no-data">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-users"></use></svg>
+				<h3>No employees yet</h3>
+				<p>Add an employee profile to manage assignments and reporting lines.</p>
+				<a href="#employee-modal" class="btn">New Employee</a>
+			</div>
+		</template>
+		<template data-ashlar-template="employees-empty-filtered">
+			<div data-ashlar-empty-state="no-results">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+				<h3>No matching employees</h3>
+				<p>Adjust your search or filters.</p>
+				<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+			</div>
+		</template>
+		<template data-ashlar-template="employee-department-option">
+			<li><label><input type="checkbox" name="department" data-ashlar-filter-key="department" data-ashlar-attr="value:department,data-ashlar-filter-value:department"> <span data-ashlar-field="department"></span></label></li>
+		</template>
+	</div>
 </section>

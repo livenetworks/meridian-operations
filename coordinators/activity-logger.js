@@ -1,29 +1,19 @@
 /**
  * Meridian Operations — Audit Trail & Activity Logger Coordinator (`data-meridian-activity-logger`)
- *
- * §9.5 Architectural Contract (5 Mandatory Points):
- * 1. Problem it solves: Tracks changes to authored business fields across the 9 domain stores and
- *    automatically records audit trail entries in `activity_logs` using templates from a local HTML dictionary.
- * 2. Why declarative HTML is not enough: `data-store` is orthogonal to other stores and does not
- *    generate cross-entity audit logs on its own.
- * 3. Events listened to (on `this.dom`): `ashlar-data-store:created`, `ashlar-data-store:updated`,
- *    `ashlar-data-store:deleted`, `ashlar-data-coordinator:request-delete` (to snapshot the label before deletion).
- * 4. Commands and events dispatched (CQS): `ashlar-data-coordinator:request-create` to
- *    `[data-ashlar-data-coordinator="activity_logs"]`.
- * 5. Strict boundaries: Compares only authored business fields (`BUSINESS_FIELDS`), so rollup
- *    updates from other coordinators are naturally ignored without shared state.
- *    Zero `document.*` calls, zero hardcoded UI text in JS.
+ * §9.5: 1) Logs authored business field changes across the 9 domain stores into `activity_logs`.
+ * 2) `data-store` does not emit cross-entity audit entries declaratively.
+ * 3) Listens on `this.dom` for `request-delete` (capture) and `ashlar-data-store:created|updated|deleted|mutation-error`.
+ * 4) Dispatches `ashlar-data-coordinator:request-create` to `activity_logs`.
+ * 5) Compares only `BUSINESS_FIELDS` so rollup updates are ignored. Zero `document.*`, zero UI text in JS.
  */
 import { storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
 import { message } from '../models/messages.js';
 
 (function () {
 	'use strict';
-
 	if (typeof window === 'undefined' || !window.Ashlar) return;
 
 	const { registerComponent, defineAttrs, attrSpec, dispatch } = window.Ashlar;
-
 	const DOM_SELECTOR = 'data-meridian-activity-logger';
 	const DOM_ATTRIBUTE = 'meridianActivityLogger';
 
@@ -38,7 +28,6 @@ import { message } from '../models/messages.js';
 		projects: ['name', 'description', 'customer_id', 'manager_id', 'start_date', 'due_date', 'status', 'priority', 'budget'],
 		tasks: ['project_id', 'title', 'description', 'assignee_id', 'status', 'priority', 'start_date', 'due_date', 'completed_at']
 	};
-
 	const ROUTES = {
 		customers: '/customers/',
 		product_categories: '/products#products-tabs:categories',
@@ -48,7 +37,6 @@ import { message } from '../models/messages.js';
 		employees: '/employees/',
 		projects: '/projects/'
 	};
-
 	const ATTRIBUTES = {
 		'data-meridian-activity-logger': {
 			type: 'marker',
@@ -57,99 +45,78 @@ import { message } from '../models/messages.js';
 	};
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
-	function recordLabel(rec, fallbackId) {
-		if (!rec) return String(fallbackId || '');
-		return rec.company_name || rec.order_number || rec.payment_number || rec.full_name || rec.name || rec.title || rec.sku || rec.id || String(fallbackId || '');
-	}
+	const recordLabel = (rec, fallbackId) => rec
+		? (rec.company_name || rec.order_number || rec.payment_number || rec.full_name || rec.name || rec.title || rec.sku || rec.id || String(fallbackId || ''))
+		: String(fallbackId || '');
 
-	function entityUrl(entity, rec, id) {
-		if (entity === 'order_items' && rec && rec.order_id) return '/orders/' + rec.order_id;
-		if (entity === 'tasks' && rec && rec.project_id) return '/projects/' + rec.project_id;
+	const entityUrl = (entity, rec, id) => {
+		if (entity === 'order_items' && rec?.order_id) return '/orders/' + rec.order_id;
+		if (entity === 'tasks' && rec?.project_id) return '/projects/' + rec.project_id;
 		if (entity === 'product_categories') return ROUTES.product_categories;
 		return ROUTES[entity] ? ROUTES[entity] + id : '/';
-	}
+	};
 
 	function MeridianActivityLogger(dom) {
 		this.dom = dom;
 		defineAttrs(this, dom, ATTR_SPEC);
-
-		this._destroyed = false;
-		this._listeners = [];
+		this._ac = new AbortController();
 		this._deletedLabels = new Map();
 		this._inflight = [];
 
-		this._on('ashlar-data-coordinator:request-delete', (e) => this._captureBeforeDelete(e), true);
-		this._on('ashlar-data-store:created', (e) => this._onCreated(e));
-		this._on('ashlar-data-store:updated', (e) => this._onUpdated(e));
-		this._on('ashlar-data-store:deleted', (e) => this._onDeleted(e));
-		this._on('ashlar-data-store:mutation-error', (e) => {
-			if (entityFromStoreId(e.detail && e.detail.store) === 'activity_logs') this._ack();
+		const on = (name, fn, capture = false) => dom.addEventListener(name, (e) => {
+			if (this._alive() && e.target?.closest?.('[' + DOM_SELECTOR + ']') === dom) fn(e);
+		}, { signal: this._ac.signal, capture });
+
+		on('ashlar-data-coordinator:request-delete', (e) => this._captureBeforeDelete(e), true);
+		on('ashlar-data-store:created', (e) => this._onCreated(e));
+		on('ashlar-data-store:updated', (e) => this._onUpdated(e));
+		on('ashlar-data-store:deleted', (e) => this._onDeleted(e));
+		on('ashlar-data-store:mutation-error', (e) => {
+			if (entityFromStoreId(e.detail?.store) === 'activity_logs') this._ack();
 		});
 	}
 
 	Object.defineProperty(MeridianActivityLogger.prototype, 'settled', {
-		get: function () {
-			return this._waitSettled();
+		get: async function () {
+			while (this._inflight.length) await Promise.all(this._inflight.slice());
+			const actStore = this.dom.querySelector('#' + storeIdFor('activity_logs'))?.ashlarDataStore;
+			if (actStore?.settled) await actStore.settled;
 		}
 	});
 
 	MeridianActivityLogger.prototype._alive = function () {
-		return !this._destroyed && (!this.dom[DOM_ATTRIBUTE] || this.dom[DOM_ATTRIBUTE] === this);
+		return !this._ac.signal.aborted && (!this.dom[DOM_ATTRIBUTE] || this.dom[DOM_ATTRIBUTE] === this);
 	};
 
 	MeridianActivityLogger.prototype._isResetting = function () {
 		return Boolean(this.dom.closest('[data-meridian-demo-reset-busy]'));
 	};
 
-	MeridianActivityLogger.prototype._on = function (name, handler, useCapture) {
-		const cap = Boolean(useCapture);
-		const listener = (e) => {
-			if (!this._alive()) return;
-			if (e.target && typeof e.target.closest === 'function' && e.target.closest('[' + DOM_SELECTOR + ']') === this.dom) {
-				handler(e);
-			}
-		};
-		this.dom.addEventListener(name, listener, cap);
-		this._listeners.push([name, listener, cap]);
-	};
-
 	MeridianActivityLogger.prototype._captureBeforeDelete = function (e) {
-		const coordEl = e.target.closest('[data-ashlar-data-coordinator]');
-		const entity = coordEl && coordEl.getAttribute('data-ashlar-data-coordinator');
-		const id = e && e.detail && e.detail.id;
+		const entity = e.target.closest('[data-ashlar-data-coordinator]')?.getAttribute('data-ashlar-data-coordinator');
+		const id = e.detail?.id;
 		if (!entity || !BUSINESS_FIELDS[entity] || !id) return;
-
 		const store = this.dom.querySelector('[data-ashlar-data-store]#' + storeIdFor(entity))?.ashlarDataStore;
-		if (store) {
-			store.getById(id).then((rec) => {
-				if (this._alive() && rec) this._deletedLabels.set(entity + ':' + id, rec);
-			}).catch(() => {});
-		}
+		store?.getById(id).then((rec) => {
+			if (this._alive() && rec) this._deletedLabels.set(entity + ':' + id, rec);
+		}).catch(() => {});
 	};
 
 	MeridianActivityLogger.prototype._append = function (entity, action, rec, id) {
 		if (this._isResetting() || !BUSINESS_FIELDS[entity]) return;
 		const actCoord = this.dom.querySelector('[data-ashlar-data-coordinator="activity_logs"]');
 		if (!actCoord) return;
-
-		let resolveFn;
-		const p = new Promise((r) => { resolveFn = r; });
-		p._resolve = resolveFn;
+		let resolve;
+		const p = new Promise((r) => { resolve = r; });
+		p._resolve = resolve;
 		this._inflight.push(p);
-
-		const summary = message(this.dom, 'activity-' + action, {
-			entity,
-			id,
-			label: recordLabel(rec, id)
-		});
-
 		dispatch(actCoord, 'ashlar-data-coordinator:request-create', {
 			data: {
 				entity_type: entity,
 				entity_id: id,
 				entity_url: entityUrl(entity, rec, id),
 				action,
-				summary,
+				summary: message(this.dom, 'activity-' + action, { entity, id, label: recordLabel(rec, id) }),
 				actor_employee_id: 'emp-001',
 				created_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
 			}
@@ -160,53 +127,31 @@ import { message } from '../models/messages.js';
 		if (this._inflight.length) this._inflight.shift()._resolve();
 	};
 
-	MeridianActivityLogger.prototype._onCreated = function (e) {
-		const d = (e && e.detail) || {};
+	MeridianActivityLogger.prototype._onCreated = function ({ detail: d = {} }) {
 		const entity = entityFromStoreId(d.store);
 		const rec = d.record;
 		if (!entity || !rec) return;
-		if (entity === 'activity_logs') {
-			if (!String(rec.id).startsWith('_temp_')) this._ack();
-			return;
-		}
-		if (String(rec.id).startsWith('_temp_')) return;
-		this._append(entity, 'created', rec, rec.id);
+		if (entity === 'activity_logs') { if (!String(rec.id).startsWith('_temp_')) this._ack(); return; }
+		if (!String(rec.id).startsWith('_temp_')) this._append(entity, 'created', rec, rec.id);
 	};
 
-	MeridianActivityLogger.prototype._onUpdated = function (e) {
-		const d = (e && e.detail) || {};
+	MeridianActivityLogger.prototype._onUpdated = function ({ detail: d = {} }) {
 		const entity = entityFromStoreId(d.store);
 		const rec = d.record;
 		const prev = d.previous || {};
 		if (!entity || !rec) return;
-
-		if (entity === 'activity_logs') {
-			this._ack();
-			return;
-		}
-
+		if (entity === 'activity_logs') return this._ack();
 		const fields = BUSINESS_FIELDS[entity];
 		if (!fields || String(rec.id).startsWith('_temp_')) return;
-
-		if (prev.id && String(prev.id).startsWith('_temp_')) {
-			this._append(entity, 'created', rec, rec.id);
-			return;
-		}
-
-		const changed = fields.some((name) => rec[name] !== prev[name]);
-		if (changed) {
-			this._append(entity, 'updated', rec, rec.id);
-		}
+		if (prev.id && String(prev.id).startsWith('_temp_')) return this._append(entity, 'created', rec, rec.id);
+		if (fields.some((name) => rec[name] !== prev[name])) this._append(entity, 'updated', rec, rec.id);
 	};
 
-	MeridianActivityLogger.prototype._onDeleted = function (e) {
+	MeridianActivityLogger.prototype._onDeleted = function ({ detail: d = {} }) {
 		if (this._isResetting()) return;
-		const d = (e && e.detail) || {};
 		const entity = entityFromStoreId(d.store);
 		if (!entity || !BUSINESS_FIELDS[entity] || d.missing) return;
-
-		const ids = d.ids || (d.id != null ? [d.id] : []);
-		for (const id of ids) {
+		for (const id of (d.ids || (d.id != null ? [d.id] : []))) {
 			const key = entity + ':' + id;
 			const snapshot = this._deletedLabels.get(key) || null;
 			this._deletedLabels.delete(key);
@@ -214,25 +159,13 @@ import { message } from '../models/messages.js';
 		}
 	};
 
-	MeridianActivityLogger.prototype._waitSettled = async function () {
-		while (this._inflight.length) await Promise.all(this._inflight.slice());
-		const actStore = this.dom.querySelector('#' + storeIdFor('activity_logs'))?.ashlarDataStore;
-		if (actStore && actStore.settled) await actStore.settled;
-	};
-
 	MeridianActivityLogger.prototype.destroy = function () {
-		if (this._destroyed) return;
-		this._destroyed = true;
-		for (const [name, listener, cap] of this._listeners) {
-			this.dom.removeEventListener(name, listener, cap);
-		}
-		this._listeners = [];
+		if (this._ac.signal.aborted) return;
+		this._ac.abort();
 		this._deletedLabels.clear();
 		while (this._inflight.length) this._inflight.shift()._resolve();
 		delete this.dom[DOM_ATTRIBUTE];
 	};
 
-	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, MeridianActivityLogger, 'meridian-activity-logger', {
-		attributes: ATTRIBUTES
-	});
+	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, MeridianActivityLogger, 'meridian-activity-logger', { attributes: ATTRIBUTES });
 })();

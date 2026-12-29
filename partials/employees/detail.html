@@ -1,35 +1,292 @@
-<header class="page-header">
-	<nav aria-label="Breadcrumb">
-		<ol>
-			<li><a href="/">Dashboard</a></li>
-			<li><a href="/employees">Employees</a></li>
-			<li aria-current="page">Employee Detail</li>
-		</ol>
-	</nav>
-	<hgroup>
-		<h1>Employee Profile</h1>
-		<p>Dynamic route <code>/employees/:id</code> shell — assigned tasks, projects, and activity.</p>
-	</hgroup>
-	<a href="/employees" class="btn btn-ghost">Back to Employees</a>
-</header>
+<section id="employee-detail" data-ashlar-list="employee-detail" data-ashlar-list-source="employees">
+	<div data-ashlar-list-body></div>
 
-<section class="section-card">
-	<main>
-		<section id="employee-tabs" data-ashlar-tabs data-ashlar-tabs-default="tasks">
-			<nav aria-label="Employee profile sections">
-				<a href="#employee-tabs:tasks" data-ashlar-tab>Assigned Tasks</a>
-				<a href="#employee-tabs:projects" data-ashlar-tab>Projects</a>
-				<a href="#employee-tabs:activity" data-ashlar-tab>Activity</a>
-			</nav>
-			<section data-ashlar-panel="tasks">
-				<p>Employee assigned tasks and workload shell (Phase 7).</p>
+	<template data-ashlar-template="employee-detail-row">
+		<article data-ashlar-item>
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/employees">Employees</a></li>
+						<li aria-current="page">{{full_name}}</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>{{full_name}}</h1>
+					<p><span>{{id}}</span> &bull; <span>{{position}}</span> &bull; <span>{{department}}</span> <span class="badge {{status_tone}}">{{status}}</span> <span class="badge {{workload_tone}}">{{workload_level}}</span></p>
+				</hgroup>
+				<menu>
+					<li><a href="/employees" class="btn btn-ghost">Back to Employees</a></li>
+					<li><a href="#employee-modal:{{id}}" class="btn">Edit Employee</a></li>
+					<li>
+						<button type="button" class="btn btn-ghost error" data-meridian-employee-delete="{{id}}" data-ashlar-confirm>
+							<span data-ashlar-confirm-idle>Delete</span><span data-ashlar-confirm-active hidden>Confirm?</span>
+						</button>
+					</li>
+				</menu>
+			</header>
+
+			<section id="employee-kpis" aria-label="Employee workload summary">
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Active Tasks</p>
+					<data data-ashlar-stat-value value="{{active_tasks_count}}" data-ashlar-number data-ashlar-value="{{active_tasks_count}}"></data>
+				</article>
+				<article data-ashlar-stat-card class="warning">
+					<p data-ashlar-stat-label>Overdue Tasks</p>
+					<data data-ashlar-stat-value value="{{overdue_tasks_count}}" data-ashlar-number data-ashlar-value="{{overdue_tasks_count}}"></data>
+				</article>
+				<article data-ashlar-stat-card class="success">
+					<p data-ashlar-stat-label>Completed Tasks</p>
+					<data data-ashlar-stat-value value="{{completed_tasks_count}}" data-ashlar-number data-ashlar-value="{{completed_tasks_count}}"></data>
+				</article>
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Assigned Projects</p>
+					<data data-ashlar-stat-value value="{{projects_count}}" data-ashlar-number data-ashlar-value="{{projects_count}}"></data>
+				</article>
+				<article data-ashlar-stat-card>
+					<p data-ashlar-stat-label>Workload Level</p>
+					<p data-ashlar-stat-value><span class="badge {{workload_tone}}">{{workload_level}}</span></p>
+					<div class="progress">
+						<div data-ashlar-progress="{{active_tasks_count}}" data-ashlar-progress-max="8" class="{{workload_bar_tone}}" aria-label="Active task workload"></div>
+					</div>
+				</article>
 			</section>
-			<section data-ashlar-panel="projects" class="hidden">
-				<p>Employee managed/participating projects shell (Phase 7).</p>
+
+			<section class="section-card">
+				<main>
+					<dl class="meta-grid">
+						<dt>Full name</dt>
+						<dd>{{full_name}}</dd>
+						<dt>Position</dt>
+						<dd>{{position}}</dd>
+						<dt>Department</dt>
+						<dd>{{department}}</dd>
+						<dt>Status</dt>
+						<dd><span class="badge {{status_tone}}">{{status}}</span></dd>
+						<dt>Reporting manager</dt>
+						<dd>
+							<span data-ashlar-show="has_manager"><a href="/employees/{{manager_id}}">{{manager_name}}</a></span>
+							<span class="badge neutral" data-ashlar-show="is_top_level">Top-level</span>
+						</dd>
+						<dt>Email</dt>
+						<dd data-meridian-contact="email" data-contact-text="{{email_encoded}}" data-contact-href="{{email_href}}"></dd>
+						<dt>Phone</dt>
+						<dd data-meridian-contact="phone" data-contact-text="{{phone_encoded}}" data-contact-href="{{phone_href}}"></dd>
+						<dt>Hire date</dt>
+						<dd><time data-ashlar-date="medium" datetime="{{hire_date}}"></time></dd>
+					</dl>
+
+					<section id="employee-tabs" data-ashlar-tabs data-ashlar-tabs-default="tasks">
+						<nav aria-label="Employee detail sections">
+							<a href="#employee-tabs:tasks" data-ashlar-tab>Tasks</a>
+							<a href="#employee-tabs:projects" data-ashlar-tab>Projects</a>
+							<a href="#employee-tabs:reports" data-ashlar-tab>Overview &amp; Direct Reports</a>
+							<a href="#employee-tabs:activity" data-ashlar-tab>Activity</a>
+						</nav>
+						<section data-ashlar-panel="tasks">
+							<div id="employee-tasks" data-ashlar-table="employee-tasks" data-ashlar-table-source="tasks" data-meridian-employee-related="assignee_id">
+								<table aria-label="Assigned tasks">
+									<thead>
+										<tr>
+											<th>Task</th>
+											<th>Project</th>
+											<th>Status</th>
+											<th>Priority</th>
+											<th>Due date</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="employee-tasks-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Task"><strong>{{title}}</strong></td>
+										<td data-ashlar-label="Project"><a href="/projects/{{project_id}}">{{project_name}}</a></td>
+										<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+										<td data-ashlar-label="Priority"><span class="badge {{priority_tone}}">{{priority}}</span></td>
+										<td data-ashlar-label="Due date"><time data-ashlar-date datetime="{{due_date}}"></time> <span class="badge error hidden" data-ashlar-show="is_overdue">Overdue</span></td>
+									</tr>
+								</template>
+								<template data-ashlar-template="employee-tasks-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No tasks assigned to this employee</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="employee-tasks-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No tasks assigned to this employee</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+						<section data-ashlar-panel="projects" class="hidden">
+							<div id="employee-projects" data-ashlar-table="employee-projects" data-ashlar-table-source="projects" data-meridian-employee-related="projects">
+								<table aria-label="Assigned projects">
+									<thead>
+										<tr>
+											<th>Project</th>
+											<th>Customer</th>
+											<th>Manager</th>
+											<th>Status</th>
+											<th>Priority</th>
+											<th>Due date</th>
+											<th>Progress</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="employee-projects-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Project"><a href="/projects/{{id}}"><strong>{{name}}</strong></a></td>
+										<td data-ashlar-label="Customer"><a href="/customers/{{customer_id}}">{{customer_name}}</a></td>
+										<td data-ashlar-label="Manager"><a href="/employees/{{manager_id}}">{{manager_name}}</a></td>
+										<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+										<td data-ashlar-label="Priority"><span class="badge {{priority_tone}}">{{priority}}</span></td>
+										<td data-ashlar-label="Due date"><time data-ashlar-date datetime="{{due_date}}"></time></td>
+										<td data-ashlar-label="Progress">
+											<small><data value="{{progress}}" data-ashlar-number data-ashlar-value="{{progress}}"></data>% (<data value="{{completed_tasks_count}}" data-ashlar-number></data>/<data value="{{tasks_count}}" data-ashlar-number></data>)</small>
+											<div class="progress">
+												<div data-ashlar-progress="{{progress}}" class="success" aria-label="Project progress"></div>
+											</div>
+										</td>
+									</tr>
+								</template>
+								<template data-ashlar-template="employee-projects-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No projects assigned to this employee</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="employee-projects-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No projects assigned to this employee</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+						<section data-ashlar-panel="reports" class="hidden">
+							<div id="employee-reports" data-ashlar-table="employee-reports" data-ashlar-table-source="employees" data-meridian-employee-related="manager_id">
+								<table aria-label="Direct reports">
+									<thead>
+										<tr>
+											<th>Employee</th>
+											<th>Position</th>
+											<th>Department</th>
+											<th>Status</th>
+											<th>Hire date</th>
+											<th>Active tasks</th>
+											<th>Workload</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="employee-reports-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Employee"><a href="/employees/{{id}}"><strong>{{full_name}}</strong></a></td>
+										<td data-ashlar-label="Position">{{position}}</td>
+										<td data-ashlar-label="Department">{{department}}</td>
+										<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+										<td data-ashlar-label="Hire date"><time data-ashlar-date datetime="{{hire_date}}"></time></td>
+										<td data-ashlar-label="Active tasks"><data value="{{active_tasks_count}}" data-ashlar-number data-ashlar-value="{{active_tasks_count}}"></data></td>
+										<td data-ashlar-label="Workload"><span class="badge {{workload_tone}}">{{workload_level}}</span></td>
+									</tr>
+								</template>
+								<template data-ashlar-template="employee-reports-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No direct reports</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="employee-reports-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No direct reports</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+						<section data-ashlar-panel="activity" class="hidden">
+							<div id="employee-activity" data-ashlar-table="employee-activity" data-ashlar-table-source="activity_logs" data-meridian-employee-related="entity_id">
+								<table aria-label="Employee activity">
+									<thead>
+										<tr>
+											<th>Date</th>
+											<th>Action</th>
+											<th>Summary</th>
+											<th>Actor</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<template data-ashlar-template="employee-activity-row">
+									<tr data-ashlar-table-row>
+										<td data-ashlar-label="Date"><time data-ashlar-date="medium datetime" datetime="{{created_at}}"></time></td>
+										<td data-ashlar-label="Action">{{action}}</td>
+										<td>{{summary}}</td>
+										<td data-ashlar-label="Actor">{{actor_name}}</td>
+									</tr>
+								</template>
+								<template data-ashlar-template="employee-activity-empty">
+									<div data-ashlar-empty-state="no-data">
+										<h3>No recorded activity</h3>
+									</div>
+								</template>
+								<template data-ashlar-template="employee-activity-empty-filtered">
+									<div data-ashlar-empty-state="no-results">
+										<h3>No recorded activity</h3>
+									</div>
+								</template>
+							</div>
+						</section>
+					</section>
+				</main>
 			</section>
-			<section data-ashlar-panel="activity" class="hidden">
-				<p>Employee activity log shell (Phase 7).</p>
-			</section>
-		</section>
-	</main>
+		</article>
+	</template>
+
+	<template data-ashlar-template="employee-detail-empty">
+		<div id="employee-missing-view">
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/employees">Employees</a></li>
+						<li aria-current="page">Employee detail</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>Employee not found</h1>
+					<p>This employee profile may have been deleted or the address may be incorrect.</p>
+				</hgroup>
+				<a href="/employees" class="btn btn-ghost">Back to Employees</a>
+			</header>
+			<div id="employee-missing" data-ashlar-empty-state="no-data">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-users"></use></svg>
+				<h3>Employee not found</h3>
+				<p>This employee profile may have been deleted or the address may be incorrect.</p>
+				<a href="/employees" class="btn">Return to employees</a>
+			</div>
+		</div>
+	</template>
+
+	<template data-ashlar-template="employee-detail-empty-filtered">
+		<div id="employee-missing-view">
+			<header class="page-header">
+				<nav aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Dashboard</a></li>
+						<li><a href="/employees">Employees</a></li>
+						<li aria-current="page">Employee detail</li>
+					</ol>
+				</nav>
+				<hgroup>
+					<h1>Employee not found</h1>
+					<p>This employee profile may have been deleted or the address may be incorrect.</p>
+				</hgroup>
+				<a href="/employees" class="btn btn-ghost">Back to Employees</a>
+			</header>
+			<div id="employee-missing" data-ashlar-empty-state="no-results">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-users"></use></svg>
+				<h3>Employee not found</h3>
+				<p>This employee profile may have been deleted or the address may be incorrect.</p>
+				<a href="/employees" class="btn">Return to employees</a>
+			</div>
+		</div>
+	</template>
 </section>
