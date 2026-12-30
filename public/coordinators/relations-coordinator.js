@@ -9,10 +9,12 @@
  * 5) Zero IDB writes, zero `document.*`, zero UI text; `_guardDeliveryWrite` rejects unhydrated/invalid writes and stamps `tasks.completed_at` in place.
  */
 import { isTempId, todayIso, storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
+import { entityRouteUrl } from '../models/_shared.js';
 import { message } from '../models/messages.js';
-import { computeStockState, computeProductMargin } from '../models/catalog-model.js';
+import { CUSTOMER_TONE, ORDER_TONE } from '../models/ledger-model.js';
+import { PRODUCT_TONE, STOCK_TONE, computeStockState, computeProductMargin } from '../models/catalog-model.js';
 import {
-	EMP_TONE, WORKLOAD_TONE, WORKLOAD_BAR_TONE,
+	EMP_TONE, WORKLOAD_TONE, WORKLOAD_BAR_TONE, PROJECT_TONE,
 	validateEmployeeHierarchy, isProjectOverdue, computeProjectProgressTone,
 	computeProjectDelayRisk, validateDateRange, resolveTaskCompletedAt
 } from '../models/delivery-model.js';
@@ -42,15 +44,11 @@ import {
 		employees: { deps: [['projects', 'manager_id'], ['tasks', 'assignee_id'], ['employees', 'manager_id']], event: 'meridian-employees:delete-rejected' },
 		projects: { deps: [['tasks', 'project_id']], event: 'meridian-projects:delete-rejected' }
 	};
-	const CUSTOMER_TONE = { Active: 'success', Inactive: 'neutral', Suspended: 'warning' };
-	const PRODUCT_TONE = { Active: 'success', Inactive: 'neutral', Discontinued: 'error' };
-	const STOCK_TONE = { in_stock: 'success', low_stock: 'warning', out_of_stock: 'error' };
-	const ORDER_TONE = { Draft: 'neutral', Pending: 'warning', Approved: 'info', Processing: 'info', Completed: 'success', Cancelled: 'error' };
 	const PAY_STATUS_TONE = { Paid: 'success', Partial: 'warning', Unpaid: 'error' };
 	const PAYMENT_TONE = { Completed: 'success', Pending: 'warning', Failed: 'error', Refunded: 'neutral' };
-	const PROJECT_TONE = { Active: 'info', Planning: 'neutral', 'On Hold': 'warning', Completed: 'success', Cancelled: 'error' };
 	const TASK_TONE = { Completed: 'success', 'In Progress': 'info', Review: 'warning', Todo: 'neutral' };
 	const PRIORITY_TONE = { Critical: 'error', High: 'warning', Medium: 'info', Low: 'neutral' };
+	const ACTION_TONE = { created: 'success', approved: 'success', payment_recorded: 'success', updated: 'info', status_changed: 'warning', deleted: 'error' };
 	const ATTRIBUTES = { 'data-meridian-relations': { type: 'marker', description: 'Attaches cross-store computed presenters and cascades presenter refreshes' } };
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
@@ -248,7 +246,11 @@ import {
 					priority_tone: (r) => PRIORITY_TONE[r.priority] || 'neutral'
 				};
 			},
-			activity_logs: () => ({ actor_name: (r) => emp(r.actor_employee_id)?.full_name || '' })
+			activity_logs: () => ({
+				actor_name: (r) => emp(r.actor_employee_id)?.full_name || '',
+				action_tone: (r) => ACTION_TONE[r.action] || 'neutral',
+				entity_url: (r) => r.entity_url || entityRouteUrl(r.entity_type, r, r.entity_id)
+			})
 		};
 		return map[entity]?.() || null;
 	};

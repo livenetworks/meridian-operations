@@ -4,6 +4,9 @@
  */
 import { round2, liveRecords } from './_shared.js';
 
+export const PRODUCT_TONE = Object.freeze({ Active: 'success', Inactive: 'neutral', Discontinued: 'error' });
+export const STOCK_TONE = Object.freeze({ in_stock: 'success', low_stock: 'warning', out_of_stock: 'error' });
+
 export const normalizeCatalogKey = (value) => String(value ?? '').trim().toLowerCase();
 
 function hasDuplicateField(list, field, value, excludeId = '') {

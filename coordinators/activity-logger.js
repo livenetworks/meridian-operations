@@ -7,6 +7,7 @@
  * 5) Compares only `BUSINESS_FIELDS` so rollup updates are ignored. Zero `document.*`, zero UI text in JS.
  */
 import { isTempId, storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
+import { entityRouteUrl } from '../models/_shared.js';
 import { message } from '../models/messages.js';
 
 (function () {
@@ -26,11 +27,9 @@ import { message } from '../models/messages.js';
 		projects: ['name', 'description', 'customer_id', 'manager_id', 'start_date', 'due_date', 'status', 'priority', 'budget'],
 		tasks: ['project_id', 'title', 'description', 'assignee_id', 'status', 'priority', 'start_date', 'due_date', 'completed_at']
 	};
-	const ROUTES = { customers: '/customers/', product_categories: '/products#products-tabs:categories', products: '/products/', orders: '/orders/', payments: '/payments/', employees: '/employees/', projects: '/projects/' };
 	const ATTRIBUTES = { [DOM_SELECTOR]: { type: 'marker', description: 'Records domain CRUD mutations into the activity_logs store when business fields change' } };
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 	const recordLabel = (rec, fallbackId) => (rec ? (rec.company_name || rec.order_number || rec.payment_number || rec.full_name || rec.name || rec.title || rec.sku || rec.id || String(fallbackId || '')) : String(fallbackId || ''));
-	const entityUrl = (entity, rec, id) => (entity === 'order_items' && rec?.order_id) ? '/orders/' + rec.order_id : (entity === 'tasks' && rec?.project_id) ? '/projects/' + rec.project_id : entity === 'product_categories' ? ROUTES.product_categories : (ROUTES[entity] ? ROUTES[entity] + id : '/');
 
 	function MeridianActivityLogger(dom) {
 		this.dom = dom; defineAttrs(this, dom, ATTR_SPEC);
@@ -65,7 +64,7 @@ import { message } from '../models/messages.js';
 		if (!actCoord) return;
 		let resolve; const p = new Promise((r) => { resolve = r; }); p._resolve = resolve; this._inflight.push(p);
 		dispatch(actCoord, 'ashlar-data-coordinator:request-create', {
-			data: { entity_type: entity, entity_id: id, entity_url: entityUrl(entity, rec, id), action, summary: message(this.dom, 'activity-' + action, { entity, id, label: recordLabel(rec, id) }), actor_employee_id: 'emp-001', created_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z') }
+			data: { entity_type: entity, entity_id: id, entity_url: entityRouteUrl(entity, rec, id), action, summary: message(this.dom, 'activity-' + action, { entity, id, label: recordLabel(rec, id) }), actor_employee_id: 'emp-001', created_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z') }
 		});
 	};
 	MeridianActivityLogger.prototype._ack = function () { if (this._inflight.length) this._inflight.shift()._resolve(); };

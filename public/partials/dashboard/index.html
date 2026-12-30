@@ -1,62 +1,293 @@
-<header class="page-header">
-	<nav aria-label="Breadcrumb">
-		<ol>
-			<li aria-current="page">Dashboard</li>
-		</ol>
-	</nav>
-	<hgroup>
-		<h1>Operations Dashboard</h1>
-		<p>Enterprise overview shell — connected to Ashlar router, include, and hash-state primitives.</p>
-	</hgroup>
-	<menu>
-		<li><a href="/orders/new" class="btn">New Order</a></li>
-		<li><a href="/reports" class="btn btn-ghost">Reports</a></li>
-	</menu>
-</header>
-
-<section class="section-card">
-	<header>
-		<h2>Application Shell Readiness</h2>
-		<span class="badge success">Phase 1 Active</span>
+<div id="dashboard-view">
+	<header class="page-header">
+		<nav aria-label="Breadcrumb">
+			<ol>
+				<li aria-current="page">Dashboard</li>
+			</ol>
+		</nav>
+		<hgroup>
+			<h1>Operations Dashboard</h1>
+			<p>Real-time commercial, delivery, inventory and audit intelligence across all active operations.</p>
+		</hgroup>
+		<menu>
+			<li><a href="/orders/new" class="btn">New Order</a></li>
+			<li><a href="/projects" class="btn btn-outline">Projects</a></li>
+			<li><a href="/reports" class="btn btn-ghost">Reports</a></li>
+		</menu>
 	</header>
-	<main>
-		<section id="shell-overview-tabs" data-ashlar-tabs data-ashlar-tabs-default="modules">
-			<nav aria-label="Shell overview sections">
-				<a href="#shell-overview-tabs:modules" data-ashlar-tab>Module Routes</a>
-				<a href="#shell-overview-tabs:diagnostics" data-ashlar-tab>Shell Verification</a>
-			</nav>
 
-			<section data-ashlar-panel="modules">
-				<p>Navigate across all Meridian Operations routes without full-page reloads:</p>
-				<dl class="meta-grid">
-					<dt>Customers</dt>
-					<dd><a href="/customers">/customers</a> &bull; <a href="/customers/cus-001">/customers/cus-001</a></dd>
-					<dt>Products</dt>
-					<dd><a href="/products">/products</a> &bull; <a href="/products/prd-001">/products/prd-001</a></dd>
-					<dt>Orders</dt>
-					<dd><a href="/orders">/orders</a> &bull; <a href="/orders/new">/orders/new</a> &bull; <a href="/orders/ord-001">/orders/ord-001</a> &bull; <a href="/orders/ord-001/edit">/orders/ord-001/edit</a></dd>
-					<dt>Payments</dt>
-					<dd><a href="/payments">/payments</a> &bull; <a href="/payments/pay-001">/payments/pay-001</a></dd>
-					<dt>Projects</dt>
-					<dd><a href="/projects">/projects</a> &bull; <a href="/projects/prj-001">/projects/prj-001</a></dd>
-					<dt>Employees</dt>
-					<dd><a href="/employees">/employees</a> &bull; <a href="/employees/emp-001">/employees/emp-001</a></dd>
-					<dt>Reports</dt>
-					<dd><a href="/reports">/reports</a></dd>
-				</dl>
-			</section>
+	<section id="dashboard-kpis" aria-label="Key operational metrics" data-ashlar-fillable aria-live="polite">
+		<article id="dashboard-kpi-customers" data-ashlar-stat-card>
+			<p data-ashlar-stat-label>Total Customers</p>
+			<strong data-ashlar-stat-value data-ashlar-stat="customers">--</strong>
+			<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:customers_active,data-ashlar-value:customers_active">0</data> Active &bull; <data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:customers_suspended,data-ashlar-value:customers_suspended">0</data> Suspended</small>
+		</article>
+		<article id="dashboard-kpi-orders" data-ashlar-stat-card>
+			<p data-ashlar-stat-label>Total Orders</p>
+			<strong data-ashlar-stat-value data-ashlar-stat="orders">--</strong>
+			<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:active_orders_count,data-ashlar-value:active_orders_count">0</data> active &bull; <data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:cancelled_orders_count,data-ashlar-value:cancelled_orders_count">0</data> cancelled</small>
+		</article>
+		<article id="dashboard-kpi-order-value" data-ashlar-stat-card>
+			<p data-ashlar-stat-label>Total Order Value</p>
+			<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total_order_value,data-ashlar-value:total_order_value">0.00</data>
+			<small data-ashlar-stat-trend="neutral">Subtotal <data value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:sales_subtotal,data-ashlar-value:sales_subtotal">0.00</data> excl. VAT</small>
+		</article>
+		<article id="dashboard-kpi-collected" data-ashlar-stat-card class="success">
+			<p data-ashlar-stat-label>Collected Funds</p>
+			<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:collected_funds,data-ashlar-value:collected_funds">0.00</data>
+			<small data-ashlar-stat-trend="up"><data value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:collection_rate_pct,data-ashlar-value:collection_rate_pct">0</data>% collected (<data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:completed_payments_count,data-ashlar-value:completed_payments_count">0</data> payments)</small>
+		</article>
+		<article id="dashboard-kpi-receivables" data-ashlar-stat-card class="warning">
+			<p data-ashlar-stat-label>Unpaid Receivables</p>
+			<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:unpaid_receivables,data-ashlar-value:unpaid_receivables">0.00</data>
+			<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:open_receivable_orders_count,data-ashlar-value:open_receivable_orders_count">0</data> open orders with balance</small>
+		</article>
+		<article id="dashboard-kpi-projects" data-ashlar-stat-card class="info">
+			<p data-ashlar-stat-label>Active Projects</p>
+			<strong data-ashlar-stat-value data-ashlar-stat="projects" data-ashlar-stat-filter="status:Active">--</strong>
+			<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:projects_total,data-ashlar-value:projects_total">0</data> total &bull; <data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:avg_active_project_progress,data-ashlar-value:avg_active_project_progress">0</data>% avg progress</small>
+		</article>
+		<article id="dashboard-kpi-completed-tasks" data-ashlar-stat-card class="success">
+			<p data-ashlar-stat-label>Completed Tasks</p>
+			<strong data-ashlar-stat-value data-ashlar-stat="tasks" data-ashlar-stat-filter="status:Completed">--</strong>
+			<small data-ashlar-stat-trend="up"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:tasks_completion_pct,data-ashlar-value:tasks_completion_pct">0</data>% of <data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:tasks_total,data-ashlar-value:tasks_total">0</data> tasks</small>
+		</article>
+		<article id="dashboard-kpi-overdue-tasks" data-ashlar-stat-card data-ashlar-class="success:has_no_overdue_tasks,error:has_overdue_tasks">
+			<p data-ashlar-stat-label>Overdue Tasks</p>
+			<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:overdue_tasks_count,data-ashlar-value:overdue_tasks_count">0</data>
+			<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:active_tasks_count,data-ashlar-value:active_tasks_count">0</data> open active tasks</small>
+		</article>
+	</section>
 
-			<section data-ashlar-panel="diagnostics" class="hidden">
-				<p>Shell primitives active on this view:</p>
-				<dl class="meta-grid">
-					<dt>External Partials</dt>
-					<dd>Loaded via <code>include</code> with boot gating before router mount.</dd>
-					<dt>Keep Regions</dt>
-					<dd><code>#app-header</code>, <code>#main-sidebar</code>, and <code>#app-notifications</code> remain mounted across route transitions.</dd>
-					<dt>Hash Deep-Linking</dt>
-					<dd>Tabs (<code>#shell-overview-tabs:diagnostics</code>) and modals (<a href="#system-info-modal">#system-info-modal</a>) coexist via compound hash state.</dd>
-				</dl>
-			</section>
+	<section class="section-card" id="dashboard-monthly-section">
+		<header>
+			<h2>Monthly Revenue &amp; Collections</h2>
+			<a href="/reports" class="btn btn-ghost">View Reports</a>
+		</header>
+		<main>
+			<div id="dashboard-monthly-charts">
+				<figure id="dashboard-monthly-revenue-chart"
+				        class="chart"
+				        data-ashlar-chart="dashboard-monthly-revenue"
+				        data-ashlar-chart-source="dashboard-monthly-sales"
+				        data-ashlar-chart-x="month"
+				        data-ashlar-chart-y="total_sales"
+				        data-ashlar-chart-type="area">
+					<figcaption id="dashboard-monthly-revenue-title">Monthly Order Revenue (excl. Cancelled)</figcaption>
+					<svg class="chart__plot" data-ashlar-chart-plot viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-labelledby="dashboard-monthly-revenue-title">
+						<polygon class="chart__area" data-ashlar-chart-area hidden></polygon>
+						<polyline class="chart__line" data-ashlar-chart-line></polyline>
+					</svg>
+					<ol class="chart__labels" data-ashlar-chart-labels></ol>
+					<template data-ashlar-template="dashboard-monthly-revenue-label">
+						<li class="chart__label"><span>{{ label }}</span><br><strong>{{ value }}</strong></li>
+					</template>
+					<p class="chart__empty" data-ashlar-chart-empty hidden>No monthly order revenue recorded.</p>
+				</figure>
+
+				<figure id="dashboard-monthly-collections-chart"
+				        class="chart"
+				        data-ashlar-chart="dashboard-monthly-collections"
+				        data-ashlar-chart-source="dashboard-monthly-sales"
+				        data-ashlar-chart-x="month"
+				        data-ashlar-chart-y="collected"
+				        data-ashlar-chart-type="area">
+					<figcaption id="dashboard-monthly-collections-title">Monthly Collected Funds (Completed Payments)</figcaption>
+					<svg class="chart__plot" data-ashlar-chart-plot viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-labelledby="dashboard-monthly-collections-title">
+						<polygon class="chart__area" data-ashlar-chart-area hidden></polygon>
+						<polyline class="chart__line" data-ashlar-chart-line></polyline>
+					</svg>
+					<ol class="chart__labels" data-ashlar-chart-labels></ol>
+					<template data-ashlar-template="dashboard-monthly-collections-label">
+						<li class="chart__label"><span>{{ label }}</span><br><strong>{{ value }}</strong></li>
+					</template>
+					<p class="chart__empty" data-ashlar-chart-empty hidden>No completed payment collections recorded.</p>
+				</figure>
+			</div>
+		</main>
+	</section>
+
+	<div id="dashboard-status-grid">
+		<section class="section-card" id="dashboard-orders-status-card">
+			<header>
+				<h2>Orders by Status</h2>
+				<a href="/orders" class="btn btn-ghost">All Orders</a>
+			</header>
+			<main>
+				<div id="dashboard-orders-status" data-ashlar-list="dashboard-orders-status" data-ashlar-list-source="dashboard-order-status">
+					<ul data-ashlar-list-body></ul>
+					<template data-ashlar-template="dashboard-orders-status-row">
+						<li data-ashlar-item>
+							<div>
+								<span class="badge {{status_tone}}">{{status}}</span>
+								<span><strong><data value="{{orders_count}}" data-ashlar-number data-ashlar-value="{{orders_count}}"></data></strong> orders (<data value="{{share_pct}}" data-ashlar-number data-ashlar-value="{{share_pct}}"></data>%) &bull; <data value="{{total_value}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total_value}}"></data></span>
+							</div>
+							<div class="progress">
+								<div data-ashlar-progress="{{share_pct}}" class="{{bar_tone}}" aria-label="{{status}} share of orders"></div>
+							</div>
+						</li>
+					</template>
+					<template data-ashlar-template="dashboard-orders-status-empty">
+						<div data-ashlar-empty-state="no-data">
+							<h3>No orders available</h3>
+						</div>
+					</template>
+				</div>
+			</main>
 		</section>
-	</main>
-</section>
+
+		<section class="section-card" id="dashboard-projects-status-card">
+			<header>
+				<h2>Projects by Status</h2>
+				<a href="/projects" class="btn btn-ghost">All Projects</a>
+			</header>
+			<main>
+				<div id="dashboard-projects-summary" data-ashlar-fillable>
+					<div id="dashboard-portfolio-ring" data-ashlar-circular-progress="0" data-ashlar-attr="data-ashlar-circular-progress:tasks_completion_pct" aria-label="Overall task completion across projects"></div>
+					<p>
+						<strong><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:completed_tasks_count,data-ashlar-value:completed_tasks_count">0</data></strong> of <strong><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:tasks_total,data-ashlar-value:tasks_total">0</data></strong> delivery tasks completed<br>
+						<small>Non-cancelled budget: <data value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total_project_budget,data-ashlar-value:total_project_budget">0.00</data></small>
+					</p>
+				</div>
+				<div id="dashboard-projects-status" data-ashlar-list="dashboard-projects-status" data-ashlar-list-source="dashboard-project-status">
+					<ul data-ashlar-list-body></ul>
+					<template data-ashlar-template="dashboard-projects-status-row">
+						<li data-ashlar-item>
+							<div>
+								<span class="badge {{status_tone}}">{{status}}</span>
+								<span><strong><data value="{{projects_count}}" data-ashlar-number data-ashlar-value="{{projects_count}}"></data></strong> projects &bull; <data value="{{total_budget}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total_budget}}"></data> (<data value="{{avg_progress}}" data-ashlar-number data-ashlar-value="{{avg_progress}}"></data>% avg)</span>
+							</div>
+							<div class="progress">
+								<div data-ashlar-progress="{{avg_progress}}" class="{{bar_tone}}" aria-label="{{status}} average completion"></div>
+							</div>
+						</li>
+					</template>
+					<template data-ashlar-template="dashboard-projects-status-empty">
+						<div data-ashlar-empty-state="no-data">
+							<h3>No projects available</h3>
+						</div>
+					</template>
+				</div>
+			</main>
+		</section>
+	</div>
+
+	<div id="dashboard-operations-grid">
+		<section class="section-card" id="dashboard-top-customers-card">
+			<header>
+				<h2>Top Customers</h2>
+				<a href="/customers" class="btn btn-ghost">Directory</a>
+			</header>
+			<main>
+				<div id="dashboard-top-customers" data-ashlar-table="dashboard-top-customers" data-ashlar-table-source="dashboard-top-customers">
+					<table aria-label="Top customers by non-cancelled order value">
+						<thead>
+							<tr>
+								<th scope="col">#</th>
+								<th scope="col">Customer</th>
+								<th scope="col">Orders</th>
+								<th scope="col">Order Value</th>
+								<th scope="col">Open Receivables</th>
+							</tr>
+						</thead>
+						<tbody data-ashlar-table-body></tbody>
+					</table>
+					<template data-ashlar-template="dashboard-top-customers-row">
+						<tr data-ashlar-table-row>
+							<td data-ashlar-label="#">#{{rank}}</td>
+							<td data-ashlar-label="Customer"><a href="/customers/{{id}}"><strong>{{company_name}}</strong></a> <span class="badge {{status_tone}}">{{status}}</span></td>
+							<td data-ashlar-label="Orders"><data value="{{active_orders_count}}" data-ashlar-number data-ashlar-value="{{active_orders_count}}"></data></td>
+							<td data-ashlar-label="Order Value">
+								<data value="{{total_ordered}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total_ordered}}"></data>
+								<div class="progress">
+									<div data-ashlar-progress="{{revenue_share_pct}}" class="success" aria-label="Share of total order value"></div>
+								</div>
+							</td>
+							<td data-ashlar-label="Open Receivables"><data value="{{open_receivables}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{open_receivables}}"></data></td>
+						</tr>
+					</template>
+					<template data-ashlar-template="dashboard-top-customers-empty">
+						<div data-ashlar-empty-state="no-data">
+							<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-buildings"></use></svg>
+							<h3>No customer orders yet</h3>
+							<p>Create an order to rank top customer accounts.</p>
+							<a href="/orders/new" class="btn">New Order</a>
+						</div>
+					</template>
+				</div>
+			</main>
+		</section>
+
+		<section class="section-card" id="dashboard-low-stock-card">
+			<header>
+				<h2>Low-Stock &amp; Out-of-Stock Products</h2>
+				<a href="/products" class="btn btn-ghost">Catalog</a>
+			</header>
+			<main>
+				<div id="dashboard-low-stock" data-ashlar-table="dashboard-low-stock" data-ashlar-table-source="dashboard-low-stock">
+					<table aria-label="Low-stock and out-of-stock products">
+						<thead>
+							<tr>
+								<th scope="col">Product</th>
+								<th scope="col">Stock Status</th>
+								<th scope="col">On Hand / Min</th>
+								<th scope="col">Deficit</th>
+							</tr>
+						</thead>
+						<tbody data-ashlar-table-body></tbody>
+					</table>
+					<template data-ashlar-template="dashboard-low-stock-row">
+						<tr data-ashlar-table-row>
+							<td data-ashlar-label="Product"><a href="/products/{{id}}"><strong>{{name}}</strong></a><br><small>{{sku}} &bull; {{category_name}}</small></td>
+							<td data-ashlar-label="Stock Status">
+								<span class="badge error hidden" data-ashlar-show="is_out_of_stock">Out of Stock</span>
+								<span class="badge warning hidden" data-ashlar-show="is_low_stock">Low Stock</span>
+							</td>
+							<td data-ashlar-label="On Hand / Min">
+								<data value="{{stock_qty}}" data-ashlar-number data-ashlar-value="{{stock_qty}}"></data> / <data value="{{min_stock_qty}}" data-ashlar-number data-ashlar-value="{{min_stock_qty}}"></data>
+								<div class="progress">
+									<div data-ashlar-progress="{{stock_fill_pct}}" class="{{stock_tone}}" aria-label="Current stock against minimum threshold"></div>
+								</div>
+							</td>
+							<td data-ashlar-label="Deficit"><data value="{{deficit}}" data-ashlar-number data-ashlar-value="{{deficit}}"></data></td>
+						</tr>
+					</template>
+					<template data-ashlar-template="dashboard-low-stock-empty">
+						<div data-ashlar-empty-state="no-data">
+							<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
+							<h3>All products adequately stocked</h3>
+							<p>Every catalog item exceeds its minimum replenishment threshold.</p>
+						</div>
+					</template>
+				</div>
+			</main>
+		</section>
+	</div>
+
+	<section class="section-card" id="dashboard-activity-card">
+		<header>
+			<h2>Recent Activities</h2>
+			<a href="#system-info-modal" class="btn btn-ghost">System Status</a>
+		</header>
+		<main>
+			<div id="dashboard-recent-activity" data-ashlar-list="dashboard-recent-activity" data-ashlar-list-source="activity_logs">
+				<ol data-ashlar-list-body></ol>
+				<template data-ashlar-template="dashboard-recent-activity-row">
+					<li data-ashlar-item>
+						<div>
+							<span><span class="badge {{action_tone}}">{{action}}</span> <strong>{{summary}}</strong></span>
+							<time data-ashlar-time="relative" datetime="{{created_at}}"></time>
+						</div>
+						<small>Actor: <strong>{{actor_name}}</strong> &bull; Entity: <a href="{{entity_url}}">{{entity_id}}</a></small>
+					</li>
+				</template>
+				<template data-ashlar-template="dashboard-recent-activity-empty">
+					<div data-ashlar-empty-state="no-data">
+						<h3>No recorded activity</h3>
+						<p>Operational mutations will appear here automatically.</p>
+					</div>
+				</template>
+			</div>
+		</main>
+	</section>
+</div>

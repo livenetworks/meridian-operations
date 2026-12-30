@@ -2,10 +2,12 @@
  * Meridian Operations — Pure Commercial & Financial Ledger Model
  * Stateless accounting helpers for orders, line items, payments, and customer receivables.
  */
-import { round2, isBlank, liveRecords, hasChanged } from './_shared.js';
+import { round2, isBlank, liveRecords, hasChanged, groupBy } from './_shared.js';
 
 export { round2 };
 export const VAT_RATE = 0.18;
+export const CUSTOMER_TONE = Object.freeze({ Active: 'success', Inactive: 'neutral', Suspended: 'warning' });
+export const ORDER_TONE = Object.freeze({ Draft: 'neutral', Pending: 'warning', Approved: 'info', Processing: 'info', Completed: 'success', Cancelled: 'error' });
 export const ORDER_STATUSES = Object.freeze(['Draft', 'Pending', 'Approved', 'Processing', 'Completed', 'Cancelled']);
 export const APPROVAL_ORDER_STATUSES = Object.freeze(['Approved', 'Processing', 'Completed']);
 export const PAYMENT_METHODS = Object.freeze(['Bank Transfer', 'Cash', 'Card']);
@@ -128,19 +130,18 @@ export function computeCustomerBalance(orders = []) {
 
 export function reconcileLedgerRollups({ customers = [], orders = [], orderItems = [], payments = [] } = {}) {
 	const itemPatches = [], orderPatches = [], customerPatches = [];
-	const push = (map, key, val) => { const arr = map.get(key) || []; arr.push(val); map.set(key, arr); };
-	const itemsByOrder = new Map(), paysByOrder = new Map(), ordersByCustomer = new Map();
-	for (const item of liveRecords(orderItems)) {
+	const items = liveRecords(orderItems).map((item) => {
 		const line_total = computeLineTotal(item.quantity, item.unit_price, item.discount_pct);
 		if (item.line_total !== line_total) itemPatches.push({ id: item.id, data: { line_total } });
-		push(itemsByOrder, item.order_id, { ...item, line_total });
-	}
-	for (const pay of liveRecords(payments)) push(paysByOrder, pay.order_id, pay);
-	for (const ord of liveRecords(orders)) {
+		return { ...item, line_total };
+	});
+	const itemsByOrder = groupBy(items, (i) => i.order_id);
+	const paysByOrder = groupBy(liveRecords(payments), (p) => p.order_id);
+	const ordersByCustomer = groupBy(liveRecords(orders).map((ord) => {
 		const next = computeOrderFinancials(ord, itemsByOrder.get(ord.id) || [], paysByOrder.get(ord.id) || []);
 		if (hasChanged(ord, next)) orderPatches.push({ id: ord.id, data: next });
-		push(ordersByCustomer, ord.customer_id, { ...ord, ...next });
-	}
+		return { ...ord, ...next };
+	}), (o) => o.customer_id);
 	for (const cus of liveRecords(customers)) {
 		const next = computeCustomerBalance(ordersByCustomer.get(cus.id) || []);
 		if (hasChanged(cus, next)) customerPatches.push({ id: cus.id, data: next });

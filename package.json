@@ -13,13 +13,14 @@
     "serve": "node server.mjs",
     "start": "node server.mjs",
     "test": "node --test \"tests/*.test.js\"",
-    "test:headless": "node tests/headless-phase2.mjs && node tests/headless-phase3.mjs && node tests/headless-phase4.mjs && node tests/headless-phase5.mjs && node tests/headless-phase6.mjs && node tests/headless-phase7.mjs && node tests/headless-phase8.mjs",
+    "test:headless": "node tests/headless-phase2.mjs && node tests/headless-phase3.mjs && node tests/headless-phase4.mjs && node tests/headless-phase5.mjs && node tests/headless-phase6.mjs && node tests/headless-phase7.mjs && node tests/headless-phase8.mjs && node tests/headless-phase9.mjs",
     "test:customers": "node tests/headless-phase3.mjs",
     "test:products": "node tests/headless-phase4.mjs",
     "test:orders": "node tests/headless-phase5.mjs",
     "test:payments": "node tests/headless-phase6.mjs",
     "test:employees": "node tests/headless-phase7.mjs",
-    "test:projects": "node tests/headless-phase8.mjs"
+    "test:projects": "node tests/headless-phase8.mjs",
+    "test:dashboard": "node tests/headless-phase9.mjs"
   },
   "dependencies": {
     "@livenetworks/ashlar": "^3.5.0"

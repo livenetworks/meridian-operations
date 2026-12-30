@@ -233,7 +233,7 @@
 	@include overflow-x-auto;
 }
 
-:is(#employees-table, #employee-projects, #projects-table, #project-team) td > :has(> [data-ashlar-progress]) {
+:is(#employees-table, #employee-projects, #projects-table, #project-team, #dashboard-top-customers, #dashboard-low-stock) td > :has(> [data-ashlar-progress]) {
 	@include mt(var(--size-2xs));
 	min-inline-size: 5rem;
 }
@@ -271,7 +271,7 @@
 	dd { overflow-wrap: anywhere; }
 }
 
-:is(#projects-table, #project-tasks, #project-team, #project-activity) {
+:is(#projects-table, #project-tasks, #project-team, #project-activity, #dashboard-top-customers, #dashboard-low-stock) {
 	@include overflow-x-auto;
 }
 
@@ -292,4 +292,53 @@
 
 :is(#project-detail [data-meridian-project-status], #project-tasks [data-meridian-task-status]) {
 	inline-size: auto;
+}
+
+#dashboard-view {
+	@include stack(var(--size-md));
+}
+
+#dashboard-kpis {
+	@include grid-auto(12.5rem);
+	@include gap(var(--size-md));
+}
+
+:is(#dashboard-monthly-charts, #dashboard-status-grid, #dashboard-operations-grid) {
+	@include grid-2(true);
+	@include gap(var(--size-md));
+}
+
+:is(#dashboard-monthly-revenue-chart, #dashboard-monthly-collections-chart) {
+	--chart-height: 13rem;
+}
+
+#dashboard-monthly-collections-chart {
+	--chart-line-color: hsl(var(--color-success));
+	--chart-area-color: hsl(var(--color-success) / 0.16);
+}
+
+#dashboard-projects-summary {
+	@include row-between(var(--size-md));
+	@include flex-wrap;
+	@include mb(var(--size-md));
+}
+
+:is(#dashboard-orders-status, #dashboard-projects-status, #dashboard-recent-activity) [data-ashlar-list-body] {
+	@include stack(var(--size-sm));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+:is(#dashboard-orders-status, #dashboard-projects-status, #dashboard-recent-activity) [data-ashlar-item] {
+	@include stack(var(--size-2xs));
+	@include p(var(--size-sm));
+	@include border;
+	border-radius: var(--radius);
+	background: var(--bg-elevated);
+
+	> div:first-child {
+		@include row-between(var(--size-sm));
+		@include flex-wrap;
+	}
 }

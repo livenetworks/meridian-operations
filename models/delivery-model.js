@@ -3,7 +3,7 @@
  * Stateless rules for overdue state, project progress, delay risk, validation,
  * team rosters, employee workload, hierarchy cycles, and delivery rollups.
  */
-import { isTempId, liveRecords, liveIdSet, hasChanged } from './_shared.js';
+import { isTempId, liveRecords, liveIdSet, hasChanged, todayIso as defaultTodayIso } from './_shared.js';
 
 export const EMPLOYEE_STATUSES = Object.freeze(['Active', 'On Leave', 'Inactive']);
 export const WORKLOAD_LEVELS = Object.freeze(['Idle', 'Balanced', 'High', 'Overloaded']);
@@ -16,6 +16,7 @@ export const TASK_PRIORITIES = Object.freeze(['Low', 'Medium', 'High', 'Critical
 export const EMP_TONE = { Active: 'success', 'On Leave': 'warning', Inactive: 'neutral' };
 export const WORKLOAD_TONE = { Idle: 'neutral', Balanced: 'success', High: 'warning', Overloaded: 'error' };
 export const WORKLOAD_BAR_TONE = { Balanced: 'success', High: 'warning', Overloaded: 'error' };
+export const PROJECT_TONE = Object.freeze({ Active: 'info', Planning: 'neutral', 'On Hold': 'warning', Completed: 'success', Cancelled: 'error' });
 
 const checkDates = (draft) => {
 	const dates = validateDateRange(draft.start_date, draft.due_date);
@@ -63,7 +64,7 @@ export function validateTaskDraft(draft = {}, projects = [], employees = []) {
 	return checkDates(draft);
 }
 
-export function resolveTaskCompletedAt(nextStatus, previousCompletedAt = null, todayIso = new Date().toISOString().slice(0, 10)) {
+export function resolveTaskCompletedAt(nextStatus, previousCompletedAt = null, todayIso = defaultTodayIso()) {
 	if (nextStatus !== 'Completed') return null;
 	return (previousCompletedAt == null ? '' : String(previousCompletedAt).trim()) || todayIso;
 }
@@ -145,7 +146,7 @@ export function validateEmployeeHierarchy(employees = [], employeeId = '', manag
 	return { ok: true, error: '' };
 }
 
-export function reconcileDeliveryRollups({ employees = [], projects = [], tasks = [] } = {}, todayIso = new Date().toISOString().slice(0, 10)) {
+export function reconcileDeliveryRollups({ employees = [], projects = [], tasks = [] } = {}, todayIso = defaultTodayIso()) {
 	const taskPatches = [], projectPatches = [], employeePatches = [];
 	const push = (map, key, val) => { const arr = map.get(key) || []; arr.push(val); map.set(key, arr); };
 	const tasksByProject = new Map(), tasksByAssignee = new Map();
