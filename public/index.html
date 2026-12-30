@@ -25,9 +25,10 @@
 	<script type="module" src="coordinators/orders-coordinator.js"></script>
 	<script type="module" src="coordinators/payments-coordinator.js"></script>
 	<script type="module" src="coordinators/employees-coordinator.js"></script>
+	<script type="module" src="coordinators/projects-coordinator.js"></script>
 </head>
 <body>
-	<div class="app-wrapper" id="meridian-shell" data-meridian-demo-reset data-meridian-customers data-meridian-products data-meridian-orders data-meridian-payments data-meridian-employees>
+	<div class="app-wrapper" id="meridian-shell" data-meridian-demo-reset data-meridian-customers data-meridian-products data-meridian-orders data-meridian-payments data-meridian-employees data-meridian-projects>
 		<header class="app-header" id="app-header" data-ashlar-route-keep></header>
 
 		<main class="app-main" id="app-main" data-ashlar-ui-coordinator>
@@ -57,6 +58,7 @@
 		<div id="order-overlays"></div>
 		<div id="payment-overlays"></div>
 		<div id="employee-overlays"></div>
+		<div id="project-overlays"></div>
 
 		<!-- Persistent Local-First Data Layer (10 IndexedDB Stores hydrated natively via api-connector) -->
 		<div id="meridian-data-layer"
@@ -161,7 +163,7 @@
 					    data-ashlar-api-path="/employees.json"></li>
 				</ul>
 
-				<ul data-ashlar-data-coordinator="projects" data-ashlar-data-coordinator-mapper="projects" id="projects-coordinator" hidden>
+				<ul data-ashlar-data-coordinator="projects" data-ashlar-data-coordinator-mapper="projects" id="projects" data-ashlar-search data-ashlar-hash="projects-search" hidden>
 					<li data-ashlar-data-store
 					    id="meridian_projects"
 					    data-ashlar-data-store-stale="never"
@@ -172,7 +174,7 @@
 					    data-ashlar-api-path="/projects.json"></li>
 				</ul>
 
-				<ul data-ashlar-data-coordinator="tasks" data-ashlar-data-coordinator-mapper="tasks" id="tasks-coordinator" hidden>
+				<ul data-ashlar-data-coordinator="tasks" data-ashlar-data-coordinator-mapper="tasks" id="tasks" data-ashlar-search data-ashlar-hash="tasks-search" hidden>
 					<li data-ashlar-data-store
 					    id="meridian_tasks"
 					    data-ashlar-data-store-stale="never"
@@ -216,6 +218,8 @@
 	<template data-ashlar-route="/payments/:id" data-ashlar-route-target="payment-overlays" data-ashlar-include="partials/payments/shared.html"></template>
 	<template data-ashlar-route="/employees" data-ashlar-route-target="employee-overlays" data-ashlar-include="partials/employees/shared.html"></template>
 	<template data-ashlar-route="/employees/:id" data-ashlar-route-target="employee-overlays" data-ashlar-include="partials/employees/shared.html"></template>
+	<template data-ashlar-route="/projects" data-ashlar-route-target="project-overlays" data-ashlar-include="partials/projects/shared.html"></template>
+	<template data-ashlar-route="/projects/:id" data-ashlar-route-target="project-overlays" data-ashlar-include="partials/projects/shared.html"></template>
 
 	<!-- Primary SPA Route Templates (swapped into #app-outlet by ashlar-router) -->
 	<template data-ashlar-route="/" data-ashlar-route-title="Dashboard — Meridian Operations" data-ashlar-include="partials/dashboard/index.html"></template>

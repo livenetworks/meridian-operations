@@ -12,40 +12,22 @@ import { createRollupRunner } from './_rollup-runner.js';
 (function () {
 	'use strict';
 	if (typeof window === 'undefined' || !window.Ashlar) return;
-
 	const { registerComponent, defineAttrs, attrSpec } = window.Ashlar;
-	const DOM_SELECTOR = 'data-meridian-delivery-rollups';
-	const DOM_ATTRIBUTE = 'meridianDeliveryRollups';
-	const ATTRIBUTES = {
-		'data-meridian-delivery-rollups': {
-			type: 'marker',
-			description: 'Reconciles task overdue flags, project completion progress, and employee workload levels'
-		}
-	};
+	const DOM_SELECTOR = 'data-meridian-delivery-rollups', DOM_ATTRIBUTE = 'meridianDeliveryRollups';
+	const ATTRIBUTES = { [DOM_SELECTOR]: { type: 'marker', description: 'Reconciles task overdue flags, project completion progress, and employee workload levels' } };
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
 	function MeridianDeliveryRollups(dom) {
-		this.dom = dom;
-		defineAttrs(this, dom, ATTR_SPEC);
+		this.dom = dom; defineAttrs(this, dom, ATTR_SPEC);
 		this._runner = createRollupRunner(this, {
-			selector: DOM_SELECTOR,
-			prop: DOM_ATTRIBUTE,
-			entities: ['employees', 'projects', 'tasks'],
+			selector: DOM_SELECTOR, prop: DOM_ATTRIBUTE, entities: ['employees', 'projects', 'tasks'],
 			compute: ({ employees, projects, tasks }) => {
-				const todayIso = new Date().toISOString().slice(0, 10);
-				const { taskPatches, projectPatches, employeePatches } = reconcileDeliveryRollups({ employees, projects, tasks }, todayIso);
+				const { taskPatches, projectPatches, employeePatches } = reconcileDeliveryRollups({ employees, projects, tasks }, new Date().toISOString().slice(0, 10));
 				return { tasks: taskPatches, projects: projectPatches, employees: employeePatches };
 			}
 		});
 	}
-
-	Object.defineProperty(MeridianDeliveryRollups.prototype, 'settled', {
-		get: function () { return this._runner.settled(); }
-	});
-
-	MeridianDeliveryRollups.prototype.destroy = function () {
-		this._runner.destroy();
-	};
-
+	Object.defineProperty(MeridianDeliveryRollups.prototype, 'settled', { get: function () { return this._runner.settled(); } });
+	MeridianDeliveryRollups.prototype.destroy = function () { this._runner.destroy(); };
 	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, MeridianDeliveryRollups, 'meridian-delivery-rollups', { attributes: ATTRIBUTES });
 })();

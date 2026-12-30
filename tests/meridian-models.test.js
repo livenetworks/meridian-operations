@@ -51,7 +51,19 @@ import {
 	EMPLOYEE_STATUSES,
 	WORKLOAD_LEVELS,
 	WORKLOAD_PROGRESS_MAX,
+	PROJECT_STATUSES,
+	PROJECT_PRIORITIES,
+	TASK_STATUSES,
+	TASK_PRIORITIES,
 	isTaskOverdue,
+	isProjectOverdue,
+	computeProjectProgressTone,
+	computeProjectDelayRisk,
+	validateDateRange,
+	validateProjectDraft,
+	validateTaskDraft,
+	resolveTaskCompletedAt,
+	buildProjectTeamRoster,
 	computeWorkloadLevel,
 	calculateProjectProgress,
 	findEmployeeProjectIds,
@@ -677,4 +689,93 @@ test('Delivery Model Phase 7: employee constants, payload coercion, hierarchy cy
 	assert.equal(findEmployeeProjectIds('emp-002', seedProjects, seedTasks).length, 7);
 	assert.equal(findEmployeeProjectIds('emp-004', seedProjects, seedTasks).length, 8);
 	assert.equal(findEmployeeProjectIds('emp-012', seedProjects, seedTasks).length, 0);
+});
+
+test('Delivery Model Phase 8: project/task enums, overdue/risk tones, validation, completed_at, team roster, and payload coercion', () => {
+	assert.deepEqual(PROJECT_STATUSES, ['Planning', 'Active', 'On Hold', 'Completed', 'Cancelled']);
+	assert.deepEqual(PROJECT_PRIORITIES, ['Low', 'Medium', 'High', 'Critical']);
+	assert.deepEqual(TASK_STATUSES, ['Todo', 'In Progress', 'Review', 'Completed']);
+	assert.deepEqual(TASK_PRIORITIES, ['Low', 'Medium', 'High', 'Critical']);
+	assert.equal(Object.isFrozen(PROJECT_STATUSES), true);
+	assert.equal(Object.isFrozen(PROJECT_PRIORITIES), true);
+	assert.equal(Object.isFrozen(TASK_STATUSES), true);
+	assert.equal(Object.isFrozen(TASK_PRIORITIES), true);
+
+	const today = '2026-12-30';
+	assert.equal(isProjectOverdue({ status: 'Active', due_date: '2026-12-29' }, today), true);
+	assert.equal(isProjectOverdue({ status: 'Active', due_date: '2026-12-30' }, today), false);
+	assert.equal(isProjectOverdue({ status: 'Completed', due_date: '2025-01-01' }, today), false);
+	assert.equal(isProjectOverdue({ status: 'Cancelled', due_date: '2025-01-01' }, today), false);
+
+	assert.equal(computeProjectProgressTone(null, today), '');
+	assert.equal(computeProjectProgressTone({ status: 'Cancelled', due_date: '2027-01-01' }, today), 'error');
+	assert.equal(computeProjectProgressTone({ status: 'Active', due_date: '2025-12-15', overdue_tasks_count: 5 }, today), 'error');
+	assert.equal(computeProjectProgressTone({ status: 'On Hold', due_date: '2027-02-28', overdue_tasks_count: 0 }, today), 'warning');
+	assert.equal(computeProjectProgressTone({ status: 'Active', due_date: '2027-02-28', overdue_tasks_count: 1 }, today), 'warning');
+	assert.equal(computeProjectProgressTone({ status: 'Active', due_date: '2027-02-28', overdue_tasks_count: 0 }, today), 'success');
+	assert.equal(computeProjectProgressTone({ status: 'Completed', due_date: '2026-08-30', overdue_tasks_count: 0 }, today), 'success');
+
+	assert.equal(computeProjectDelayRisk({ status: 'Completed' }, today), 'closed');
+	assert.equal(computeProjectDelayRisk({ status: 'Cancelled' }, today), 'closed');
+	assert.equal(computeProjectDelayRisk({ status: 'Active', due_date: '2025-12-15', overdue_tasks_count: 5 }, today), 'overdue');
+	assert.equal(computeProjectDelayRisk({ status: 'On Hold', due_date: '2027-02-28', overdue_tasks_count: 0 }, today), 'at_risk');
+	assert.equal(computeProjectDelayRisk({ status: 'Active', due_date: '2027-02-28', overdue_tasks_count: 2 }, today), 'at_risk');
+	assert.equal(computeProjectDelayRisk({ status: 'Active', due_date: '2027-03-15', overdue_tasks_count: 0 }, today), 'on_track');
+
+	assert.deepEqual(validateDateRange('2026-09-01', '2026-09-01'), { ok: true, error: '' });
+	assert.deepEqual(validateDateRange('2026-09-01', '2026-09-02'), { ok: true, error: '' });
+	assert.deepEqual(validateDateRange('2026-09-10', '2026-09-01'), { ok: false, error: 'due_before_start' });
+	assert.deepEqual(validateDateRange('', '2026-09-01'), { ok: true, error: '' });
+
+	const here = path.dirname(fileURLToPath(import.meta.url));
+	const seedCustomers = JSON.parse(fs.readFileSync(path.resolve(here, '../data/customers.json'), 'utf8'));
+	const seedEmployees = JSON.parse(fs.readFileSync(path.resolve(here, '../data/employees.json'), 'utf8'));
+	const seedProjects = JSON.parse(fs.readFileSync(path.resolve(here, '../data/projects.json'), 'utf8'));
+	const seedTasks = JSON.parse(fs.readFileSync(path.resolve(here, '../data/tasks.json'), 'utf8'));
+
+	assert.deepEqual(validateProjectDraft({ customer_id: 'cus-001', manager_id: 'emp-002', budget: '1500.00', start_date: '2026-09-01', due_date: '2026-10-01' }, seedCustomers, seedEmployees), { ok: true, field: '', error: '' });
+	assert.deepEqual(validateProjectDraft({ customer_id: 'cus-999', manager_id: 'emp-002', budget: 0 }, seedCustomers, seedEmployees), { ok: false, field: 'customer_id', error: 'customer_missing' });
+	assert.deepEqual(validateProjectDraft({ customer_id: 'cus-001', manager_id: 'emp-999', budget: 0 }, seedCustomers, seedEmployees), { ok: false, field: 'manager_id', error: 'manager_missing' });
+	assert.deepEqual(validateProjectDraft({ customer_id: 'cus-001', manager_id: 'emp-002', budget: -1 }, seedCustomers, seedEmployees), { ok: false, field: 'budget', error: 'budget_negative' });
+	assert.deepEqual(validateProjectDraft({ customer_id: 'cus-001', manager_id: 'emp-002', budget: 100, start_date: '2026-10-02', due_date: '2026-10-01' }, seedCustomers, seedEmployees), { ok: false, field: 'due_date', error: 'due_before_start' });
+
+	assert.deepEqual(validateTaskDraft({ project_id: 'prj-001', assignee_id: '', start_date: '2026-09-01', due_date: '2026-09-05' }, seedProjects, seedEmployees), { ok: true, field: '', error: '' });
+	assert.deepEqual(validateTaskDraft({ project_id: 'prj-999', assignee_id: 'emp-004' }, seedProjects, seedEmployees), { ok: false, field: 'project_id', error: 'project_missing' });
+	assert.deepEqual(validateTaskDraft({ project_id: 'prj-001', assignee_id: 'emp-999' }, seedProjects, seedEmployees), { ok: false, field: 'assignee_id', error: 'assignee_missing' });
+	assert.deepEqual(validateTaskDraft({ project_id: 'prj-001', assignee_id: 'emp-004', start_date: '2026-09-10', due_date: '2026-09-09' }, seedProjects, seedEmployees), { ok: false, field: 'due_date', error: 'due_before_start' });
+
+	// Authoritative completed_at transitions
+	assert.equal(resolveTaskCompletedAt('Completed', null, today), today);
+	assert.equal(resolveTaskCompletedAt('Completed', '2026-09-15', today), '2026-09-15');
+	assert.equal(resolveTaskCompletedAt('Todo', '2026-09-15', today), null);
+	assert.equal(resolveTaskCompletedAt('In Progress', '2026-09-15', today), null);
+	assert.equal(resolveTaskCompletedAt('Review', '2026-09-15', today), null);
+
+	// Team roster for prj-001: PM emp-002 + active assignee emp-004 (2 active / 3 total)
+	const roster = buildProjectTeamRoster(seedProjects.find((p) => p.id === 'prj-001'), seedEmployees, seedTasks);
+	assert.deepEqual(roster.map((r) => r.id), ['emp-002', 'emp-004']);
+	assert.equal(roster[0].is_project_manager, true);
+	assert.equal(roster[0].is_contributor_only, false);
+	assert.equal(roster[1].is_project_manager, false);
+	assert.equal(roster[1].is_contributor_only, true);
+	assert.equal(roster[1].project_active_tasks_count, 2);
+	assert.equal(roster[1].project_tasks_count, 3);
+	assert.equal(roster[1].project_completed_tasks_count, 1);
+
+	// Payload coercion & defaults for projects/tasks
+	const coercedPrj = coercePayload('projects', { name: '  Cell  ', description: '  Desc  ', budget: '1500.00' });
+	assert.equal(coercedPrj.name, 'Cell');
+	assert.equal(coercedPrj.description, 'Desc');
+	assert.equal(coercedPrj.budget, 1500);
+	assert.equal(coercePayload('projects', { budget: '' }).budget, 0);
+	assert.equal(coercePayload('projects', { budget: 'not-a-number' }).budget, 0);
+
+	const coercedTsk = coercePayload('tasks', { title: '  Check  ', description: '  Note  ', assignee_id: '  ', completed_at: '  ' });
+	assert.equal(coercedTsk.title, 'Check');
+	assert.equal(coercedTsk.description, 'Note');
+	assert.equal(coercedTsk.assignee_id, null);
+	assert.equal(coercedTsk.completed_at, null);
+
+	assert.equal(createDefaults('projects', 'prj-009', today).description, '');
+	assert.equal(createDefaults('tasks', 'tsk-066', today).description, '');
 });

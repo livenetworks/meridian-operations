@@ -87,7 +87,7 @@
 	}
 }
 
-:is(#order-kpis, #order-form-summary, #employee-kpis) {
+:is(#order-kpis, #order-form-summary, #employee-kpis, #project-kpis) {
 	@include grid-auto(11rem);
 	@include p(var(--size-md));
 	@include gap(var(--size-md));
@@ -177,7 +177,7 @@
 	@include gap(var(--size-md));
 }
 
-:is(#payment-modal > #payment-form, #employee-modal > #employee-form) {
+:is(#payment-modal > #payment-form, #employee-modal > #employee-form, #project-modal > #project-form, #task-modal > #task-form) {
 	@include modal-lg;
 }
 
@@ -233,7 +233,7 @@
 	@include overflow-x-auto;
 }
 
-:is(#employees-table, #employee-projects) td > :has(> [data-ashlar-progress]) {
+:is(#employees-table, #employee-projects, #projects-table, #project-team) td > :has(> [data-ashlar-progress]) {
 	@include mt(var(--size-2xs));
 	min-inline-size: 5rem;
 }
@@ -252,4 +252,44 @@
 			> search { flex-basis: 100%; }
 		}
 	}
+}
+
+:is(#project-form-fields, #task-form-fields) {
+	@include form-grid;
+
+	> .form-element { grid-column: span 3; }
+	> .form-element:first-child,
+	> .form-element:last-child { grid-column: 1 / -1; }
+}
+
+#project-detail .meta-grid dd {
+	overflow-wrap: anywhere;
+}
+
+#project-tabs {
+	> nav { @include flex-wrap; }
+	dd { overflow-wrap: anywhere; }
+}
+
+:is(#projects-table, #project-tasks, #project-team, #project-activity) {
+	@include overflow-x-auto;
+}
+
+:is(#projects-table, #project-tasks) {
+	th { --th-single-action-min-width: 4.5rem; }
+	td > menu { @include flex-row; @include items-center; @include gap(var(--size-xs)); }
+
+	@include mq-down(md) {
+		> .ashlar-table__toolbar {
+			@include flex-wrap;
+			@include gap(var(--size-sm));
+			--table-toolbar-block-size: auto;
+
+			> search { flex-basis: 100%; }
+		}
+	}
+}
+
+:is(#project-detail [data-meridian-project-status], #project-tasks [data-meridian-task-status]) {
+	inline-size: auto;
 }

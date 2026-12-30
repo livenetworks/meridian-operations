@@ -13,45 +13,25 @@ import { createRollupRunner } from './_rollup-runner.js';
 (function () {
 	'use strict';
 	if (typeof window === 'undefined' || !window.Ashlar) return;
-
 	const { registerComponent, defineAttrs, attrSpec } = window.Ashlar;
-	const DOM_SELECTOR = 'data-meridian-ledger-rollups';
-	const DOM_ATTRIBUTE = 'meridianLedgerRollups';
+	const DOM_SELECTOR = 'data-meridian-ledger-rollups', DOM_ATTRIBUTE = 'meridianLedgerRollups';
 	const BALANCE_FIELDS = ['orders_count', 'active_orders_count', 'total_ordered', 'total_paid', 'open_receivables'];
-	const ATTRIBUTES = {
-		'data-meridian-ledger-rollups': {
-			type: 'marker',
-			description: 'Reconciles line totals, order financials, payment balances, and customer receivables'
-		}
-	};
+	const ATTRIBUTES = { [DOM_SELECTOR]: { type: 'marker', description: 'Reconciles line totals, order financials, payment balances, and customer receivables' } };
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
 	function MeridianLedgerRollups(dom) {
-		this.dom = dom;
-		defineAttrs(this, dom, ATTR_SPEC);
+		this.dom = dom; defineAttrs(this, dom, ATTR_SPEC);
 		this._runner = createRollupRunner(this, {
-			selector: DOM_SELECTOR,
-			prop: DOM_ATTRIBUTE,
-			entities: ['customers', 'orders', 'order_items', 'payments'],
+			selector: DOM_SELECTOR, prop: DOM_ATTRIBUTE, entities: ['customers', 'orders', 'order_items', 'payments'],
 			shouldSkip: ({ record: rec, previous, store }) =>
-				store === storeIdFor('customers') && previous && rec?.id === previous.id &&
-				BALANCE_FIELDS.every((f) => previous[f] === rec[f]),
+				store === storeIdFor('customers') && previous && rec?.id === previous.id && BALANCE_FIELDS.every((f) => previous[f] === rec[f]),
 			compute: ({ customers, orders, order_items, payments }) => {
-				const { itemPatches, orderPatches, customerPatches } = reconcileLedgerRollups({
-					customers, orders, orderItems: order_items, payments
-				});
+				const { itemPatches, orderPatches, customerPatches } = reconcileLedgerRollups({ customers, orders, orderItems: order_items, payments });
 				return { order_items: itemPatches, orders: orderPatches, customers: customerPatches };
 			}
 		});
 	}
-
-	Object.defineProperty(MeridianLedgerRollups.prototype, 'settled', {
-		get: function () { return this._runner.settled(); }
-	});
-
-	MeridianLedgerRollups.prototype.destroy = function () {
-		this._runner.destroy();
-	};
-
+	Object.defineProperty(MeridianLedgerRollups.prototype, 'settled', { get: function () { return this._runner.settled(); } });
+	MeridianLedgerRollups.prototype.destroy = function () { this._runner.destroy(); };
 	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, MeridianLedgerRollups, 'meridian-ledger-rollups', { attributes: ATTRIBUTES });
 })();

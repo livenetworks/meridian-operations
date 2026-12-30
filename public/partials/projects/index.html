@@ -7,22 +7,158 @@
 	</nav>
 	<hgroup>
 		<h1>Projects</h1>
-		<p>Client delivery initiatives, budgets, deadlines, and task-derived progress (UI module scheduled in Phase 8).</p>
+		<p>Manage client delivery initiatives, budgets, deadlines and task-derived completion progress.</p>
 	</hgroup>
-	<a href="/projects/prj-001" class="btn">Sample Project Detail</a>
+	<a href="#project-modal" class="btn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg> New Project</a>
 </header>
 
-<section class="section-card">
-	<header>
-		<h2>Projects Module Shell</h2>
-		<span class="badge neutral">Phase 8 Target</span>
-	</header>
-	<main>
-		<div data-ashlar-empty-state="no-data">
-			<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-briefcase"></use></svg>
-			<h3>Projects Portfolio Shell Ready</h3>
-			<p>Project tracking and nested task progress rollups will be connected in Phase 8.</p>
-			<a href="/projects/prj-001" class="btn">Open Project Detail (/projects/prj-001)</a>
-		</div>
-	</main>
+<section class="section-card" id="projects-directory" data-ashlar-table-coordinator data-meridian-projects-directory>
+	<div id="projects-table" data-ashlar-table="projects" data-ashlar-table-source="projects">
+		<header class="ashlar-table__toolbar">
+			<search aria-label="Search projects">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+				<input id="project-search" type="search" placeholder="Search projects, status or priority…" aria-label="Search projects" data-ashlar-search-for="projects">
+				<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="projects"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+			</search>
+			<button type="button" class="btn btn-outline" data-ashlar-popover-for="project-status-popover">Status <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+			<div id="project-status-popover" data-ashlar-popover>
+				<ul id="project-status-filter" data-ashlar-filter="projects" data-ashlar-hash="projects-status">
+					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
+					<li><label><input type="checkbox" value="Planning" data-ashlar-filter-key="status" data-ashlar-filter-value="Planning"> Planning</label></li>
+					<li><label><input type="checkbox" value="Active" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
+					<li><label><input type="checkbox" value="On Hold" data-ashlar-filter-key="status" data-ashlar-filter-value="On Hold"> On Hold</label></li>
+					<li><label><input type="checkbox" value="Completed" data-ashlar-filter-key="status" data-ashlar-filter-value="Completed"> Completed</label></li>
+					<li><label><input type="checkbox" value="Cancelled" data-ashlar-filter-key="status" data-ashlar-filter-value="Cancelled"> Cancelled</label></li>
+				</ul>
+			</div>
+			<button type="button" class="btn btn-outline" data-ashlar-popover-for="project-priority-popover">Priority <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+			<div id="project-priority-popover" data-ashlar-popover>
+				<ul id="project-priority-filter" data-ashlar-filter="projects" data-ashlar-hash="projects-priority">
+					<li><label><input type="checkbox" data-ashlar-filter-key="priority" data-ashlar-filter-reset checked> All priorities</label></li>
+					<li><label><input type="checkbox" value="Low" data-ashlar-filter-key="priority" data-ashlar-filter-value="Low"> Low</label></li>
+					<li><label><input type="checkbox" value="Medium" data-ashlar-filter-key="priority" data-ashlar-filter-value="Medium"> Medium</label></li>
+					<li><label><input type="checkbox" value="High" data-ashlar-filter-key="priority" data-ashlar-filter-value="High"> High</label></li>
+					<li><label><input type="checkbox" value="Critical" data-ashlar-filter-key="priority" data-ashlar-filter-value="Critical"> Critical</label></li>
+				</ul>
+			</div>
+			<button type="button" class="btn btn-outline" data-ashlar-popover-for="project-customer-popover">Customer <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+			<div id="project-customer-popover" data-ashlar-popover>
+				<ul id="project-customer-filter" data-ashlar-filter="projects" data-ashlar-hash="projects-customer">
+					<li><label><input type="checkbox" data-ashlar-filter-key="customer_id" data-ashlar-filter-reset checked> All customers</label></li>
+				</ul>
+			</div>
+			<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+		</header>
+		<table aria-label="Projects directory">
+			<thead>
+				<tr>
+					<th scope="col">
+						<span>Project</span>
+						<ul data-ashlar-sort="projects" data-ashlar-sort-field="name" data-ashlar-sort-state="none" data-ashlar-hash="projects-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Project ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Project descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Project sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">Customer</th>
+					<th scope="col">Owner</th>
+					<th scope="col">
+						<span>Status</span>
+						<ul data-ashlar-sort="projects" data-ashlar-sort-field="status" data-ashlar-sort-state="none" data-ashlar-hash="projects-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Status ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Status descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Status sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Priority</span>
+						<ul data-ashlar-sort="projects" data-ashlar-sort-field="priority" data-ashlar-sort-state="none" data-ashlar-hash="projects-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Priority ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Priority descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Priority sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Due date</span>
+						<ul data-ashlar-sort="projects" data-ashlar-sort-field="due_date" data-ashlar-sort-state="none" data-ashlar-hash="projects-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Due date ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Due date descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Due date sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Budget</span>
+						<ul data-ashlar-sort="projects" data-ashlar-sort-field="budget" data-ashlar-sort-state="none" data-ashlar-hash="projects-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Budget ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Budget descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Budget sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">
+						<span>Progress</span>
+						<ul data-ashlar-sort="projects" data-ashlar-sort-field="progress" data-ashlar-sort-state="none" data-ashlar-hash="projects-sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Progress ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Progress descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Progress sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul>
+					</th>
+					<th scope="col">Actions</th>
+				</tr>
+			</thead>
+			<tbody data-ashlar-table-body></tbody>
+		</table>
+		<footer class="ashlar-table__footer">
+			<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+			<span><strong data-ashlar-table-total data-ashlar-number></strong> projects</span>
+		</footer>
+		<template data-ashlar-template="projects-row">
+			<tr data-ashlar-table-row>
+				<td><a href="/projects/{{id}}"><strong>{{name}}</strong></a><br><small>{{id}}</small></td>
+				<td data-ashlar-label="Customer"><a href="/customers/{{customer_id}}">{{customer_name}}</a></td>
+				<td data-ashlar-label="Owner"><a href="/employees/{{manager_id}}">{{manager_name}}</a></td>
+				<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+				<td data-ashlar-label="Priority"><span class="badge {{priority_tone}}">{{priority}}</span></td>
+				<td data-ashlar-label="Due date">
+					<time data-ashlar-date datetime="{{due_date}}"></time>
+					<span class="badge error hidden" data-ashlar-show="is_overdue">Overdue</span>
+				</td>
+				<td data-ashlar-label="Budget"><data value="{{budget}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{budget}}"></data></td>
+				<td data-ashlar-label="Progress">
+					<small><data value="{{progress}}" data-ashlar-number data-ashlar-value="{{progress}}"></data>% (<data value="{{completed_tasks_count}}" data-ashlar-number data-ashlar-value="{{completed_tasks_count}}"></data>/<data value="{{tasks_count}}" data-ashlar-number data-ashlar-value="{{tasks_count}}"></data>)</small>
+					<div class="progress">
+						<div data-ashlar-progress="{{progress}}" class="{{progress_tone}}" aria-label="Project completion progress"></div>
+					</div>
+				</td>
+				<td>
+					<menu>
+						<li><a href="#project-modal:{{id}}" class="btn btn-ghost">Edit</a></li>
+						<li>
+							<button type="button" class="btn btn-ghost error" data-ashlar-table-row-action="delete" data-ashlar-confirm>
+								<span data-ashlar-confirm-idle>Delete</span><span data-ashlar-confirm-active hidden>Confirm?</span>
+							</button>
+						</li>
+					</menu>
+				</td>
+			</tr>
+		</template>
+		<template data-ashlar-template="projects-empty">
+			<div data-ashlar-empty-state="no-data">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-briefcase"></use></svg>
+				<h3>No projects yet</h3>
+				<p>Create a client delivery project to organize tasks and track progress.</p>
+				<a href="#project-modal" class="btn">New Project</a>
+			</div>
+		</template>
+		<template data-ashlar-template="projects-empty-filtered">
+			<div data-ashlar-empty-state="no-results">
+				<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+				<h3>No matching projects</h3>
+				<p>Adjust your search or filters.</p>
+				<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+			</div>
+		</template>
+		<template data-ashlar-template="project-customer-option">
+			<li><label><input type="checkbox" data-ashlar-filter-key="customer_id" data-ashlar-attr="data-ashlar-filter-value:id"> <span data-ashlar-field="company_name"></span></label></li>
+		</template>
+	</div>
 </section>

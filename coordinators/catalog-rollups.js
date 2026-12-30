@@ -12,39 +12,22 @@ import { createRollupRunner } from './_rollup-runner.js';
 (function () {
 	'use strict';
 	if (typeof window === 'undefined' || !window.Ashlar) return;
-
 	const { registerComponent, defineAttrs, attrSpec } = window.Ashlar;
-	const DOM_SELECTOR = 'data-meridian-catalog-rollups';
-	const DOM_ATTRIBUTE = 'meridianCatalogRollups';
-	const ATTRIBUTES = {
-		'data-meridian-catalog-rollups': {
-			type: 'marker',
-			description: 'Maintains stock_state on products and products_count on product_categories'
-		}
-	};
+	const DOM_SELECTOR = 'data-meridian-catalog-rollups', DOM_ATTRIBUTE = 'meridianCatalogRollups';
+	const ATTRIBUTES = { [DOM_SELECTOR]: { type: 'marker', description: 'Maintains stock_state on products and products_count on product_categories' } };
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
 	function MeridianCatalogRollups(dom) {
-		this.dom = dom;
-		defineAttrs(this, dom, ATTR_SPEC);
+		this.dom = dom; defineAttrs(this, dom, ATTR_SPEC);
 		this._runner = createRollupRunner(this, {
-			selector: DOM_SELECTOR,
-			prop: DOM_ATTRIBUTE,
-			entities: ['products', 'product_categories'],
+			selector: DOM_SELECTOR, prop: DOM_ATTRIBUTE, entities: ['products', 'product_categories'],
 			compute: ({ products, product_categories }) => {
 				const { productPatches, categoryPatches } = reconcileCatalogRollups(products, product_categories);
 				return { products: productPatches, product_categories: categoryPatches };
 			}
 		});
 	}
-
-	Object.defineProperty(MeridianCatalogRollups.prototype, 'settled', {
-		get: function () { return this._runner.settled(); }
-	});
-
-	MeridianCatalogRollups.prototype.destroy = function () {
-		this._runner.destroy();
-	};
-
+	Object.defineProperty(MeridianCatalogRollups.prototype, 'settled', { get: function () { return this._runner.settled(); } });
+	MeridianCatalogRollups.prototype.destroy = function () { this._runner.destroy(); };
 	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, MeridianCatalogRollups, 'meridian-catalog-rollups', { attributes: ATTRIBUTES });
 })();

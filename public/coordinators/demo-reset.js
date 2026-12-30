@@ -14,36 +14,24 @@ import { message } from '../models/messages.js';
 	if (typeof window === 'undefined' || !window.Ashlar) return;
 
 	const { registerComponent, defineAttrs, attrSpec, dispatch } = window.Ashlar;
-	const DOM_SELECTOR = 'data-meridian-demo-reset';
-	const DOM_ATTRIBUTE = 'meridianDemoReset';
-	const BUSY_ATTR = 'data-meridian-demo-reset-busy';
+	const DOM_SELECTOR = 'data-meridian-demo-reset', DOM_ATTRIBUTE = 'meridianDemoReset', BUSY_ATTR = 'data-meridian-demo-reset-busy';
 	const ATTRIBUTES = {
-		'data-meridian-demo-reset': { type: 'marker', description: 'Mediates #reset-demo-modal Meridian-scoped reset and toast feedback' },
+		[DOM_SELECTOR]: { type: 'marker', description: 'Mediates #reset-demo-modal Meridian-scoped reset and toast feedback' },
 		[BUSY_ATTR]: { prop: 'isBusy', type: 'boolean', description: 'Present while isolated reset and force-sync run' }
 	};
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
 	function MeridianDemoReset(dom) {
-		this.dom = dom;
-		defineAttrs(this, dom, ATTR_SPEC);
-		this._ac = new AbortController();
-		dom.addEventListener('submit', (e) => {
-			if (this._alive() && e.target?.closest?.('[' + DOM_SELECTOR + ']') === dom) this._onSubmit(e);
-		}, { signal: this._ac.signal });
+		this.dom = dom; defineAttrs(this, dom, ATTR_SPEC); this._ac = new AbortController();
+		dom.addEventListener('submit', (e) => { if (this._alive() && e.target?.closest?.('[' + DOM_SELECTOR + ']') === dom) this._onSubmit(e); }, { signal: this._ac.signal });
 	}
-
-	MeridianDemoReset.prototype._alive = function () {
-		return !this._ac.signal.aborted && (!this.dom[DOM_ATTRIBUTE] || this.dom[DOM_ATTRIBUTE] === this);
-	};
-
-	MeridianDemoReset.prototype._setButtonBusy = function (modal, busy) {
+	MeridianDemoReset.prototype._alive = function () { return !this._ac.signal.aborted && (!this.dom[DOM_ATTRIBUTE] || this.dom[DOM_ATTRIBUTE] === this); };
+	MeridianDemoReset.prototype._setBusy = function (modal, busy) {
+		busy ? this.dom.setAttribute(BUSY_ATTR, '') : this.dom.removeAttribute(BUSY_ATTR);
 		const btn = modal?.querySelector('[type="submit"]');
-		if (!btn) return;
-		btn.disabled = busy;
-		busy ? btn.setAttribute('aria-busy', 'true') : btn.removeAttribute('aria-busy');
+		if (btn) { btn.disabled = busy; busy ? btn.setAttribute('aria-busy', 'true') : btn.removeAttribute('aria-busy'); }
 	};
-
-	MeridianDemoReset.prototype._clearMeridianLocalState = function () {
+	MeridianDemoReset.prototype._clearLocalState = function () {
 		if (typeof window.localStorage === 'undefined') return;
 		try {
 			const keys = [];
@@ -54,86 +42,59 @@ import { message } from '../models/messages.js';
 			for (const k of keys) window.localStorage.removeItem(k);
 		} catch (_) {}
 	};
-
-	MeridianDemoReset.prototype._resetMeridianStores = async function () {
+	MeridianDemoReset.prototype._resetStores = async function () {
 		const storeEls = Array.from(this.dom.querySelectorAll('[data-ashlar-data-store]'));
 		if (!storeEls.length) return 0;
-
-		await Promise.all(storeEls.map(async (storeEl) => {
-			const store = storeEl.ashlarDataStore;
-			if (!store) return;
-			const { data } = await store.getAll({});
-			if (data.length) dispatch(storeEl, 'ashlar-data-store:request-bulk-delete', { ids: data.map((r) => r.id) });
+		await Promise.all(storeEls.map(async (el) => {
+			const { data } = el.ashlarDataStore ? await el.ashlarDataStore.getAll({}) : { data: [] };
+			if (data.length) dispatch(el, 'ashlar-data-store:request-bulk-delete', { ids: data.map((r) => r.id) });
 		}));
 		await Promise.all(storeEls.map((el) => el.ashlarDataStore?.settled));
 		if (!this._alive()) return 0;
-
 		const pending = new Set(storeEls.map((el) => el.id).filter(Boolean));
 		if (pending.size) {
 			await new Promise((resolve, reject) => {
 				const syncAc = new AbortController();
 				this._ac.signal.addEventListener('abort', () => { syncAc.abort(); reject(new Error('Destroyed')); }, { once: true, signal: syncAc.signal });
-				const onDone = ({ detail: d }) => {
-					if (d?.meta?.presenterRefresh || !d?.store || !pending.delete(d.store) || pending.size) return;
-					syncAc.abort();
-					resolve();
-				};
-				const onError = ({ detail: d }) => {
-					if (!d?.store || !pending.has(d.store)) return;
-					syncAc.abort();
-					reject(new Error(d.error || 'Sync failed'));
-				};
-				this.dom.addEventListener('ashlar-data-store:synced', onDone, { signal: syncAc.signal });
-				this.dom.addEventListener('ashlar-data-store:ready', onDone, { signal: syncAc.signal });
+				const onDone = ({ detail: d }) => { if (!d?.meta?.presenterRefresh && d?.store && pending.delete(d.store) && !pending.size) { syncAc.abort(); resolve(); } };
+				const onError = ({ detail: d }) => { if (d?.store && pending.has(d.store)) { syncAc.abort(); reject(new Error(d.error || 'Sync failed')); } };
+				for (const ev of ['synced', 'ready']) this.dom.addEventListener('ashlar-data-store:' + ev, onDone, { signal: syncAc.signal });
 				this.dom.addEventListener('ashlar-data-store:sync-error', onError, { signal: syncAc.signal });
-				for (const storeEl of storeEls) dispatch(storeEl, 'ashlar-data-store:request-force-sync', {});
+				for (const el of storeEls) dispatch(el, 'ashlar-data-store:request-force-sync', {});
 			});
 		}
-
 		await Promise.all(storeEls.map((el) => el.ashlarDataStore?.settled));
-		const counts = await Promise.all(storeEls.map((el) => (el.ashlarDataStore ? el.ashlarDataStore.count() : 0)));
-		return counts.reduce((sum, n) => sum + n, 0);
+		return (await Promise.all(storeEls.map((el) => (el.ashlarDataStore ? el.ashlarDataStore.count() : 0)))).reduce((s, n) => s + n, 0);
 	};
-
-	MeridianDemoReset.prototype._enqueueToast = function (type, title, body) {
+	MeridianDemoReset.prototype._toast = function (type, title, body) {
 		if (!title && !body) return;
 		const container = this.dom.querySelector('[data-ashlar-toast]');
 		dispatch(this.dom, 'ashlar-toast:enqueue', { type, title, message: body, ...(container ? { container } : {}) });
 	};
-
 	MeridianDemoReset.prototype._onSubmit = function (e) {
 		const modal = e.target?.closest?.('#reset-demo-modal');
 		if (!modal || !this.dom.contains(modal)) return;
 		e.preventDefault();
 		if (!this.isBusy) this._executeReset(modal);
 	};
-
 	MeridianDemoReset.prototype._executeReset = async function (modal) {
-		this.dom.setAttribute(BUSY_ATTR, '');
-		this._setButtonBusy(modal, true);
-		this._clearMeridianLocalState();
+		this._setBusy(modal, true); this._clearLocalState();
 		try {
-			const total = await this._resetMeridianStores();
+			const total = await this._resetStores();
 			if (!this._alive()) return;
-			this.dom.removeAttribute(BUSY_ATTR);
-			this._setButtonBusy(modal, false);
+			this._setBusy(modal, false);
 			if (modal.getAttribute('data-ashlar-modal') === 'open') dispatch(modal, 'ashlar-modal:request-close', {});
 			dispatch(this.dom, 'meridian-demo-reset:completed', { total });
-			this._enqueueToast('success', message(modal.parentElement, 'reset-success-title'), message(modal.parentElement, 'reset-success-body', { count: total }));
+			this._toast('success', message(modal.parentElement, 'reset-success-title'), message(modal.parentElement, 'reset-success-body', { count: total }));
 		} catch (_) {
 			if (!this._alive()) return;
-			this.dom.removeAttribute(BUSY_ATTR);
-			this._setButtonBusy(modal, false);
-			this._enqueueToast('error', message(modal.parentElement, 'reset-error-title'), message(modal.parentElement, 'reset-error-body'));
+			this._setBusy(modal, false);
+			this._toast('error', message(modal.parentElement, 'reset-error-title'), message(modal.parentElement, 'reset-error-body'));
 		}
 	};
-
 	MeridianDemoReset.prototype.destroy = function () {
 		if (this._ac.signal.aborted) return;
-		this._ac.abort();
-		this.dom.removeAttribute(BUSY_ATTR);
-		delete this.dom[DOM_ATTRIBUTE];
+		this._ac.abort(); this.dom.removeAttribute(BUSY_ATTR); delete this.dom[DOM_ATTRIBUTE];
 	};
-
 	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, MeridianDemoReset, 'meridian-demo-reset', { attributes: ATTRIBUTES });
 })();

@@ -1,0 +1,238 @@
+<dialog class="ashlar-modal" id="project-modal" data-ashlar-modal data-ashlar-modal-mode="new" aria-labelledby="project-modal-title">
+	<form method="post" id="project-form" data-ashlar-form="project-form" action="/projects" data-ashlar-form-action-edit="/projects/:id" data-ashlar-data-coordinator-scope="projects" data-ashlar-autosave="meridian-project-form">
+		<input type="hidden" name="id" data-ashlar-autosave-exclude>
+		<input type="hidden" name="_method" data-ashlar-autosave-exclude>
+		<header>
+			<hgroup>
+				<h3 id="project-modal-title">
+					<span data-ashlar-modal-when="new">New Project</span>
+					<span data-ashlar-modal-when="edit">Edit Project</span>
+				</h3>
+				<p>Client assignment, delivery schedule, budget and owner</p>
+			</hgroup>
+			<button type="button" data-ashlar-modal-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+		</header>
+		<main id="project-form-fields">
+			<div class="form-element">
+				<label for="project-name">Project name</label>
+				<input id="project-name" name="name" type="text" required data-ashlar-validate autofocus>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Project name is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="project-customer-id">Customer</label>
+				<select id="project-customer-id" name="customer_id" required data-ashlar-options="customers" data-ashlar-options-value="id" data-ashlar-options-label="company_name" data-ashlar-validate>
+					<option value="">Select customer…</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select a customer.</li>
+					<li class="hidden" data-ashlar-validate-error="customer_missing">Selected customer is unavailable.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="project-manager-id">Project manager</label>
+				<select id="project-manager-id" name="manager_id" required data-ashlar-options="employees" data-ashlar-options-value="id" data-ashlar-options-label="manager_option_label" data-ashlar-validate>
+					<option value="">Select project manager…</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select a project manager.</li>
+					<li class="hidden" data-ashlar-validate-error="manager_missing">Selected project manager is unavailable.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="project-status">Status</label>
+				<select id="project-status" name="status" required data-ashlar-validate>
+					<option>Planning</option>
+					<option>Active</option>
+					<option>On Hold</option>
+					<option>Completed</option>
+					<option>Cancelled</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select a project status.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="project-priority">Priority</label>
+				<select id="project-priority" name="priority" required data-ashlar-validate>
+					<option>Low</option>
+					<option>Medium</option>
+					<option>High</option>
+					<option>Critical</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select a priority level.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="project-budget">Budget</label>
+				<input id="project-budget" name="budget" type="number" min="0" step="0.01" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Budget is required.</li>
+					<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Budget cannot be negative.</li>
+					<li class="hidden" data-ashlar-validate-error="budget_negative">Budget must be a non-negative amount.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="project-start-date">Start date</label>
+				<input id="project-start-date" name="start_date" type="date" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Start date is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="project-due-date">Due date</label>
+				<input id="project-due-date" name="due_date" type="date" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Due date is required.</li>
+					<li class="hidden" data-ashlar-validate-error="due_before_start">Due date must be on or after the start date.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="project-description">Description</label>
+				<textarea id="project-description" name="description" rows="3"></textarea>
+			</div>
+		</main>
+		<footer>
+			<button type="button" class="btn btn-ghost" data-ashlar-modal-close>Cancel</button>
+			<button type="submit" class="btn">Save Project</button>
+		</footer>
+	</form>
+</dialog>
+
+<dialog class="ashlar-modal" id="task-modal" data-ashlar-modal data-ashlar-modal-mode="new" aria-labelledby="task-modal-title">
+	<form method="post" id="task-form" data-ashlar-form="task-form" action="/tasks" data-ashlar-form-action-edit="/tasks/:id" data-ashlar-data-coordinator-scope="tasks" data-ashlar-autosave="meridian-task-form">
+		<input type="hidden" name="id" data-ashlar-autosave-exclude>
+		<input type="hidden" name="_method" data-ashlar-autosave-exclude>
+		<header>
+			<hgroup>
+				<h3 id="task-modal-title">
+					<span data-ashlar-modal-when="new">New Task</span>
+					<span data-ashlar-modal-when="edit">Edit Task</span>
+				</h3>
+				<p>Task ownership, schedule dates and delivery status</p>
+			</hgroup>
+			<button type="button" data-ashlar-modal-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+		</header>
+		<main id="task-form-fields">
+			<div class="form-element">
+				<label for="task-title">Task title</label>
+				<input id="task-title" name="title" type="text" required data-ashlar-validate autofocus>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Task title is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="task-project-id">Project</label>
+				<select id="task-project-id" name="project_id" required data-ashlar-options="projects" data-ashlar-options-value="id" data-ashlar-options-label="name" data-ashlar-validate>
+					<option value="">Select project…</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select a project.</li>
+					<li class="hidden" data-ashlar-validate-error="project_missing">Selected project is unavailable.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="task-assignee-id">Assignee</label>
+				<select id="task-assignee-id" name="assignee_id" data-ashlar-options="employees" data-ashlar-options-value="id" data-ashlar-options-label="manager_option_label" data-ashlar-validate>
+					<option value="">Unassigned</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="assignee_missing">Selected employee is unavailable.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="task-status">Status</label>
+				<select id="task-status" name="status" required data-ashlar-validate>
+					<option>Todo</option>
+					<option>In Progress</option>
+					<option>Review</option>
+					<option>Completed</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select a task status.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="task-priority">Priority</label>
+				<select id="task-priority" name="priority" required data-ashlar-validate>
+					<option>Low</option>
+					<option>Medium</option>
+					<option>High</option>
+					<option>Critical</option>
+				</select>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Select a priority level.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="task-start-date">Start date</label>
+				<input id="task-start-date" name="start_date" type="date" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Start date is required.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="task-due-date">Due date</label>
+				<input id="task-due-date" name="due_date" type="date" required data-ashlar-validate>
+				<ul class="form-errors" data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Due date is required.</li>
+					<li class="hidden" data-ashlar-validate-error="due_before_start">Due date must be on or after the start date.</li>
+				</ul>
+			</div>
+			<div class="form-element">
+				<label for="task-description">Description</label>
+				<textarea id="task-description" name="description" rows="3"></textarea>
+			</div>
+		</main>
+		<footer>
+			<button type="button" class="btn btn-ghost" data-ashlar-modal-close>Cancel</button>
+			<button type="submit" class="btn">Save Task</button>
+		</footer>
+	</form>
+</dialog>
+
+<ul hidden id="project-dict">
+	<li data-meridian-dict="project-created-title">Project created</li>
+	<li data-meridian-dict="project-created-message">The project has been added to the portfolio.</li>
+	<li data-meridian-dict="project-updated-title">Project updated</li>
+	<li data-meridian-dict="project-updated-message">Project changes have been saved.</li>
+	<li data-meridian-dict="project-status-updated-title">Project status updated</li>
+	<li data-meridian-dict="project-status-updated-message">The project status has been updated.</li>
+	<li data-meridian-dict="project-deleted-title">Project deleted</li>
+	<li data-meridian-dict="project-deleted-message">The project has been removed from the portfolio.</li>
+	<li data-meridian-dict="project-blocked-title">Project deletion restricted</li>
+	<li data-meridian-dict="project-blocked-message">This project still contains tasks. Remove its tasks before deleting the project.</li>
+	<li data-meridian-dict="project-dates-title">Invalid project dates</li>
+	<li data-meridian-dict="project-dates-message">The project due date must be on or after the start date.</li>
+	<li data-meridian-dict="project-customer-missing-title">Customer unavailable</li>
+	<li data-meridian-dict="project-customer-missing-message">Select an existing customer for this project.</li>
+	<li data-meridian-dict="project-manager-missing-title">Project manager unavailable</li>
+	<li data-meridian-dict="project-manager-missing-message">Select an existing employee as project manager.</li>
+	<li data-meridian-dict="project-budget-title">Invalid project budget</li>
+	<li data-meridian-dict="project-budget-message">Budget must be a non-negative amount.</li>
+	<li data-meridian-dict="project-missing-title">Project not found</li>
+	<li data-meridian-dict="project-missing-message">The requested project is unavailable.</li>
+	<li data-meridian-dict="project-error-title">Project operation failed</li>
+	<li data-meridian-dict="project-error-message">The project operation could not be completed. Please try again.</li>
+
+	<li data-meridian-dict="task-created-title">Task created</li>
+	<li data-meridian-dict="task-created-message">The task has been added and project progress updated.</li>
+	<li data-meridian-dict="task-updated-title">Task updated</li>
+	<li data-meridian-dict="task-updated-message">Task changes have been saved and rollups updated.</li>
+	<li data-meridian-dict="task-status-updated-title">Task status updated</li>
+	<li data-meridian-dict="task-status-updated-message">Task status, project progress and workload updated.</li>
+	<li data-meridian-dict="task-deleted-title">Task deleted</li>
+	<li data-meridian-dict="task-deleted-message">The task has been removed and project progress updated.</li>
+	<li data-meridian-dict="task-dates-title">Invalid task dates</li>
+	<li data-meridian-dict="task-dates-message">The task due date must be on or after the start date.</li>
+	<li data-meridian-dict="task-project-missing-title">Project unavailable</li>
+	<li data-meridian-dict="task-project-missing-message">Select an existing project for this task.</li>
+	<li data-meridian-dict="task-assignee-missing-title">Assignee unavailable</li>
+	<li data-meridian-dict="task-assignee-missing-message">Select an existing employee or leave the task unassigned.</li>
+	<li data-meridian-dict="task-missing-title">Task not found</li>
+	<li data-meridian-dict="task-missing-message">The requested task is unavailable.</li>
+	<li data-meridian-dict="task-error-title">Task operation failed</li>
+	<li data-meridian-dict="task-error-message">The task operation could not be completed. Please try again.</li>
+</ul>

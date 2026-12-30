@@ -247,7 +247,7 @@ async function deletion(page) {
 	await page.waitForSelector(row('cus-033'));
 	// Test orders and projects independently. Attach one existing project to the new account.
 	await page.evaluate(() => {
-		document.getElementById('projects-coordinator').dispatchEvent(new CustomEvent(
+		document.getElementById('projects').dispatchEvent(new CustomEvent(
 			'ashlar-data-coordinator:request-update',
 			{ bubbles: true, detail: { id: 'prj-001', data: { customer_id: 'cus-033' } } }
 		));
