@@ -3,12 +3,12 @@
  * §9.5: 1) Registers egress mappers, allocates monotonic canonical IDs, and acks outbound
  * writes for static `data/*.json` stores (GET sync stays 100% native in `api-connector`).
  * 2) Static `.json` files return 405 on POST/PUT/DELETE, which would roll back IndexedDB.
- * 3) Listens on `this.dom` for connector write requests, store ready/error/mutation events,
+ * 3) Listens on `this.dom` for store `request-create|update` payload coercion (capture), connector write requests, store ready/error/mutation events,
  * coordinator request-* tracking (bubble phase so capture guards can reject first), and `meridian-demo-reset:completed`.
  * 4) Dispatches `ashlar-api-connector:created|updated|deleted|bulk-deleted` and `meridian-data:ready`.
  * 5) Pure rules live in `models/persistence-model.js`. Zero `document.*`, zero UI text.
  */
-import { ENTITIES, PREFIXES, SEQ_STORAGE_KEY, storeIdFor, coercePayload, createDefaults, computeEntityMaxSeq, formatCanonicalId } from '../models/persistence-model.js';
+import { ENTITIES, PREFIXES, SEQ_STORAGE_KEY, storeIdFor, entityFromStoreId, coercePayload, createDefaults, computeEntityMaxSeq, formatCanonicalId } from '../models/persistence-model.js';
 
 (function () {
 	'use strict';
@@ -45,6 +45,10 @@ import { ENTITIES, PREFIXES, SEQ_STORAGE_KEY, storeIdFor, coercePayload, createD
 		for (const ev of ['created', 'updated', 'deleted']) on('ashlar-data-store:' + ev, () => this._ack());
 		on('ashlar-data-store:mutation-error', () => { this._ack(); this._fail(); });
 		for (const ev of ['sync-error', 'initialization-error']) on('ashlar-data-store:' + ev, () => this._fail());
+		for (const op of ['create', 'update']) on('ashlar-data-store:request-' + op, (e) => {
+			const entity = entityFromStoreId(e.target?.id);
+			if (entity && e.detail?.data && typeof e.detail.data === 'object') e.detail.data = coercePayload(entity, e.detail.data);
+		}, true);
 		on('ashlar-api-connector:request-query', (e) => e.stopImmediatePropagation(), true);
 		for (const op of ['create', 'update', 'delete', 'bulk-delete']) on('ashlar-api-connector:request-' + op, (e) => this._intercept(e, op), true);
 		on('meridian-demo-reset:completed', () => this._syncSequences(true));

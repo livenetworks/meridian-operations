@@ -144,8 +144,8 @@ export function bindModalLifecycle(dom, signal, modals, populate, skipRestore) {
 		const sel = e.target, stamped = sel?.getAttribute?.('data-ashlar-value');
 		if (stamped && modalFor(sel.form) && sel.value === stamped) sel.removeAttribute('data-ashlar-value');
 	});
-	// Ignore synthetic change events emitted by autosave._restore() before options hydrate.
-	on('change', (e) => { if (e.target?.matches?.('select[data-ashlar-options]') && modalFor(e.target.form) && !restoring.has(e.target.form)) e.target.removeAttribute('data-ashlar-value'); }, true);
+	// Ignore synthetic change events emitted by autosave._restore() or ashlarFill() before options hydrate.
+	on('change', (e) => { if (e.target?.matches?.('select[data-ashlar-options]') && modalFor(e.target.form) && !restoring.has(e.target.form) && e.target.options.length > 1) e.target.removeAttribute('data-ashlar-value'); }, true);
 	on('ashlar-autosave:saved', (e) => {
 		const modalId = modalFor(e.target);
 		if (modalId && (!dom.querySelector('#' + modalId)?.open || hashGet(modalId) || e.target.elements.id.value)) removeDraft(e.target);
