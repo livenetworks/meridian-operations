@@ -1,90 +1,9 @@
 @use 'theme/config/mixins' as *;
 
-#customer-kpis {
+:is(#customer-kpis, #product-kpis, #payment-kpis) {
 	@include grid-4(true);
 	@include p(var(--size-md));
 	@include gap(var(--size-md));
-}
-
-#customer-modal > #customer-form {
-	@include modal-lg;
-}
-
-#customer-form-fields {
-	@include form-grid;
-
-	// Keep the native suggestion list out of the form's feedback slots.
-	datalist { @include hidden; }
-	> .form-element { grid-column: span 3; }
-	> .form-element:last-child { grid-column: 1 / -1; }
-}
-
-#customer-tabs {
-	> nav { @include flex-wrap; }
-	dd { overflow-wrap: anywhere; }
-}
-
-#customers-table {
-	[data-meridian-contact] { overflow-wrap: anywhere; }
-	td > menu { @include flex-row; @include gap(var(--size-xs)); }
-
-	// Only stack controls when Ashlar switches the table to mobile cards.
-	// On larger screens the sticky column headings need the native toolbar height.
-	@include mq-down(md) {
-		> .ashlar-table__toolbar {
-			@include flex-wrap;
-			@include gap(var(--size-sm));
-			--table-toolbar-block-size: auto;
-
-			> search { flex-basis: 100%; }
-		}
-	}
-}
-
-#product-kpis {
-	@include grid-4(true);
-	@include p(var(--size-md));
-	@include gap(var(--size-md));
-}
-
-#product-modal > #product-form {
-	@include modal-lg;
-}
-
-:is(#product-form-fields, #category-form-fields) {
-	@include form-grid;
-
-	> .form-element { grid-column: span 3; }
-	> .form-element:first-child { grid-column: span 4; }
-	> .form-element:nth-child(2) { grid-column: span 2; }
-	> .form-element:last-child { grid-column: 1 / -1; }
-}
-
-:is(#products-tabs, #product-tabs) > nav {
-	@include flex-wrap;
-}
-
-#product-tabs dd {
-	overflow-wrap: anywhere;
-}
-
-:is(#products-table, #categories-table, #product-orders, #product-activity) {
-	@include overflow-x-auto;
-}
-
-:is(#products-table, #categories-table) {
-	th { --th-single-action-min-width: 4.5rem; }
-	td > menu { @include flex-row; @include gap(var(--size-xs)); }
-
-	@include mq-down(md) {
-		> .ashlar-table__toolbar {
-			@include flex-wrap;
-			@include gap(var(--size-sm));
-			--table-toolbar-block-size: auto;
-
-			> search { flex-basis: 100%; }
-		}
-	}
 }
 
 :is(#order-kpis, #order-form-summary, #employee-kpis, #project-kpis) {
@@ -93,48 +12,71 @@
 	@include gap(var(--size-md));
 }
 
+:is(
+	#customer-modal > #customer-form,
+	#product-modal > #product-form,
+	#payment-modal > #payment-form,
+	#employee-modal > #employee-form,
+	#project-modal > #project-form,
+	#task-modal > #task-form
+) {
+	@include modal-lg;
+}
+
+:is(#customer-form-fields, #product-form-fields, #category-form-fields, #order-form-fields, #payment-form-fields, #employee-form-fields, #project-form-fields, #task-form-fields) {
+	@include form-grid;
+}
+
+:is(#customer-form-fields, #employee-form-fields) datalist {
+	@include hidden;
+}
+
+:is(#customer-form-fields, #product-form-fields, #category-form-fields, #payment-form-fields, #employee-form-fields, #project-form-fields, #task-form-fields) > .form-element {
+	grid-column: span 3;
+}
+
+:is(#product-form-fields, #category-form-fields) {
+	> .form-element:first-child { grid-column: span 4; }
+	> .form-element:nth-child(2) { grid-column: span 2; }
+}
+
+#order-form-fields {
+	> .form-element { grid-column: span 2; }
+	> .form-element:nth-child(4),
+	> .form-element:nth-child(5) { grid-column: span 3; }
+}
+
+:is(#payment-form-fields, #project-form-fields, #task-form-fields) > .form-element:first-child,
+:is(#customer-form-fields, #product-form-fields, #category-form-fields, #order-form-fields, #payment-form-fields, #project-form-fields, #task-form-fields) > .form-element:last-child {
+	grid-column: 1 / -1;
+}
+
 :is(#order-editor, #order-form) {
 	@include flex-col;
 	@include gap(var(--size-md));
 }
 
-#order-form-fields {
-	@include form-grid;
+#order-items-repeater [data-ashlar-repeater-item] {
+	@include flex-wrap;
+	@include items-start;
+	@include gap(var(--size-sm));
 
-	> .form-element { grid-column: span 2; }
-	> .form-element:nth-child(4),
-	> .form-element:nth-child(5) { grid-column: span 3; }
-	> .form-element:last-child { grid-column: 1 / -1; }
-}
+	> .form-element { flex: 1 1 6.5rem; }
+	> .form-element:nth-of-type(1) { flex: 2 1 16rem; }
 
-#order-items-repeater {
-	[data-ashlar-repeater-item] {
-		@include flex-wrap;
-		@include items-start;
-		@include gap(var(--size-sm));
+	> .form-element:last-of-type output {
+		@include flex;
+		@include items-center;
+		@include justify-end;
+		min-height: calc(var(--control-line-height) + 2 * var(--input-padding-y, var(--size-xs-up)) + 2 * var(--border-width));
+	}
 
-		> .form-element {
-			flex: 1 1 6.5rem;
-		}
+	> [data-ashlar-repeater-remove] {
+		@include mt(calc(var(--size-lg) + var(--size-2xs)));
+	}
 
-		> .form-element:nth-of-type(1) {
-			flex: 2 1 16rem;
-		}
-
-		> .form-element:last-of-type output {
-			@include flex;
-			@include items-center;
-			@include justify-end;
-			min-height: calc(var(--control-line-height) + 2 * var(--input-padding-y, var(--size-xs-up)) + 2 * var(--border-width));
-		}
-
-		> [data-ashlar-repeater-remove] {
-			@include mt(calc(var(--size-lg) + var(--size-2xs)));
-		}
-
-		@include mq-down(lg) {
-			> .form-element:nth-of-type(1) { flex-basis: 100%; }
-		}
+	@include mq-down(lg) {
+		> .form-element:nth-of-type(1) { flex-basis: 100%; }
 	}
 }
 
@@ -147,138 +89,48 @@
 	list-style: none;
 }
 
-#order-tabs {
-	> nav { @include flex-wrap; }
-	dd { overflow-wrap: anywhere; }
+:is(#customer-tabs, #products-tabs, #product-tabs, #order-tabs, #payment-tabs, #employee-tabs, #project-tabs) > nav {
+	@include flex-wrap;
 }
 
-:is(#orders-table, #order-line-items, #order-payments, #order-activity) {
-	@include overflow-x-auto;
-}
-
-#orders-table {
-	th { --th-single-action-min-width: 4.5rem; }
-	td > menu { @include flex-row; @include gap(var(--size-xs)); }
-
-	@include mq-down(md) {
-		> .ashlar-table__toolbar {
-			@include flex-wrap;
-			@include gap(var(--size-sm));
-			--table-toolbar-block-size: auto;
-
-			> search { flex-basis: 100%; }
-		}
-	}
-}
-
-#payment-kpis {
-	@include grid-4(true);
-	@include p(var(--size-md));
-	@include gap(var(--size-md));
-}
-
-:is(#payment-modal > #payment-form, #employee-modal > #employee-form, #project-modal > #project-form, #task-modal > #task-form) {
-	@include modal-lg;
-}
-
-#payment-form-fields {
-	@include form-grid;
-
-	> .form-element { grid-column: span 3; }
-	> .form-element:first-child { grid-column: 1 / -1; }
-	> .form-element:last-child { grid-column: 1 / -1; }
-}
-
-#payment-tabs {
-	> nav { @include flex-wrap; }
-	dd { overflow-wrap: anywhere; }
-}
-
-:is(#payments-table, #payment-order-history, #payment-activity) {
-	@include overflow-x-auto;
-}
-
-#payments-table {
-	th { --th-single-action-min-width: 4.5rem; }
-	td > menu { @include flex-row; @include gap(var(--size-xs)); }
-
-	@include mq-down(md) {
-		> .ashlar-table__toolbar {
-			@include flex-wrap;
-			@include gap(var(--size-sm));
-			--table-toolbar-block-size: auto;
-
-			> search { flex-basis: 100%; }
-		}
-	}
-}
-
-#employee-form-fields {
-	@include form-grid;
-
-	datalist { @include hidden; }
-	> .form-element { grid-column: span 3; }
-}
-
-#employee-detail .meta-grid dd {
+:is(#customer-tabs, #product-tabs, #order-tabs, #payment-tabs, #employee-tabs, #project-tabs, #employee-detail .meta-grid, #project-detail .meta-grid) dd,
+:is(#customers-table, #employees-table) [data-meridian-contact] {
 	overflow-wrap: anywhere;
 }
 
-#employee-tabs {
-	> nav { @include flex-wrap; }
-	dd { overflow-wrap: anywhere; }
-}
-
-:is(#employees-table, #employee-tasks, #employee-projects, #employee-reports, #employee-activity) {
+:is(
+	#products-table, #categories-table, #product-orders, #product-activity,
+	#orders-table, #order-line-items, #order-payments, #order-activity,
+	#payments-table, #payment-order-history, #payment-activity,
+	#employees-table, #employee-tasks, #employee-projects, #employee-reports, #employee-activity,
+	#projects-table, #project-tasks, #project-team, #project-activity,
+	#dashboard-top-customers, #dashboard-low-stock,
+	#reports-tabs [data-ashlar-table]
+) {
 	@include overflow-x-auto;
 }
 
-:is(#employees-table, #employee-projects, #projects-table, #project-team, #dashboard-top-customers, #dashboard-low-stock) td > :has(> [data-ashlar-progress]) {
+:is(#products-table, #categories-table, #orders-table, #payments-table, #employees-table, #projects-table, #project-tasks) th {
+	--th-single-action-min-width: 4.5rem;
+}
+
+:is(#customers-table, #products-table, #categories-table, #orders-table, #payments-table, #employees-table, #projects-table, #project-tasks) td > menu {
+	@include flex-row;
+	@include gap(var(--size-xs));
+}
+
+:is(#projects-table, #project-tasks) td > menu {
+	@include items-center;
+}
+
+:is(#employees-table, #employee-projects, #projects-table, #project-team, #dashboard-top-customers, #dashboard-low-stock, #reports-tabs [data-ashlar-table]) td > :has(> [data-ashlar-progress]) {
 	@include mt(var(--size-2xs));
 	min-inline-size: 5rem;
 }
 
-#employees-table {
-	[data-meridian-contact] { overflow-wrap: anywhere; }
-	th { --th-single-action-min-width: 4.5rem; }
-	td > menu { @include flex-row; @include gap(var(--size-xs)); }
-
-	@include mq-down(md) {
-		> .ashlar-table__toolbar {
-			@include flex-wrap;
-			@include gap(var(--size-sm));
-			--table-toolbar-block-size: auto;
-
-			> search { flex-basis: 100%; }
-		}
-	}
-}
-
-:is(#project-form-fields, #task-form-fields) {
-	@include form-grid;
-
-	> .form-element { grid-column: span 3; }
-	> .form-element:first-child,
-	> .form-element:last-child { grid-column: 1 / -1; }
-}
-
-#project-detail .meta-grid dd {
-	overflow-wrap: anywhere;
-}
-
-#project-tabs {
-	> nav { @include flex-wrap; }
-	dd { overflow-wrap: anywhere; }
-}
-
-:is(#projects-table, #project-tasks, #project-team, #project-activity, #dashboard-top-customers, #dashboard-low-stock) {
-	@include overflow-x-auto;
-}
-
-:is(#projects-table, #project-tasks) {
-	th { --th-single-action-min-width: 4.5rem; }
-	td > menu { @include flex-row; @include items-center; @include gap(var(--size-xs)); }
-
+// Only stack controls when Ashlar switches the table to mobile cards.
+// On larger screens the sticky column headings need the native toolbar height.
+:is(#customers-table, #products-table, #categories-table, #orders-table, #payments-table, #employees-table, #projects-table, #project-tasks, #reports-tabs [data-ashlar-table]) {
 	@include mq-down(md) {
 		> .ashlar-table__toolbar {
 			@include flex-wrap;
@@ -294,16 +146,16 @@
 	inline-size: auto;
 }
 
-#dashboard-view {
+:is(#dashboard-view, #reports-view) {
 	@include stack(var(--size-md));
 }
 
-#dashboard-kpis {
+:is(#dashboard-kpis, #reports-tabs > [data-ashlar-panel] > [data-ashlar-fillable]) {
 	@include grid-auto(12.5rem);
 	@include gap(var(--size-md));
 }
 
-:is(#dashboard-monthly-charts, #dashboard-status-grid, #dashboard-operations-grid) {
+:is(#dashboard-monthly-charts, #dashboard-status-grid, #dashboard-operations-grid, #report-monthly-charts, #report-project-overview) {
 	@include grid-2(true);
 	@include gap(var(--size-md));
 }
@@ -312,7 +164,7 @@
 	--chart-height: 13rem;
 }
 
-#dashboard-monthly-collections-chart {
+:is(#dashboard-monthly-collections-chart, #report-monthly-collections-chart) {
 	--chart-line-color: hsl(var(--color-success));
 	--chart-area-color: hsl(var(--color-success) / 0.16);
 }
@@ -323,22 +175,44 @@
 	@include mb(var(--size-md));
 }
 
-:is(#dashboard-orders-status, #dashboard-projects-status, #dashboard-recent-activity) [data-ashlar-list-body] {
-	@include stack(var(--size-sm));
-	margin: 0;
-	padding: 0;
-	list-style: none;
+:is(#dashboard-orders-status, #dashboard-projects-status, #dashboard-recent-activity, #report-project-status-breakdown) {
+	[data-ashlar-list-body] {
+		@include stack(var(--size-sm));
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	[data-ashlar-item] {
+		@include stack(var(--size-2xs));
+		@include p(var(--size-sm));
+		@include border;
+		border-radius: var(--radius);
+		background: var(--bg-elevated);
+
+		> div:first-child {
+			@include row-between(var(--size-sm));
+			@include flex-wrap;
+		}
+	}
 }
 
-:is(#dashboard-orders-status, #dashboard-projects-status, #dashboard-recent-activity) [data-ashlar-item] {
-	@include stack(var(--size-2xs));
-	@include p(var(--size-sm));
-	@include border;
-	border-radius: var(--radius);
-	background: var(--bg-elevated);
+#reports-tabs {
+	> nav {
+		@include overflow-x-auto;
+		scrollbar-width: thin;
 
-	> div:first-child {
-		@include row-between(var(--size-sm));
-		@include flex-wrap;
+		> [data-ashlar-tab] {
+			@include flex-shrink-0;
+			white-space: nowrap;
+			margin-block-end: 0;
+		}
+	}
+
+	> [data-ashlar-panel] {
+		@include stack(var(--size-md));
+
+		&:is([hidden], .hidden) { @include hidden; }
+		.chart { --chart-height: 12.5rem; }
 	}
 }

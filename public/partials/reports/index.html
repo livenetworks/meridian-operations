@@ -1,42 +1,937 @@
-<header class="page-header">
-	<nav aria-label="Breadcrumb">
-		<ol>
-			<li><a href="/">Dashboard</a></li>
-			<li aria-current="page">Reports</li>
-		</ol>
-	</nav>
-	<hgroup>
-		<h1>Operations Reports</h1>
-		<p>Cross-module business intelligence derived from live application stores (UI module scheduled in Phase 10).</p>
-	</hgroup>
-	<a href="/" class="btn btn-ghost">Back to Dashboard</a>
-</header>
+<div id="reports-view">
+	<header class="page-header">
+		<nav aria-label="Breadcrumb">
+			<ol>
+				<li><a href="/">Dashboard</a></li>
+				<li aria-current="page">Reports</li>
+			</ol>
+		</nav>
+		<hgroup>
+			<h1>Operations Reports</h1>
+			<p>Eight live commercial, receivables, delivery and inventory reports computed directly from IndexedDB stores.</p>
+		</hgroup>
+		<menu>
+			<li><a href="/" class="btn btn-ghost">Dashboard</a></li>
+			<li><a href="/orders" class="btn btn-outline">Orders</a></li>
+			<li><a href="/projects" class="btn btn-outline">Projects</a></li>
+		</menu>
+	</header>
 
-<section class="section-card">
-	<main>
-		<section id="reports-tabs" data-ashlar-tabs data-ashlar-tabs-default="monthly-sales">
-			<nav aria-label="Report categories">
-				<a href="#reports-tabs:monthly-sales" data-ashlar-tab>Monthly Sales</a>
-				<a href="#reports-tabs:customers" data-ashlar-tab>By Customer</a>
-				<a href="#reports-tabs:products" data-ashlar-tab>By Product</a>
-				<a href="#reports-tabs:receivables" data-ashlar-tab>Receivables</a>
-				<a href="#reports-tabs:low-stock" data-ashlar-tab>Low Stock</a>
-			</nav>
-			<section data-ashlar-panel="monthly-sales">
-				<p>Monthly sales report shell (Phase 10).</p>
+	<section class="section-card" id="reports-workspace">
+		<main>
+			<section id="reports-tabs" data-ashlar-tabs data-ashlar-tabs-default="monthly-sales">
+				<nav aria-label="Report categories">
+					<a href="#reports-tabs:monthly-sales" data-ashlar-tab>Monthly Sales</a>
+					<a href="#reports-tabs:customer-sales" data-ashlar-tab>Customer Sales</a>
+					<a href="#reports-tabs:product-sales" data-ashlar-tab>Product Sales</a>
+					<a href="#reports-tabs:receivables" data-ashlar-tab>Unpaid Receivables</a>
+					<a href="#reports-tabs:order-status" data-ashlar-tab>Order Status</a>
+					<a href="#reports-tabs:project-status" data-ashlar-tab>Project Status</a>
+					<a href="#reports-tabs:employee-workload" data-ashlar-tab>Employee Workload</a>
+					<a href="#reports-tabs:low-stock" data-ashlar-tab>Low-Stock Products</a>
+				</nav>
+
+				<!-- 1. Monthly Sales -->
+				<section data-ashlar-panel="monthly-sales" data-ashlar-table-coordinator>
+					<section id="report-monthly-sales-kpis" aria-label="Monthly sales summary" data-ashlar-fillable aria-live="polite">
+						<article id="report-monthly-kpi-sales" data-ashlar-stat-card>
+							<p data-ashlar-stat-label>Total Sales</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total_sales,data-ashlar-value:total_sales">0.00</data>
+							<small data-ashlar-stat-trend="neutral">Subtotal <data value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:subtotal,data-ashlar-value:subtotal">0.00</data> excl. VAT</small>
+						</article>
+						<article id="report-monthly-kpi-collected" data-ashlar-stat-card class="success">
+							<p data-ashlar-stat-label>Collected</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:collected,data-ashlar-value:collected">0.00</data>
+							<small data-ashlar-stat-trend="up"><data value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:collection_pct,data-ashlar-value:collection_pct">0</data>% collected</small>
+						</article>
+						<article id="report-monthly-kpi-outstanding" data-ashlar-stat-card class="warning">
+							<p data-ashlar-stat-label>Outstanding</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:outstanding,data-ashlar-value:outstanding">0.00</data>
+							<small data-ashlar-stat-trend="neutral">VAT <data value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:tax,data-ashlar-value:tax">0.00</data></small>
+						</article>
+						<article id="report-monthly-kpi-orders" data-ashlar-stat-card class="info">
+							<p data-ashlar-stat-label>Active Orders</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:orders_count,data-ashlar-value:orders_count">0</data>
+							<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:months_count,data-ashlar-value:months_count">0</data> months (excl. Cancelled)</small>
+						</article>
+					</section>
+
+					<div id="report-monthly-charts">
+						<figure id="report-monthly-revenue-chart" class="chart" data-ashlar-chart="report-monthly-revenue" data-ashlar-chart-source="report-monthly-sales-source" data-ashlar-chart-x="month" data-ashlar-chart-y="total_sales" data-ashlar-chart-type="area">
+							<figcaption id="report-monthly-revenue-title">Monthly Total Sales (excl. Cancelled)</figcaption>
+							<svg class="chart__plot" data-ashlar-chart-plot viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-labelledby="report-monthly-revenue-title">
+								<polygon class="chart__area" data-ashlar-chart-area hidden></polygon>
+								<polyline class="chart__line" data-ashlar-chart-line></polyline>
+							</svg>
+							<ol class="chart__labels" data-ashlar-chart-labels></ol>
+							<template data-ashlar-template="report-monthly-revenue-label">
+								<li class="chart__label"><span>{{ label }}</span><br><strong>{{ value }}</strong></li>
+							</template>
+							<p class="chart__empty" data-ashlar-chart-empty hidden>No monthly sales match the active filters.</p>
+						</figure>
+
+						<figure id="report-monthly-collections-chart" class="chart" data-ashlar-chart="report-monthly-collections" data-ashlar-chart-source="report-monthly-sales-source" data-ashlar-chart-x="month" data-ashlar-chart-y="collected" data-ashlar-chart-type="area">
+							<figcaption id="report-monthly-collections-title">Monthly Collected Funds (excl. Cancelled)</figcaption>
+							<svg class="chart__plot" data-ashlar-chart-plot viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-labelledby="report-monthly-collections-title">
+								<polygon class="chart__area" data-ashlar-chart-area hidden></polygon>
+								<polyline class="chart__line" data-ashlar-chart-line></polyline>
+							</svg>
+							<ol class="chart__labels" data-ashlar-chart-labels></ol>
+							<template data-ashlar-template="report-monthly-collections-label">
+								<li class="chart__label"><span>{{ label }}</span><br><strong>{{ value }}</strong></li>
+							</template>
+							<p class="chart__empty" data-ashlar-chart-empty hidden>No monthly collections match the active filters.</p>
+						</figure>
+					</div>
+
+					<div id="report-monthly-sales-source" data-ashlar-search data-ashlar-hash="report-monthly-sales-search" hidden></div>
+					<div id="report-monthly-sales-filter" hidden></div>
+					<div id="report-monthly-sales" data-ashlar-table="report-monthly-sales" data-ashlar-table-source="report-monthly-sales-source">
+						<header class="ashlar-table__toolbar">
+							<search aria-label="Search monthly sales">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input id="report-monthly-sales-search" type="search" placeholder="Search month (YYYY-MM)…" aria-label="Search monthly sales" data-ashlar-search-for="report-monthly-sales-source">
+								<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="report-monthly-sales-source"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+							</search>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-monthly-quarter-popover">Quarter <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-monthly-quarter-popover" data-ashlar-popover>
+								<ul id="report-monthly-quarter-filter" data-ashlar-filter="report-monthly-sales-filter" data-ashlar-hash="report-monthly-quarter">
+									<li><label><input type="checkbox" data-ashlar-filter-key="quarter" data-ashlar-filter-reset checked> All quarters</label></li>
+									<li><label><input type="checkbox" value="1" data-ashlar-filter-key="quarter" data-ashlar-filter-value="1"> Q1 (Jan–Mar)</label></li>
+									<li><label><input type="checkbox" value="2" data-ashlar-filter-key="quarter" data-ashlar-filter-value="2"> Q2 (Apr–Jun)</label></li>
+									<li><label><input type="checkbox" value="3" data-ashlar-filter-key="quarter" data-ashlar-filter-value="3"> Q3 (Jul–Sep)</label></li>
+									<li><label><input type="checkbox" value="4" data-ashlar-filter-key="quarter" data-ashlar-filter-value="4"> Q4 (Oct–Dec)</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+						</header>
+						<table aria-label="Monthly sales report">
+							<thead>
+								<tr>
+									<th scope="col"><span>Month</span><ul data-ashlar-sort="report-monthly-sales" data-ashlar-sort-field="month" data-ashlar-sort-state="none" data-ashlar-hash="report-monthly-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Month ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Month descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Month sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Orders</span><ul data-ashlar-sort="report-monthly-sales" data-ashlar-sort-field="orders_count" data-ashlar-sort-state="none" data-ashlar-hash="report-monthly-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Orders ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Orders descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Orders sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Subtotal</th>
+									<th scope="col">Tax</th>
+									<th scope="col"><span>Total Sales</span><ul data-ashlar-sort="report-monthly-sales" data-ashlar-sort-field="total_sales" data-ashlar-sort-state="none" data-ashlar-hash="report-monthly-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Total Sales ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Total Sales descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Total Sales sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Collected</span><ul data-ashlar-sort="report-monthly-sales" data-ashlar-sort-field="collected" data-ashlar-sort-state="none" data-ashlar-hash="report-monthly-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Collected ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Collected descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Collected sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Outstanding</span><ul data-ashlar-sort="report-monthly-sales" data-ashlar-sort-field="outstanding" data-ashlar-sort-state="none" data-ashlar-hash="report-monthly-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Outstanding ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Outstanding descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Outstanding sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Collection %</th>
+								</tr>
+							</thead>
+							<tbody data-ashlar-table-body></tbody>
+						</table>
+						<footer class="ashlar-table__footer">
+							<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+							<span><strong data-ashlar-table-total data-ashlar-number></strong> months</span>
+						</footer>
+						<template data-ashlar-template="report-monthly-sales-row">
+							<tr data-ashlar-table-row>
+								<td data-ashlar-label="Month"><strong>{{month}}</strong> <span class="badge neutral">Q{{quarter}}</span></td>
+								<td data-ashlar-label="Orders"><data value="{{orders_count}}" data-ashlar-number data-ashlar-value="{{orders_count}}"></data></td>
+								<td data-ashlar-label="Subtotal"><data value="{{subtotal}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{subtotal}}"></data></td>
+								<td data-ashlar-label="Tax"><data value="{{tax}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{tax}}"></data></td>
+								<td data-ashlar-label="Total Sales"><strong><data value="{{total_sales}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total_sales}}"></data></strong></td>
+								<td data-ashlar-label="Collected"><data value="{{collected}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{collected}}"></data></td>
+								<td data-ashlar-label="Outstanding"><data value="{{outstanding}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{outstanding}}"></data></td>
+								<td data-ashlar-label="Collection %">
+									<data value="{{collection_pct}}" data-ashlar-number data-ashlar-value="{{collection_pct}}"></data>%
+									<div class="progress"><div data-ashlar-progress="{{collection_pct}}" class="success" aria-label="Monthly collection progress"></div></div>
+								</td>
+							</tr>
+						</template>
+						<template data-ashlar-template="report-monthly-sales-empty">
+							<div data-ashlar-empty-state="no-data">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-chart-bar"></use></svg>
+								<h3>No monthly sales data</h3>
+								<p>Create non-cancelled orders to populate monthly sales metrics.</p>
+								<a href="/orders/new" class="btn">New Order</a>
+							</div>
+						</template>
+						<template data-ashlar-template="report-monthly-sales-empty-filtered">
+							<div data-ashlar-empty-state="no-results">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+								<h3>No matching months</h3>
+								<p>Adjust your search or quarter filter.</p>
+								<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+							</div>
+						</template>
+					</div>
+				</section>
+
+				<!-- 2. Customer Sales -->
+				<section data-ashlar-panel="customer-sales" class="hidden" data-ashlar-table-coordinator>
+					<section id="report-customer-sales-kpis" aria-label="Customer sales summary" data-ashlar-fillable aria-live="polite">
+						<article id="report-customer-kpi-sales" data-ashlar-stat-card>
+							<p data-ashlar-stat-label>Total Sales</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total_sales,data-ashlar-value:total_sales">0.00</data>
+							<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:active_orders_count,data-ashlar-value:active_orders_count">0</data> active orders</small>
+						</article>
+						<article id="report-customer-kpi-paid" data-ashlar-stat-card class="success">
+							<p data-ashlar-stat-label>Total Paid</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total_paid,data-ashlar-value:total_paid">0.00</data>
+						</article>
+						<article id="report-customer-kpi-receivables" data-ashlar-stat-card class="warning">
+							<p data-ashlar-stat-label>Open Receivables</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:open_receivables,data-ashlar-value:open_receivables">0.00</data>
+						</article>
+						<article id="report-customer-kpi-count" data-ashlar-stat-card class="info">
+							<p data-ashlar-stat-label>Customers</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:customers_count,data-ashlar-value:customers_count">0</data>
+							<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:buying_customers_count,data-ashlar-value:buying_customers_count">0</data> with active sales</small>
+						</article>
+					</section>
+
+					<div id="report-customer-sales-source" data-ashlar-search data-ashlar-hash="report-customer-sales-search" hidden></div>
+					<div id="report-customer-sales-filter" hidden></div>
+					<div id="report-customer-sales" data-ashlar-table="report-customer-sales" data-ashlar-table-source="report-customer-sales-source">
+						<header class="ashlar-table__toolbar">
+							<search aria-label="Search customer sales">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input id="report-customer-sales-search" type="search" placeholder="Search customer or country…" aria-label="Search customer sales" data-ashlar-search-for="report-customer-sales-source">
+								<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="report-customer-sales-source"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+							</search>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-customer-status-popover">Status <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-customer-status-popover" data-ashlar-popover>
+								<ul id="report-customer-status-filter" data-ashlar-filter="report-customer-sales-filter" data-ashlar-hash="report-customer-status">
+									<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
+									<li><label><input type="checkbox" value="Active" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
+									<li><label><input type="checkbox" value="Inactive" data-ashlar-filter-key="status" data-ashlar-filter-value="Inactive"> Inactive</label></li>
+									<li><label><input type="checkbox" value="Suspended" data-ashlar-filter-key="status" data-ashlar-filter-value="Suspended"> Suspended</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+						</header>
+						<table aria-label="Customer sales report">
+							<thead>
+								<tr>
+									<th scope="col"><span>Customer</span><ul data-ashlar-sort="report-customer-sales" data-ashlar-sort-field="company_name" data-ashlar-sort-state="none" data-ashlar-hash="report-customer-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Customer ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Customer descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Customer sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Status</th>
+									<th scope="col"><span>Active Orders</span><ul data-ashlar-sort="report-customer-sales" data-ashlar-sort-field="active_orders_count" data-ashlar-sort-state="none" data-ashlar-hash="report-customer-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Active Orders ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Active Orders descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Active Orders sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Total Sales</span><ul data-ashlar-sort="report-customer-sales" data-ashlar-sort-field="total_ordered" data-ashlar-sort-state="none" data-ashlar-hash="report-customer-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Total Sales ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Total Sales descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Total Sales sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Paid</th>
+									<th scope="col"><span>Open Receivables</span><ul data-ashlar-sort="report-customer-sales" data-ashlar-sort-field="open_receivables" data-ashlar-sort-state="none" data-ashlar-hash="report-customer-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Open Receivables ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Open Receivables descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Open Receivables sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">% of Total Sales</th>
+								</tr>
+							</thead>
+							<tbody data-ashlar-table-body></tbody>
+						</table>
+						<footer class="ashlar-table__footer">
+							<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+							<span><strong data-ashlar-table-total data-ashlar-number></strong> customers</span>
+						</footer>
+						<template data-ashlar-template="report-customer-sales-row">
+							<tr data-ashlar-table-row>
+								<td data-ashlar-label="Customer"><a href="/customers/{{id}}"><strong>{{company_name}}</strong></a><br><small>{{country}}</small></td>
+								<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+								<td data-ashlar-label="Active Orders"><data value="{{active_orders_count}}" data-ashlar-number data-ashlar-value="{{active_orders_count}}"></data></td>
+								<td data-ashlar-label="Total Sales"><strong><data value="{{total_ordered}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total_ordered}}"></data></strong></td>
+								<td data-ashlar-label="Paid"><data value="{{total_paid}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total_paid}}"></data></td>
+								<td data-ashlar-label="Open Receivables"><data value="{{open_receivables}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{open_receivables}}"></data></td>
+								<td data-ashlar-label="% of Total Sales">
+									<data value="{{sales_share_pct}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{sales_share_pct}}"></data>%
+									<div class="progress"><div data-ashlar-progress="{{revenue_share_pct}}" class="success" aria-label="Customer share of total sales"></div></div>
+								</td>
+							</tr>
+						</template>
+						<template data-ashlar-template="report-customer-sales-empty">
+							<div data-ashlar-empty-state="no-data">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-buildings"></use></svg>
+								<h3>No customers available</h3>
+							</div>
+						</template>
+						<template data-ashlar-template="report-customer-sales-empty-filtered">
+							<div data-ashlar-empty-state="no-results">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+								<h3>No matching customers</h3>
+								<p>Adjust your search or status filter.</p>
+								<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+							</div>
+						</template>
+					</div>
+				</section>
+
+				<!-- 3. Product Sales -->
+				<section data-ashlar-panel="product-sales" class="hidden" data-ashlar-table-coordinator data-meridian-report-products-panel>
+					<section id="report-product-sales-kpis" aria-label="Product sales summary" data-ashlar-fillable aria-live="polite">
+						<article id="report-product-kpi-revenue" data-ashlar-stat-card>
+							<p data-ashlar-stat-label>Historical Revenue</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total_revenue,data-ashlar-value:total_revenue">0.00</data>
+							<small data-ashlar-stat-trend="neutral">Matches excl. VAT sales subtotal</small>
+						</article>
+						<article id="report-product-kpi-units" data-ashlar-stat-card class="info">
+							<p data-ashlar-stat-label>Units Sold</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:units_sold,data-ashlar-value:units_sold">0</data>
+						</article>
+						<article id="report-product-kpi-avg-price" data-ashlar-stat-card class="success">
+							<p data-ashlar-stat-label>Avg Selling Price</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:avg_unit_price,data-ashlar-value:avg_unit_price">0.00</data>
+						</article>
+						<article id="report-product-kpi-count" data-ashlar-stat-card>
+							<p data-ashlar-stat-label>Products</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:products_count,data-ashlar-value:products_count">0</data>
+							<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:products_sold_count,data-ashlar-value:products_sold_count">0</data> with sales</small>
+						</article>
+					</section>
+
+					<div id="report-product-sales-source" data-ashlar-search data-ashlar-hash="report-product-sales-search" hidden></div>
+					<div id="report-product-sales-filter" hidden></div>
+					<div id="report-product-sales" data-ashlar-table="report-product-sales" data-ashlar-table-source="report-product-sales-source">
+						<header class="ashlar-table__toolbar">
+							<search aria-label="Search product sales">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input id="report-product-sales-search" type="search" placeholder="Search product, SKU or category…" aria-label="Search product sales" data-ashlar-search-for="report-product-sales-source">
+								<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="report-product-sales-source"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+							</search>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-product-category-popover">Category <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-product-category-popover" data-ashlar-popover>
+								<ul id="report-product-category-filter" data-ashlar-filter="report-product-sales-filter" data-ashlar-hash="report-product-category">
+									<li><label><input type="checkbox" data-ashlar-filter-key="category_id" data-ashlar-filter-reset checked> All categories</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-product-status-popover">Status <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-product-status-popover" data-ashlar-popover>
+								<ul id="report-product-status-filter" data-ashlar-filter="report-product-sales-filter" data-ashlar-hash="report-product-status">
+									<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
+									<li><label><input type="checkbox" value="Active" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
+									<li><label><input type="checkbox" value="Inactive" data-ashlar-filter-key="status" data-ashlar-filter-value="Inactive"> Inactive</label></li>
+									<li><label><input type="checkbox" value="Discontinued" data-ashlar-filter-key="status" data-ashlar-filter-value="Discontinued"> Discontinued</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+						</header>
+						<table aria-label="Product sales report">
+							<thead>
+								<tr>
+									<th scope="col"><span>Product</span><ul data-ashlar-sort="report-product-sales" data-ashlar-sort-field="name" data-ashlar-sort-state="none" data-ashlar-hash="report-product-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Product ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Product descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Product sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">SKU</th>
+									<th scope="col">Category</th>
+									<th scope="col"><span>Units Sold</span><ul data-ashlar-sort="report-product-sales" data-ashlar-sort-field="units_sold" data-ashlar-sort-state="none" data-ashlar-hash="report-product-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Units Sold ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Units Sold descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Units Sold sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Revenue</span><ul data-ashlar-sort="report-product-sales" data-ashlar-sort-field="revenue" data-ashlar-sort-state="none" data-ashlar-hash="report-product-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Revenue ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Revenue descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Revenue sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Avg Price</th>
+									<th scope="col"><span>Current Stock</span><ul data-ashlar-sort="report-product-sales" data-ashlar-sort-field="stock_qty" data-ashlar-sort-state="none" data-ashlar-hash="report-product-sales-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Current Stock ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Current Stock descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Current Stock sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+								</tr>
+							</thead>
+							<tbody data-ashlar-table-body></tbody>
+						</table>
+						<footer class="ashlar-table__footer">
+							<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+							<span><strong data-ashlar-table-total data-ashlar-number></strong> products</span>
+						</footer>
+						<template data-ashlar-template="report-product-sales-row">
+							<tr data-ashlar-table-row>
+								<td data-ashlar-label="Product"><a href="/products/{{id}}"><strong>{{name}}</strong></a><br><small><span class="badge {{status_tone}}">{{status}}</span></small></td>
+								<td data-ashlar-label="SKU"><code>{{sku}}</code></td>
+								<td data-ashlar-label="Category">{{category_name}}</td>
+								<td data-ashlar-label="Units Sold"><data value="{{units_sold}}" data-ashlar-number data-ashlar-value="{{units_sold}}"></data></td>
+								<td data-ashlar-label="Revenue">
+									<strong><data value="{{revenue}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{revenue}}"></data></strong>
+									<div class="progress"><div data-ashlar-progress="{{revenue_share_pct}}" class="success" aria-label="Product share of revenue"></div></div>
+								</td>
+								<td data-ashlar-label="Avg Price"><data value="{{avg_selling_price}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{avg_selling_price}}"></data><br><small>List <data value="{{current_sale_price}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{current_sale_price}}"></data></small></td>
+								<td data-ashlar-label="Current Stock">
+									<data value="{{stock_qty}}" data-ashlar-number data-ashlar-value="{{stock_qty}}"></data>
+									<span class="badge success hidden" data-ashlar-show="is_in_stock">In Stock</span>
+									<span class="badge warning hidden" data-ashlar-show="is_low_stock">Low Stock</span>
+									<span class="badge error hidden" data-ashlar-show="is_out_of_stock">Out of Stock</span>
+								</td>
+							</tr>
+						</template>
+						<template data-ashlar-template="report-product-sales-empty">
+							<div data-ashlar-empty-state="no-data">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
+								<h3>No products available</h3>
+							</div>
+						</template>
+						<template data-ashlar-template="report-product-sales-empty-filtered">
+							<div data-ashlar-empty-state="no-results">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+								<h3>No matching products</h3>
+								<p>Adjust your search or category/status filters.</p>
+								<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+							</div>
+						</template>
+						<template data-ashlar-template="report-product-category-option">
+							<li><label><input type="checkbox" data-ashlar-filter-key="category_id" data-ashlar-attr="data-ashlar-filter-value:id"> <span data-ashlar-field="name"></span></label></li>
+						</template>
+					</div>
+				</section>
+
+				<!-- 4. Unpaid Receivables -->
+				<section data-ashlar-panel="receivables" class="hidden" data-ashlar-table-coordinator>
+					<section id="report-receivables-kpis" aria-label="Unpaid receivables summary" data-ashlar-fillable aria-live="polite">
+						<article id="report-receivables-kpi-outstanding" data-ashlar-stat-card class="warning">
+							<p data-ashlar-stat-label>Total Outstanding</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total_outstanding,data-ashlar-value:total_outstanding">0.00</data>
+							<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:debtor_customers_count,data-ashlar-value:debtor_customers_count">0</data> customers with open balance</small>
+						</article>
+						<article id="report-receivables-kpi-orders" data-ashlar-stat-card class="info">
+							<p data-ashlar-stat-label>Open Orders</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:open_orders_count,data-ashlar-value:open_orders_count">0</data>
+							<small data-ashlar-stat-trend="neutral">Invoiced <data value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total_invoiced,data-ashlar-value:total_invoiced">0.00</data></small>
+						</article>
+						<article id="report-receivables-kpi-overdue" data-ashlar-stat-card class="error">
+							<p data-ashlar-stat-label>Overdue Balance</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:overdue_outstanding,data-ashlar-value:overdue_outstanding">0.00</data>
+							<small data-ashlar-stat-trend="down"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:overdue_orders_count,data-ashlar-value:overdue_orders_count">0</data> past expected delivery</small>
+						</article>
+						<article id="report-receivables-kpi-90" data-ashlar-stat-card>
+							<p data-ashlar-stat-label>90+ Days Balance</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:ninety_plus_outstanding,data-ashlar-value:ninety_plus_outstanding">0.00</data>
+							<small data-ashlar-stat-trend="neutral">Collected <data value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total_paid,data-ashlar-value:total_paid">0.00</data></small>
+						</article>
+					</section>
+
+					<div id="report-receivables-source" data-ashlar-search data-ashlar-hash="report-receivables-search" hidden></div>
+					<div id="report-receivables-filter" hidden></div>
+					<div id="report-receivables" data-ashlar-table="report-receivables" data-ashlar-table-source="report-receivables-source">
+						<header class="ashlar-table__toolbar">
+							<search aria-label="Search unpaid receivables">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input id="report-receivables-search" type="search" placeholder="Search order number or customer…" aria-label="Search unpaid receivables" data-ashlar-search-for="report-receivables-source">
+								<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="report-receivables-source"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+							</search>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-receivables-aging-popover">Aging <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-receivables-aging-popover" data-ashlar-popover>
+								<ul id="report-receivables-aging-filter" data-ashlar-filter="report-receivables-filter" data-ashlar-hash="report-receivables-aging">
+									<li><label><input type="checkbox" data-ashlar-filter-key="aging_bucket" data-ashlar-filter-reset checked> All ages</label></li>
+									<li><label><input type="checkbox" value="current" data-ashlar-filter-key="aging_bucket" data-ashlar-filter-value="current"> Current</label></li>
+									<li><label><input type="checkbox" value="1_30" data-ashlar-filter-key="aging_bucket" data-ashlar-filter-value="1_30"> 1–30 days</label></li>
+									<li><label><input type="checkbox" value="31_60" data-ashlar-filter-key="aging_bucket" data-ashlar-filter-value="31_60"> 31–60 days</label></li>
+									<li><label><input type="checkbox" value="61_90" data-ashlar-filter-key="aging_bucket" data-ashlar-filter-value="61_90"> 61–90 days</label></li>
+									<li><label><input type="checkbox" value="90_plus" data-ashlar-filter-key="aging_bucket" data-ashlar-filter-value="90_plus"> 90+ days</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-receivables-status-popover">Status <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-receivables-status-popover" data-ashlar-popover>
+								<ul id="report-receivables-status-filter" data-ashlar-filter="report-receivables-filter" data-ashlar-hash="report-receivables-status">
+									<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
+									<li><label><input type="checkbox" value="Draft" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label></li>
+									<li><label><input type="checkbox" value="Pending" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending"> Pending</label></li>
+									<li><label><input type="checkbox" value="Approved" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved"> Approved</label></li>
+									<li><label><input type="checkbox" value="Processing" data-ashlar-filter-key="status" data-ashlar-filter-value="Processing"> Processing</label></li>
+									<li><label><input type="checkbox" value="Completed" data-ashlar-filter-key="status" data-ashlar-filter-value="Completed"> Completed</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+						</header>
+						<table aria-label="Unpaid receivables report">
+							<thead>
+								<tr>
+									<th scope="col"><span>Order</span><ul data-ashlar-sort="report-receivables" data-ashlar-sort-field="order_number" data-ashlar-sort-state="none" data-ashlar-hash="report-receivables-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Order ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Order descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Order sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Customer</th>
+									<th scope="col">Status</th>
+									<th scope="col"><span>Due / Age</span><ul data-ashlar-sort="report-receivables" data-ashlar-sort-field="overdue_days" data-ashlar-sort-state="none" data-ashlar-hash="report-receivables-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Overdue age ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Overdue age descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Overdue age sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Total</span><ul data-ashlar-sort="report-receivables" data-ashlar-sort-field="total" data-ashlar-sort-state="none" data-ashlar-hash="report-receivables-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Total ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Total descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Total sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Paid</th>
+									<th scope="col"><span>Outstanding</span><ul data-ashlar-sort="report-receivables" data-ashlar-sort-field="outstanding_amount" data-ashlar-sort-state="none" data-ashlar-hash="report-receivables-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Outstanding ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Outstanding descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Outstanding sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+								</tr>
+							</thead>
+							<tbody data-ashlar-table-body></tbody>
+						</table>
+						<footer class="ashlar-table__footer">
+							<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+							<span><strong data-ashlar-table-total data-ashlar-number></strong> open orders</span>
+						</footer>
+						<template data-ashlar-template="report-receivables-row">
+							<tr data-ashlar-table-row>
+								<td data-ashlar-label="Order"><a href="/orders/{{id}}"><strong>{{order_number}}</strong></a></td>
+								<td data-ashlar-label="Customer"><a href="/customers/{{customer_id}}">{{customer_name}}</a><br><small><span class="badge {{customer_status_tone}}">{{customer_status}}</span></small></td>
+								<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span> <span class="badge {{payment_status_tone}}">{{payment_status}}</span></td>
+								<td data-ashlar-label="Due / Age">
+									<time data-ashlar-date datetime="{{expected_delivery_at}}"></time><br>
+									<span class="badge success hidden" data-ashlar-show="age_current">Current</span>
+									<span class="badge warning hidden" data-ashlar-show="age_1_30">1–30 days</span>
+									<span class="badge warning hidden" data-ashlar-show="age_31_60">31–60 days</span>
+									<span class="badge error hidden" data-ashlar-show="age_61_90">61–90 days</span>
+									<span class="badge error hidden" data-ashlar-show="age_90_plus">90+ days</span>
+									<small class="hidden" data-ashlar-show="is_overdue">(<data value="{{overdue_days}}" data-ashlar-number data-ashlar-value="{{overdue_days}}"></data>d)</small>
+								</td>
+								<td data-ashlar-label="Total"><data value="{{total}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total}}"></data></td>
+								<td data-ashlar-label="Paid"><data value="{{paid_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{paid_amount}}"></data></td>
+								<td data-ashlar-label="Outstanding">
+									<strong><data value="{{outstanding_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{outstanding_amount}}"></data></strong>
+									<div class="progress"><div data-ashlar-progress="{{collection_pct}}" class="success" aria-label="Paid share of open order"></div></div>
+								</td>
+							</tr>
+						</template>
+						<template data-ashlar-template="report-receivables-empty">
+							<div data-ashlar-empty-state="no-data">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-credit-card"></use></svg>
+								<h3>All open orders are settled</h3>
+								<p>There are no non-cancelled orders with an outstanding balance.</p>
+							</div>
+						</template>
+						<template data-ashlar-template="report-receivables-empty-filtered">
+							<div data-ashlar-empty-state="no-results">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+								<h3>No matching receivables</h3>
+								<p>Adjust your search, aging bucket or status filter.</p>
+								<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+							</div>
+						</template>
+					</div>
+				</section>
+
+				<!-- 5. Order Status -->
+				<section data-ashlar-panel="order-status" class="hidden" data-ashlar-table-coordinator>
+					<section id="report-order-status-kpis" aria-label="Order status summary" data-ashlar-fillable aria-live="polite">
+						<article id="report-order-status-kpi-total" data-ashlar-stat-card class="info">
+							<p data-ashlar-stat-label>Total Orders</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:orders_total,data-ashlar-value:orders_total">0</data>
+							<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:active_orders_count,data-ashlar-value:active_orders_count">0</data> active &bull; <data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:cancelled_orders_count,data-ashlar-value:cancelled_orders_count">0</data> cancelled</small>
+						</article>
+						<article id="report-order-status-kpi-sales" data-ashlar-stat-card>
+							<p data-ashlar-stat-label>Non-Cancelled Value</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total_sales,data-ashlar-value:total_sales">0.00</data>
+						</article>
+						<article id="report-order-status-kpi-collected" data-ashlar-stat-card class="success">
+							<p data-ashlar-stat-label>Collected (Active)</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:collected_funds,data-ashlar-value:collected_funds">0.00</data>
+						</article>
+						<article id="report-order-status-kpi-cancelled" data-ashlar-stat-card class="error">
+							<p data-ashlar-stat-label>Cancelled Value</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:cancelled_value,data-ashlar-value:cancelled_value">0.00</data>
+							<small data-ashlar-stat-trend="neutral">Excluded from sales totals</small>
+						</article>
+					</section>
+
+					<figure id="report-order-status-chart" class="chart" data-ashlar-chart="report-order-status-chart" data-ashlar-chart-source="report-order-status-source" data-ashlar-chart-x="status" data-ashlar-chart-y="total_value" data-ashlar-chart-type="area">
+						<figcaption id="report-order-status-chart-title">Order Value by Status</figcaption>
+						<svg class="chart__plot" data-ashlar-chart-plot viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-labelledby="report-order-status-chart-title">
+							<polygon class="chart__area" data-ashlar-chart-area hidden></polygon>
+							<polyline class="chart__line" data-ashlar-chart-line></polyline>
+						</svg>
+						<ol class="chart__labels" data-ashlar-chart-labels></ol>
+						<template data-ashlar-template="report-order-status-chart-label">
+							<li class="chart__label"><span>{{ label }}</span><br><strong>{{ value }}</strong></li>
+						</template>
+						<p class="chart__empty" data-ashlar-chart-empty hidden>No order statuses match the active filters.</p>
+					</figure>
+
+					<div id="report-order-status-source" data-ashlar-search data-ashlar-hash="report-order-status-search" hidden></div>
+					<div id="report-order-status-filter" hidden></div>
+					<div id="report-order-status" data-ashlar-table="report-order-status" data-ashlar-table-source="report-order-status-source">
+						<header class="ashlar-table__toolbar">
+							<search aria-label="Search order statuses">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input id="report-order-status-search" type="search" placeholder="Search order status…" aria-label="Search order statuses" data-ashlar-search-for="report-order-status-source">
+								<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="report-order-status-source"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+							</search>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-order-status-popover">Status <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-order-status-popover" data-ashlar-popover>
+								<ul id="report-order-status-filter-list" data-ashlar-filter="report-order-status-filter" data-ashlar-hash="report-order-status-filter">
+									<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
+									<li><label><input type="checkbox" value="Draft" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label></li>
+									<li><label><input type="checkbox" value="Pending" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending"> Pending</label></li>
+									<li><label><input type="checkbox" value="Approved" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved"> Approved</label></li>
+									<li><label><input type="checkbox" value="Processing" data-ashlar-filter-key="status" data-ashlar-filter-value="Processing"> Processing</label></li>
+									<li><label><input type="checkbox" value="Completed" data-ashlar-filter-key="status" data-ashlar-filter-value="Completed"> Completed</label></li>
+									<li><label><input type="checkbox" value="Cancelled" data-ashlar-filter-key="status" data-ashlar-filter-value="Cancelled"> Cancelled</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+						</header>
+						<table aria-label="Order status breakdown report">
+							<thead>
+								<tr>
+									<th scope="col">Status</th>
+									<th scope="col"><span>Orders</span><ul data-ashlar-sort="report-order-status" data-ashlar-sort-field="orders_count" data-ashlar-sort-state="none" data-ashlar-hash="report-order-status-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Orders ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Orders descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Orders sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Share %</th>
+									<th scope="col"><span>Total Value</span><ul data-ashlar-sort="report-order-status" data-ashlar-sort-field="total_value" data-ashlar-sort-state="none" data-ashlar-hash="report-order-status-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Total Value ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Total Value descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Total Value sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Collected</span><ul data-ashlar-sort="report-order-status" data-ashlar-sort-field="collected_amount" data-ashlar-sort-state="none" data-ashlar-hash="report-order-status-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Collected ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Collected descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Collected sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Outstanding</span><ul data-ashlar-sort="report-order-status" data-ashlar-sort-field="outstanding_amount" data-ashlar-sort-state="none" data-ashlar-hash="report-order-status-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Outstanding ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Outstanding descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Outstanding sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+								</tr>
+							</thead>
+							<tbody data-ashlar-table-body></tbody>
+						</table>
+						<footer class="ashlar-table__footer">
+							<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+							<span><strong data-ashlar-table-total data-ashlar-number></strong> statuses</span>
+						</footer>
+						<template data-ashlar-template="report-order-status-row">
+							<tr data-ashlar-table-row>
+								<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+								<td data-ashlar-label="Orders"><data value="{{orders_count}}" data-ashlar-number data-ashlar-value="{{orders_count}}"></data></td>
+								<td data-ashlar-label="Share %">
+									<data value="{{share_pct}}" data-ashlar-number data-ashlar-value="{{share_pct}}"></data>%
+									<div class="progress"><div data-ashlar-progress="{{share_pct}}" class="{{bar_tone}}" aria-label="{{status}} share of orders"></div></div>
+								</td>
+								<td data-ashlar-label="Total Value"><data value="{{total_value}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total_value}}"></data></td>
+								<td data-ashlar-label="Collected"><data value="{{collected_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{collected_amount}}"></data></td>
+								<td data-ashlar-label="Outstanding"><data value="{{outstanding_amount}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{outstanding_amount}}"></data></td>
+							</tr>
+						</template>
+						<template data-ashlar-template="report-order-status-empty">
+							<div data-ashlar-empty-state="no-data">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-shopping-cart"></use></svg>
+								<h3>No orders available</h3>
+							</div>
+						</template>
+						<template data-ashlar-template="report-order-status-empty-filtered">
+							<div data-ashlar-empty-state="no-results">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+								<h3>No matching statuses</h3>
+								<p>Adjust your search or status filter.</p>
+								<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+							</div>
+						</template>
+					</div>
+				</section>
+
+				<!-- 6. Project Status -->
+				<section data-ashlar-panel="project-status" class="hidden" data-ashlar-table-coordinator>
+					<section id="report-project-status-kpis" aria-label="Project status summary" data-ashlar-fillable aria-live="polite">
+						<article id="report-project-kpi-budget" data-ashlar-stat-card>
+							<p data-ashlar-stat-label>Non-Cancelled Budget</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:non_cancelled_budget,data-ashlar-value:non_cancelled_budget">0.00</data>
+							<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:projects_count,data-ashlar-value:projects_count">0</data> projects total</small>
+						</article>
+						<article id="report-project-kpi-active" data-ashlar-stat-card class="info">
+							<p data-ashlar-stat-label>Active Projects</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:active_projects_count,data-ashlar-value:active_projects_count">0</data>
+						</article>
+						<article id="report-project-kpi-progress" data-ashlar-stat-card class="success">
+							<p data-ashlar-stat-label>Avg Progress</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:avg_progress,data-ashlar-value:avg_progress">0</data>
+							<small data-ashlar-stat-trend="up"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:completed_tasks_count,data-ashlar-value:completed_tasks_count">0</data> / <data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:tasks_count,data-ashlar-value:tasks_count">0</data> tasks done</small>
+						</article>
+						<article id="report-project-kpi-overdue" data-ashlar-stat-card data-ashlar-class="success:has_no_overdue_exposure,error:has_overdue_exposure">
+							<p data-ashlar-stat-label>Overdue Projects</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:overdue_projects_count,data-ashlar-value:overdue_projects_count">0</data>
+							<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:overdue_tasks_count,data-ashlar-value:overdue_tasks_count">0</data> overdue tasks</small>
+						</article>
+					</section>
+
+					<div id="report-project-overview">
+						<figure id="report-project-budget-chart" class="chart" data-ashlar-chart="report-project-budget" data-ashlar-chart-source="report-project-status-breakdown" data-ashlar-chart-x="status" data-ashlar-chart-y="total_budget" data-ashlar-chart-type="area">
+							<figcaption id="report-project-budget-title">Project Budget by Status</figcaption>
+							<svg class="chart__plot" data-ashlar-chart-plot viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-labelledby="report-project-budget-title">
+								<polygon class="chart__area" data-ashlar-chart-area hidden></polygon>
+								<polyline class="chart__line" data-ashlar-chart-line></polyline>
+							</svg>
+							<ol class="chart__labels" data-ashlar-chart-labels></ol>
+							<template data-ashlar-template="report-project-budget-label">
+								<li class="chart__label"><span>{{ label }}</span><br><strong>{{ value }}</strong></li>
+							</template>
+							<p class="chart__empty" data-ashlar-chart-empty hidden>No project statuses match the active filters.</p>
+						</figure>
+
+						<div id="report-project-status-breakdown" data-ashlar-list="report-project-status-breakdown" data-ashlar-list-source="report-project-status-breakdown">
+							<ul data-ashlar-list-body></ul>
+							<template data-ashlar-template="report-project-status-breakdown-row">
+								<li data-ashlar-item>
+									<div>
+										<span class="badge {{status_tone}}">{{status}}</span>
+										<span><strong><data value="{{projects_count}}" data-ashlar-number data-ashlar-value="{{projects_count}}"></data></strong> projects &bull; <data value="{{avg_progress}}" data-ashlar-number data-ashlar-value="{{avg_progress}}"></data>% avg</span>
+									</div>
+									<div class="progress"><div data-ashlar-progress="{{avg_progress}}" class="{{bar_tone}}" aria-label="{{status}} average project progress"></div></div>
+									<small>Budget: <data value="{{total_budget}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{total_budget}}"></data> &bull; Overdue: <data value="{{overdue_projects_count}}" data-ashlar-number data-ashlar-value="{{overdue_projects_count}}"></data> projects / <data value="{{overdue_tasks_count}}" data-ashlar-number data-ashlar-value="{{overdue_tasks_count}}"></data> tasks</small>
+								</li>
+							</template>
+							<template data-ashlar-template="report-project-status-breakdown-empty">
+								<div data-ashlar-empty-state="no-data"><h3>No projects available</h3></div>
+							</template>
+						</div>
+					</div>
+
+					<div id="report-project-status-source" data-ashlar-search data-ashlar-hash="report-project-status-search" hidden></div>
+					<div id="report-project-status-filter" hidden></div>
+					<div id="report-project-status" data-ashlar-table="report-project-status" data-ashlar-table-source="report-project-status-source">
+						<header class="ashlar-table__toolbar">
+							<search aria-label="Search projects">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input id="report-project-status-search" type="search" placeholder="Search project, customer or manager…" aria-label="Search projects" data-ashlar-search-for="report-project-status-source">
+								<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="report-project-status-source"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+							</search>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-project-status-popover">Status <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-project-status-popover" data-ashlar-popover>
+								<ul id="report-project-status-filter-list" data-ashlar-filter="report-project-status-filter" data-ashlar-hash="report-project-status-filter">
+									<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
+									<li><label><input type="checkbox" value="Planning" data-ashlar-filter-key="status" data-ashlar-filter-value="Planning"> Planning</label></li>
+									<li><label><input type="checkbox" value="Active" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
+									<li><label><input type="checkbox" value="On Hold" data-ashlar-filter-key="status" data-ashlar-filter-value="On Hold"> On Hold</label></li>
+									<li><label><input type="checkbox" value="Completed" data-ashlar-filter-key="status" data-ashlar-filter-value="Completed"> Completed</label></li>
+									<li><label><input type="checkbox" value="Cancelled" data-ashlar-filter-key="status" data-ashlar-filter-value="Cancelled"> Cancelled</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+						</header>
+						<table aria-label="Project status portfolio report">
+							<thead>
+								<tr>
+									<th scope="col"><span>Project</span><ul data-ashlar-sort="report-project-status" data-ashlar-sort-field="name" data-ashlar-sort-state="none" data-ashlar-hash="report-project-status-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Project ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Project descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Project sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Customer</th>
+									<th scope="col">Manager</th>
+									<th scope="col">Status</th>
+									<th scope="col"><span>Budget</span><ul data-ashlar-sort="report-project-status" data-ashlar-sort-field="budget" data-ashlar-sort-state="none" data-ashlar-hash="report-project-status-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Budget ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Budget descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Budget sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Progress</span><ul data-ashlar-sort="report-project-status" data-ashlar-sort-field="progress" data-ashlar-sort-state="none" data-ashlar-hash="report-project-status-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Progress ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Progress descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Progress sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Overdue Tasks</span><ul data-ashlar-sort="report-project-status" data-ashlar-sort-field="overdue_tasks_count" data-ashlar-sort-state="none" data-ashlar-hash="report-project-status-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Overdue Tasks ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Overdue Tasks descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Overdue Tasks sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Schedule Risk</th>
+								</tr>
+							</thead>
+							<tbody data-ashlar-table-body></tbody>
+						</table>
+						<footer class="ashlar-table__footer">
+							<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+							<span><strong data-ashlar-table-total data-ashlar-number></strong> projects</span>
+						</footer>
+						<template data-ashlar-template="report-project-status-row">
+							<tr data-ashlar-table-row>
+								<td data-ashlar-label="Project"><a href="/projects/{{id}}"><strong>{{name}}</strong></a><br><small>Due <time data-ashlar-date datetime="{{due_date}}"></time></small></td>
+								<td data-ashlar-label="Customer"><a href="/customers/{{customer_id}}">{{customer_name}}</a></td>
+								<td data-ashlar-label="Manager"><a href="/employees/{{manager_id}}">{{manager_name}}</a></td>
+								<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span> <span class="badge {{priority_tone}}">{{priority}}</span></td>
+								<td data-ashlar-label="Budget"><data value="{{budget}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{budget}}"></data></td>
+								<td data-ashlar-label="Progress">
+									<data value="{{progress}}" data-ashlar-number data-ashlar-value="{{progress}}"></data>% <small>(<data value="{{completed_tasks_count}}" data-ashlar-number data-ashlar-value="{{completed_tasks_count}}"></data>/<data value="{{tasks_count}}" data-ashlar-number data-ashlar-value="{{tasks_count}}"></data>)</small>
+									<div class="progress"><div data-ashlar-progress="{{progress}}" class="{{progress_tone}}" aria-label="Project completion progress"></div></div>
+								</td>
+								<td data-ashlar-label="Overdue Tasks"><data value="{{overdue_tasks_count}}" data-ashlar-number data-ashlar-value="{{overdue_tasks_count}}"></data></td>
+								<td data-ashlar-label="Schedule Risk">
+									<span class="badge error hidden" data-ashlar-show="risk_overdue">Overdue</span>
+									<span class="badge warning hidden" data-ashlar-show="risk_at_risk">At Risk</span>
+									<span class="badge success hidden" data-ashlar-show="risk_on_track">On Track</span>
+									<span class="badge neutral hidden" data-ashlar-show="risk_closed">Closed</span>
+								</td>
+							</tr>
+						</template>
+						<template data-ashlar-template="report-project-status-empty">
+							<div data-ashlar-empty-state="no-data">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-briefcase"></use></svg>
+								<h3>No projects available</h3>
+							</div>
+						</template>
+						<template data-ashlar-template="report-project-status-empty-filtered">
+							<div data-ashlar-empty-state="no-results">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+								<h3>No matching projects</h3>
+								<p>Adjust your search or status filter.</p>
+								<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+							</div>
+						</template>
+					</div>
+				</section>
+
+				<!-- 7. Employee Workload -->
+				<section data-ashlar-panel="employee-workload" class="hidden" data-ashlar-table-coordinator data-meridian-report-employees-panel>
+					<section id="report-employee-workload-kpis" aria-label="Employee workload summary" data-ashlar-fillable aria-live="polite">
+						<article id="report-employee-kpi-count" data-ashlar-stat-card class="info">
+							<p data-ashlar-stat-label>Employees</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:employees_count,data-ashlar-value:employees_count">0</data>
+							<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:active_employees_count,data-ashlar-value:active_employees_count">0</data> Active &bull; <data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:managed_projects_count,data-ashlar-value:managed_projects_count">0</data> managed projects</small>
+						</article>
+						<article id="report-employee-kpi-active" data-ashlar-stat-card>
+							<p data-ashlar-stat-label>Active Tasks</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:active_tasks_count,data-ashlar-value:active_tasks_count">0</data>
+							<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:high_workload_count,data-ashlar-value:high_workload_count">0</data> High / Overloaded</small>
+						</article>
+						<article id="report-employee-kpi-overdue" data-ashlar-stat-card data-ashlar-class="success:has_no_overdue_tasks,error:has_overdue_tasks">
+							<p data-ashlar-stat-label>Overdue Tasks</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:overdue_tasks_count,data-ashlar-value:overdue_tasks_count">0</data>
+						</article>
+						<article id="report-employee-kpi-completed" data-ashlar-stat-card class="success">
+							<p data-ashlar-stat-label>Completed Tasks</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:completed_tasks_count,data-ashlar-value:completed_tasks_count">0</data>
+						</article>
+					</section>
+
+					<div id="report-employee-workload-source" data-ashlar-search data-ashlar-hash="report-employee-workload-search" hidden></div>
+					<div id="report-employee-workload-filter" hidden></div>
+					<div id="report-employee-workload" data-ashlar-table="report-employee-workload" data-ashlar-table-source="report-employee-workload-source">
+						<header class="ashlar-table__toolbar">
+							<search aria-label="Search employee workload">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input id="report-employee-workload-search" type="search" placeholder="Search employee, position or department…" aria-label="Search employee workload" data-ashlar-search-for="report-employee-workload-source">
+								<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="report-employee-workload-source"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+							</search>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-employee-department-popover">Department <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-employee-department-popover" data-ashlar-popover>
+								<ul id="report-employee-department-filter" data-ashlar-filter="report-employee-workload-filter" data-ashlar-hash="report-employee-department">
+									<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All departments</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-employee-status-popover">Status <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-employee-status-popover" data-ashlar-popover>
+								<ul id="report-employee-status-filter" data-ashlar-filter="report-employee-workload-filter" data-ashlar-hash="report-employee-status">
+									<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
+									<li><label><input type="checkbox" value="Active" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
+									<li><label><input type="checkbox" value="On Leave" data-ashlar-filter-key="status" data-ashlar-filter-value="On Leave"> On Leave</label></li>
+									<li><label><input type="checkbox" value="Inactive" data-ashlar-filter-key="status" data-ashlar-filter-value="Inactive"> Inactive</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-employee-level-popover">Workload <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-employee-level-popover" data-ashlar-popover>
+								<ul id="report-employee-level-filter" data-ashlar-filter="report-employee-workload-filter" data-ashlar-hash="report-employee-level">
+									<li><label><input type="checkbox" data-ashlar-filter-key="workload_level" data-ashlar-filter-reset checked> All levels</label></li>
+									<li><label><input type="checkbox" value="Idle" data-ashlar-filter-key="workload_level" data-ashlar-filter-value="Idle"> Idle</label></li>
+									<li><label><input type="checkbox" value="Balanced" data-ashlar-filter-key="workload_level" data-ashlar-filter-value="Balanced"> Balanced</label></li>
+									<li><label><input type="checkbox" value="High" data-ashlar-filter-key="workload_level" data-ashlar-filter-value="High"> High</label></li>
+									<li><label><input type="checkbox" value="Overloaded" data-ashlar-filter-key="workload_level" data-ashlar-filter-value="Overloaded"> Overloaded</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+						</header>
+						<table aria-label="Employee workload report">
+							<thead>
+								<tr>
+									<th scope="col"><span>Employee</span><ul data-ashlar-sort="report-employee-workload" data-ashlar-sort-field="full_name" data-ashlar-sort-state="none" data-ashlar-hash="report-employee-workload-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Employee ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Employee descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Employee sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Department</th>
+									<th scope="col">Status</th>
+									<th scope="col"><span>Managed Projects</span><ul data-ashlar-sort="report-employee-workload" data-ashlar-sort-field="managed_projects_count" data-ashlar-sort-state="none" data-ashlar-hash="report-employee-workload-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Managed Projects ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Managed Projects descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Managed Projects sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Active Tasks</span><ul data-ashlar-sort="report-employee-workload" data-ashlar-sort-field="active_tasks_count" data-ashlar-sort-state="none" data-ashlar-hash="report-employee-workload-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Active Tasks ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Active Tasks descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Active Tasks sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Overdue Tasks</span><ul data-ashlar-sort="report-employee-workload" data-ashlar-sort-field="overdue_tasks_count" data-ashlar-sort-state="none" data-ashlar-hash="report-employee-workload-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Overdue Tasks ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Overdue Tasks descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Overdue Tasks sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Completed Tasks</span><ul data-ashlar-sort="report-employee-workload" data-ashlar-sort-field="completed_tasks_count" data-ashlar-sort-state="none" data-ashlar-hash="report-employee-workload-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Completed Tasks ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Completed Tasks descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Completed Tasks sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Workload Level</th>
+								</tr>
+							</thead>
+							<tbody data-ashlar-table-body></tbody>
+						</table>
+						<footer class="ashlar-table__footer">
+							<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+							<span><strong data-ashlar-table-total data-ashlar-number></strong> employees</span>
+						</footer>
+						<template data-ashlar-template="report-employee-workload-row">
+							<tr data-ashlar-table-row>
+								<td data-ashlar-label="Employee"><a href="/employees/{{id}}"><strong>{{full_name}}</strong></a><br><small>{{position}}</small></td>
+								<td data-ashlar-label="Department">{{department}}</td>
+								<td data-ashlar-label="Status"><span class="badge {{status_tone}}">{{status}}</span></td>
+								<td data-ashlar-label="Managed Projects"><data value="{{managed_projects_count}}" data-ashlar-number data-ashlar-value="{{managed_projects_count}}"></data></td>
+								<td data-ashlar-label="Active Tasks"><strong><data value="{{active_tasks_count}}" data-ashlar-number data-ashlar-value="{{active_tasks_count}}"></data></strong></td>
+								<td data-ashlar-label="Overdue Tasks">
+									<data value="{{overdue_tasks_count}}" data-ashlar-number data-ashlar-value="{{overdue_tasks_count}}"></data>
+									<span class="badge error hidden" data-ashlar-show="has_overdue_tasks">Overdue</span>
+								</td>
+								<td data-ashlar-label="Completed Tasks"><data value="{{completed_tasks_count}}" data-ashlar-number data-ashlar-value="{{completed_tasks_count}}"></data></td>
+								<td data-ashlar-label="Workload Level">
+									<span class="badge {{workload_tone}}">{{workload_level}}</span>
+									<div class="progress"><div data-ashlar-progress="{{active_tasks_count}}" data-ashlar-progress-max="8" class="{{workload_bar_tone}}" aria-label="Employee active task workload"></div></div>
+								</td>
+							</tr>
+						</template>
+						<template data-ashlar-template="report-employee-workload-empty">
+							<div data-ashlar-empty-state="no-data">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-users"></use></svg>
+								<h3>No employees available</h3>
+							</div>
+						</template>
+						<template data-ashlar-template="report-employee-workload-empty-filtered">
+							<div data-ashlar-empty-state="no-results">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+								<h3>No matching employees</h3>
+								<p>Adjust your search or department/status/workload filters.</p>
+								<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+							</div>
+						</template>
+						<template data-ashlar-template="report-employee-department-option">
+							<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-attr="data-ashlar-filter-value:department"> <span data-ashlar-field="department"></span></label></li>
+						</template>
+					</div>
+				</section>
+
+				<!-- 8. Low-Stock Products -->
+				<section data-ashlar-panel="low-stock" class="hidden" data-ashlar-table-coordinator data-meridian-report-low-stock-panel>
+					<section id="report-low-stock-kpis" aria-label="Low-stock inventory summary" data-ashlar-fillable aria-live="polite">
+						<article id="report-low-stock-kpi-total" data-ashlar-stat-card class="warning">
+							<p data-ashlar-stat-label>Alerted Products</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:alerted_products_count,data-ashlar-value:alerted_products_count">0</data>
+							<small data-ashlar-stat-trend="neutral"><data value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:low_stock_only_count,data-ashlar-value:low_stock_only_count">0</data> low stock</small>
+						</article>
+						<article id="report-low-stock-kpi-out" data-ashlar-stat-card data-ashlar-class="success:has_no_out_of_stock,error:has_out_of_stock">
+							<p data-ashlar-stat-label>Out of Stock</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:out_of_stock_count,data-ashlar-value:out_of_stock_count">0</data>
+						</article>
+						<article id="report-low-stock-kpi-deficit" data-ashlar-stat-card class="info">
+							<p data-ashlar-stat-label>Replenishment Deficit</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-value="0" data-ashlar-attr="value:total_deficit,data-ashlar-value:total_deficit">0</data>
+							<small data-ashlar-stat-trend="neutral">units needed to reach min</small>
+						</article>
+						<article id="report-low-stock-kpi-cost" data-ashlar-stat-card>
+							<p data-ashlar-stat-label>Est. Replenishment Cost</p>
+							<data data-ashlar-stat-value value="0" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="0" data-ashlar-attr="value:total_replenishment_cost,data-ashlar-value:total_replenishment_cost">0.00</data>
+						</article>
+					</section>
+
+					<div id="report-low-stock-source" data-ashlar-search data-ashlar-hash="report-low-stock-search" hidden></div>
+					<div id="report-low-stock-filter" hidden></div>
+					<div id="report-low-stock" data-ashlar-table="report-low-stock" data-ashlar-table-source="report-low-stock-source">
+						<header class="ashlar-table__toolbar">
+							<search aria-label="Search low-stock products">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input id="report-low-stock-search" type="search" placeholder="Search product, SKU or category…" aria-label="Search low-stock products" data-ashlar-search-for="report-low-stock-source">
+								<button type="button" aria-label="Clear search" data-ashlar-search-clear-for="report-low-stock-source"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+							</search>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-low-stock-state-popover">Stock State <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-low-stock-state-popover" data-ashlar-popover>
+								<ul id="report-low-stock-state-filter" data-ashlar-filter="report-low-stock-filter" data-ashlar-hash="report-low-stock-state">
+									<li><label><input type="checkbox" data-ashlar-filter-key="stock_state" data-ashlar-filter-reset checked> All alerted</label></li>
+									<li><label><input type="checkbox" value="out_of_stock" data-ashlar-filter-key="stock_state" data-ashlar-filter-value="out_of_stock"> Out of Stock</label></li>
+									<li><label><input type="checkbox" value="low_stock" data-ashlar-filter-key="stock_state" data-ashlar-filter-value="low_stock"> Low Stock</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-outline" data-ashlar-popover-for="report-low-stock-category-popover">Category <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div id="report-low-stock-category-popover" data-ashlar-popover>
+								<ul id="report-low-stock-category-filter" data-ashlar-filter="report-low-stock-filter" data-ashlar-hash="report-low-stock-category">
+									<li><label><input type="checkbox" data-ashlar-filter-key="category_id" data-ashlar-filter-reset checked> All categories</label></li>
+								</ul>
+							</div>
+							<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+						</header>
+						<table aria-label="Low-stock products report">
+							<thead>
+								<tr>
+									<th scope="col"><span>Product</span><ul data-ashlar-sort="report-low-stock" data-ashlar-sort-field="name" data-ashlar-sort-state="none" data-ashlar-hash="report-low-stock-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Product ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Product descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Product sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Category</th>
+									<th scope="col">Stock Status</th>
+									<th scope="col"><span>On Hand / Min</span><ul data-ashlar-sort="report-low-stock" data-ashlar-sort-field="stock_qty" data-ashlar-sort-state="none" data-ashlar-hash="report-low-stock-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort On Hand ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort On Hand descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove On Hand sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col"><span>Deficit</span><ul data-ashlar-sort="report-low-stock" data-ashlar-sort-field="deficit" data-ashlar-sort-state="none" data-ashlar-hash="report-low-stock-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Deficit ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Deficit descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Deficit sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+									<th scope="col">Cost Price</th>
+									<th scope="col"><span>Replenishment Cost</span><ul data-ashlar-sort="report-low-stock" data-ashlar-sort-field="replenishment_cost" data-ashlar-sort-state="none" data-ashlar-hash="report-low-stock-sort"><li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort Replenishment Cost ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort Replenishment Cost descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li><li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove Replenishment Cost sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li></ul></th>
+								</tr>
+							</thead>
+							<tbody data-ashlar-table-body></tbody>
+						</table>
+						<footer class="ashlar-table__footer">
+							<span aria-live="polite"><span data-ashlar-table-filtered data-ashlar-number></span> of </span>
+							<span><strong data-ashlar-table-total data-ashlar-number></strong> alerted products</span>
+						</footer>
+						<template data-ashlar-template="report-low-stock-row">
+							<tr data-ashlar-table-row>
+								<td data-ashlar-label="Product"><a href="/products/{{id}}"><strong>{{name}}</strong></a><br><small><code>{{sku}}</code></small></td>
+								<td data-ashlar-label="Category">{{category_name}}</td>
+								<td data-ashlar-label="Stock Status">
+									<span class="badge error hidden" data-ashlar-show="is_out_of_stock">Out of Stock</span>
+									<span class="badge warning hidden" data-ashlar-show="is_low_stock">Low Stock</span>
+								</td>
+								<td data-ashlar-label="On Hand / Min">
+									<data value="{{stock_qty}}" data-ashlar-number data-ashlar-value="{{stock_qty}}"></data> / <data value="{{min_stock_qty}}" data-ashlar-number data-ashlar-value="{{min_stock_qty}}"></data>
+									<div class="progress"><div data-ashlar-progress="{{stock_fill_pct}}" class="{{stock_tone}}" aria-label="Current stock against minimum threshold"></div></div>
+								</td>
+								<td data-ashlar-label="Deficit"><data value="{{deficit}}" data-ashlar-number data-ashlar-value="{{deficit}}"></data></td>
+								<td data-ashlar-label="Cost Price"><data value="{{cost_price}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{cost_price}}"></data></td>
+								<td data-ashlar-label="Replenishment Cost"><strong><data value="{{replenishment_cost}}" data-ashlar-number data-ashlar-number-decimals="2" data-ashlar-value="{{replenishment_cost}}"></data></strong></td>
+							</tr>
+						</template>
+						<template data-ashlar-template="report-low-stock-empty">
+							<div data-ashlar-empty-state="no-data">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
+								<h3>All products adequately stocked</h3>
+								<p>Every catalog item exceeds its minimum replenishment threshold.</p>
+							</div>
+						</template>
+						<template data-ashlar-template="report-low-stock-empty-filtered">
+							<div data-ashlar-empty-state="no-results">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+								<h3>No matching low-stock products</h3>
+								<p>Adjust your search, stock state or category filter.</p>
+								<button type="button" class="btn btn-ghost" data-ashlar-table-clear>Clear filters</button>
+							</div>
+						</template>
+						<template data-ashlar-template="report-low-stock-category-option">
+							<li><label><input type="checkbox" data-ashlar-filter-key="category_id" data-ashlar-attr="data-ashlar-filter-value:id"> <span data-ashlar-field="name"></span></label></li>
+						</template>
+					</div>
+				</section>
 			</section>
-			<section data-ashlar-panel="customers" class="hidden">
-				<p>Sales by customer report shell (Phase 10).</p>
-			</section>
-			<section data-ashlar-panel="products" class="hidden">
-				<p>Sales by product report shell (Phase 10).</p>
-			</section>
-			<section data-ashlar-panel="receivables" class="hidden">
-				<p>Unpaid receivables report shell (Phase 10).</p>
-			</section>
-			<section data-ashlar-panel="low-stock" class="hidden">
-				<p>Low stock inventory report shell (Phase 10).</p>
-			</section>
-		</section>
-	</main>
-</section>
+		</main>
+	</section>
+</div>

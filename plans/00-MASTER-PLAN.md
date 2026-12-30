@@ -18,8 +18,8 @@ This document serves as the central index and architectural contract for buildin
 | 7 | Employees (directory, manager, detail, workload) | Verified including workforce directory search/filters/sorts, obfuscated contacts, workload progress indicators, manager options & hierarchy cycle guards, 4-tab employee detail with direct reports, delete protections, and reload persistence | [07-employees.md](./07-employees.md) |
 | 8 | Projects & Tasks (tasks, task-driven progress, due dates) | Verified including projects directory search/filters/sorts, 75% task-driven progress, date validation guards, 4-tab project detail with team roster & quick task statuses, Scenarios E+F workload sync, delete protections, and reload persistence | [08-projects-and-tasks.md](./08-projects-and-tasks.md) |
 | 9 | Dashboard (9 live KPIs + 5 visualizations) | Verified including 9 live store-backed KPIs, paired SVG monthly revenue & collections charts, order & project status breakdowns, ranked top customers, low/out-of-stock alerts, live recent activities, and Scenarios A–F cross-route reactivity | [09-dashboard.md](./09-dashboard.md) |
-| 10 | Reports (8 reports over the same IndexedDB data) | Next | [10-reports.md](./10-reports.md) |
-| 11 | Final Verification (Scenarios A–F) + cleanup of legacy demos | Planned | [11-final-verification-and-cleanup.md](./11-final-verification-and-cleanup.md) |
+| 10 | Reports (8 reports over the same IndexedDB data) | Verified including 8 hash-addressable tabs, 1:1 Dashboard decimal parity, isolated leaf search/filter hosts, static/dynamic filters & sorts, Cancelled exclusion, Scenarios C+E live sync, reload persistence, and Demo Reset | [10-reports.md](./10-reports.md) |
+| 11 | Final Verification (Scenarios A–F) + cleanup of legacy demos | Next | [11-final-verification-and-cleanup.md](./11-final-verification-and-cleanup.md) |
 
 > **Note on legacy demos:** `demo/admin/` and `demo/landing/` (Presentation) **must remain untouched and functional**. `demo/reactive-showcase/` and `demo/spa/` (+ `demo/docuflow/` if present) are removed **only in Phase 11** after full verification of Meridian Operations.
 
@@ -30,7 +30,7 @@ This document serves as the central index and architectural contract for buildin
 Copy the following prompt at the start of a new session (replacing the phase number/file):
 
 ```text
-Read plans/00-MASTER-PLAN.md and plans/10-reports.md and implement ONLY that phase according to the rules. Upon completion, verify, present a structured report in Macedonian, and stop.
+Read plans/00-MASTER-PLAN.md and plans/11-final-verification-and-cleanup.md and implement ONLY that phase according to the rules. Upon completion, verify, present a structured report in Macedonian, and stop.
 ```
 
 ---

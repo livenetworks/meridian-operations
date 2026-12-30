@@ -11,10 +11,10 @@
 import { isTempId, todayIso, storeIdFor, entityFromStoreId } from '../models/persistence-model.js';
 import { entityRouteUrl } from '../models/_shared.js';
 import { message } from '../models/messages.js';
-import { CUSTOMER_TONE, ORDER_TONE } from '../models/ledger-model.js';
+import { CUSTOMER_TONE, ORDER_TONE, PAY_STATUS_TONE } from '../models/ledger-model.js';
 import { PRODUCT_TONE, STOCK_TONE, computeStockState, computeProductMargin } from '../models/catalog-model.js';
 import {
-	EMP_TONE, WORKLOAD_TONE, WORKLOAD_BAR_TONE, PROJECT_TONE,
+	EMP_TONE, WORKLOAD_TONE, WORKLOAD_BAR_TONE, PROJECT_TONE, PRIORITY_TONE,
 	validateEmployeeHierarchy, isProjectOverdue, computeProjectProgressTone,
 	computeProjectDelayRisk, validateDateRange, resolveTaskCompletedAt
 } from '../models/delivery-model.js';
@@ -44,10 +44,8 @@ import {
 		employees: { deps: [['projects', 'manager_id'], ['tasks', 'assignee_id'], ['employees', 'manager_id']], event: 'meridian-employees:delete-rejected' },
 		projects: { deps: [['tasks', 'project_id']], event: 'meridian-projects:delete-rejected' }
 	};
-	const PAY_STATUS_TONE = { Paid: 'success', Partial: 'warning', Unpaid: 'error' };
 	const PAYMENT_TONE = { Completed: 'success', Pending: 'warning', Failed: 'error', Refunded: 'neutral' };
 	const TASK_TONE = { Completed: 'success', 'In Progress': 'info', Review: 'warning', Todo: 'neutral' };
-	const PRIORITY_TONE = { Critical: 'error', High: 'warning', Medium: 'info', Low: 'neutral' };
 	const ACTION_TONE = { created: 'success', approved: 'success', payment_recorded: 'success', updated: 'info', status_changed: 'warning', deleted: 'error' };
 	const ATTRIBUTES = { 'data-meridian-relations': { type: 'marker', description: 'Attaches cross-store computed presenters and cascades presenter refreshes' } };
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);

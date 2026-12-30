@@ -159,3 +159,15 @@ export function closeCommittedModal(dom, modalId, formId) {
 	if (form) { removeDraft(form); clearSelects(form); window.Ashlar.ashlarFill(form, null); }
 	if (modal?.open) window.Ashlar.dispatch(modal, 'ashlar-modal:request-close', {});
 }
+
+export const ANALYTICS_ENTITIES = Object.freeze(['customers', 'product_categories', 'products', 'orders', 'order_items', 'payments', 'employees', 'projects', 'tasks']);
+export const readAnalyticsDatasets = (rel) => Object.fromEntries(ANALYTICS_ENTITIES.map((k) => [k, rel.records(k)]));
+export const dataSourceOf = (e) => e.detail?.source || ['chart', 'list', 'table'].map((k) => e.target?.getAttribute?.(`data-ashlar-${k}-source`)).find(Boolean) || '';
+export function bindDerivedRefresh(dom, signal, derivedSources, extraEvents, refresh) {
+	const on = (type, fn) => dom.addEventListener(type, fn, { signal });
+	const busy = () => dom.hasAttribute('data-meridian-demo-reset-busy');
+	for (const ev of ['meridian-data:ready', 'meridian-demo-reset:completed', ...extraEvents]) on(ev, refresh);
+	for (const ev of ['ashlar-chart:request-data', 'ashlar-list:request-data', 'ashlar-table:request-data']) on(ev, (e) => { if (derivedSources.has(dataSourceOf(e))) refresh(); });
+	for (const ev of ['created', 'updated', 'deleted']) on('ashlar-data-store:' + ev, (e) => { if (!busy() && !isTempId(e.detail?.record?.id)) refresh(); });
+	on('ashlar-data-store:synced', (e) => { if (!e.detail?.meta?.presenterRefresh && !busy()) refresh(); });
+}

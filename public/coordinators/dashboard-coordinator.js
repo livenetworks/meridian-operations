@@ -11,7 +11,7 @@
  * direct store writes, or UI display text in JS.
  */
 import { computeDashboardSnapshot } from '../models/analytics-model.js';
-import { isTempId, todayIso, getRelations, awaitDataReady, fillTableRows, reissueScopedRequests } from './_ui-helpers.js';
+import { todayIso, getRelations, awaitDataReady, fillTableRows, reissueScopedRequests, readAnalyticsDatasets, bindDerivedRefresh } from './_ui-helpers.js';
 
 (function () {
 	'use strict';
@@ -19,10 +19,8 @@ import { isTempId, todayIso, getRelations, awaitDataReady, fillTableRows, reissu
 
 	const { registerComponent, defineAttrs, attrSpec, createBatcher, dispatch, ashlarFill } = window.Ashlar;
 	const DOM_ATTR = 'data-meridian-dashboard', DOM_PROP = 'meridianDashboard';
-	const LOOKUP_ENTITIES = ['customers', 'product_categories', 'products', 'orders', 'order_items', 'payments', 'employees', 'projects', 'tasks'];
 	const DERIVED_SOURCES = new Set(['dashboard-monthly-sales', 'dashboard-order-status', 'dashboard-project-status', 'dashboard-top-customers', 'dashboard-low-stock']);
 	const ATTRS = { [DOM_ATTR]: { type: 'marker', description: 'Feeds live cross-store KPIs, charts, breakdowns, and tables on the Dashboard route' } };
-	const sourceOf = (e) => e.detail?.source || ['chart', 'list', 'table'].map((k) => e.target?.getAttribute?.(`data-ashlar-${k}-source`)).find(Boolean) || '';
 
 	function MeridianDashboard(dom) {
 		this.dom = dom; defineAttrs(this, dom, attrSpec(ATTRS));
@@ -30,13 +28,9 @@ import { isTempId, todayIso, getRelations, awaitDataReady, fillTableRows, reissu
 		this._schedule = createBatcher(() => { if (!this._ac.signal.aborted && dom[DOM_PROP] === this) this._job = this._refresh(); });
 		const { signal } = this._ac, on = (type, fn, capture = false) => dom.addEventListener(type, fn, { signal, capture });
 		const refresh = () => { if (dom.querySelector('#dashboard-view')) this._schedule(); };
-		const busy = () => dom.hasAttribute('data-meridian-demo-reset-busy');
 		on('ashlar-list:request-data', (e) => { if (e.target?.id === 'dashboard-recent-activity') Object.assign(e.detail, { sort: { field: 'created_at', direction: 'desc' }, limit: 10 }); }, true);
 		on('ashlar-table:rows-rendered', (e) => { if (e.target?.id === 'dashboard-top-customers' || e.target?.id === 'dashboard-low-stock') fillTableRows(e.target); });
-		for (const ev of ['ashlar-router:navigated', 'meridian-data:ready', 'meridian-demo-reset:completed']) on(ev, refresh);
-		for (const ev of ['ashlar-chart:request-data', 'ashlar-list:request-data', 'ashlar-table:request-data']) on(ev, (e) => { if (DERIVED_SOURCES.has(sourceOf(e))) refresh(); });
-		for (const ev of ['created', 'updated', 'deleted']) on('ashlar-data-store:' + ev, (e) => { if (!busy() && !isTempId(e.detail?.record?.id)) refresh(); });
-		on('ashlar-data-store:synced', (e) => { if (!e.detail?.meta?.presenterRefresh && !busy()) refresh(); });
+		bindDerivedRefresh(dom, signal, DERIVED_SOURCES, ['ashlar-router:navigated'], refresh);
 		reissueScopedRequests(dom, '#dashboard-recent-activity');
 		refresh();
 	}
@@ -47,8 +41,7 @@ import { isTempId, todayIso, getRelations, awaitDataReady, fillTableRows, reissu
 		await awaitDataReady(this.dom);
 		const view = ver === this._ver && !this._ac.signal.aborted && this.dom.querySelector('#dashboard-view'), rel = view && getRelations(this.dom);
 		if (!view || !rel) return;
-		const datasets = Object.fromEntries(LOOKUP_ENTITIES.map((k) => [k, rel.records(k)]));
-		const snap = computeDashboardSnapshot(datasets, { today: todayIso(), topCustomersLimit: 8 });
+		const snap = computeDashboardSnapshot(readAnalyticsDatasets(rel), { today: todayIso(), topCustomersLimit: 8 });
 		ashlarFill(view, snap.kpis);
 		for (const [sel, ev, data] of [
 			['#dashboard-monthly-revenue-chart', 'ashlar-chart:set-data', snap.monthlySales],

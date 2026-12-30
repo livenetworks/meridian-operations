@@ -8,6 +8,7 @@ export { round2 };
 export const VAT_RATE = 0.18;
 export const CUSTOMER_TONE = Object.freeze({ Active: 'success', Inactive: 'neutral', Suspended: 'warning' });
 export const ORDER_TONE = Object.freeze({ Draft: 'neutral', Pending: 'warning', Approved: 'info', Processing: 'info', Completed: 'success', Cancelled: 'error' });
+export const PAY_STATUS_TONE = Object.freeze({ Paid: 'success', Partial: 'warning', Unpaid: 'error' });
 export const ORDER_STATUSES = Object.freeze(['Draft', 'Pending', 'Approved', 'Processing', 'Completed', 'Cancelled']);
 export const APPROVAL_ORDER_STATUSES = Object.freeze(['Approved', 'Processing', 'Completed']);
 export const PAYMENT_METHODS = Object.freeze(['Bank Transfer', 'Cash', 'Card']);

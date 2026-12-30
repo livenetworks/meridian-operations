@@ -17,6 +17,7 @@ export const EMP_TONE = { Active: 'success', 'On Leave': 'warning', Inactive: 'n
 export const WORKLOAD_TONE = { Idle: 'neutral', Balanced: 'success', High: 'warning', Overloaded: 'error' };
 export const WORKLOAD_BAR_TONE = { Balanced: 'success', High: 'warning', Overloaded: 'error' };
 export const PROJECT_TONE = Object.freeze({ Active: 'info', Planning: 'neutral', 'On Hold': 'warning', Completed: 'success', Cancelled: 'error' });
+export const PRIORITY_TONE = Object.freeze({ Critical: 'error', High: 'warning', Medium: 'info', Low: 'neutral' });
 
 const checkDates = (draft) => {
 	const dates = validateDateRange(draft.start_date, draft.due_date);

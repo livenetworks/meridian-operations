@@ -3,13 +3,9 @@
  * Stateless aggregation helpers shared by Phase 9 (Dashboard) and Phase 10 (Reports).
  * Zero DOM, Ashlar, IndexedDB, or UI display text dependencies.
  */
-import { round2, liveRecords, todayIso, barTone, groupBy } from './_shared.js';
+import { round2, int0, pct, sumBy, sumInt, liveRecords, todayIso, barTone, groupBy } from './_shared.js';
 import { ORDER_STATUSES, CUSTOMER_TONE, ORDER_TONE, computeLineTotal, computeOrderFinancials, computeCustomerBalance } from './ledger-model.js';
 import { PROJECT_STATUSES, PROJECT_TONE, isTaskOverdue, isProjectOverdue, calculateProjectProgress } from './delivery-model.js';
-
-const sumBy = (list, fn) => round2((list || []).reduce((s, x) => s + (Number(fn(x)) || 0), 0));
-const int0 = (v) => Math.max(0, Math.trunc(Number(v) || 0));
-const pct = (part, total) => (total > 0 ? Math.round((part / total) * 100) : 0);
 
 export function resolveOrdersLedger({ orders = [], orderItems = null, payments = null, customers = [] } = {}) {
 	const cusById = new Map(liveRecords(customers).map((c) => [c.id, c]));
@@ -40,7 +36,7 @@ export function buildMonthlySalesReport(ledgerOrders = []) {
 	return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([month, list]) => {
 		const total_sales = sumBy(list, (o) => o.total), collected = sumBy(list, (o) => o.paid_amount);
 		return {
-			id: month, month, orders_count: list.length,
+			id: month, month, quarter: String(Math.floor((Number(month.slice(5, 7)) - 1) / 3) + 1), orders_count: list.length,
 			subtotal: sumBy(list, (o) => o.subtotal), tax: sumBy(list, (o) => o.tax),
 			total_sales, collected, outstanding: sumBy(list, (o) => (o.outstanding_amount > 0 ? o.outstanding_amount : 0)),
 			collection_pct: pct(collected, total_sales)
@@ -79,7 +75,7 @@ export function buildProjectStatusBreakdown(projects = [], tasks = null, today =
 	const byStatus = groupBy(clean, (p) => p.status);
 	return PROJECT_STATUSES.map((status) => {
 		const list = byStatus.get(status) || [], tone = PROJECT_TONE[status] || 'neutral';
-		return { id: status, status, status_tone: tone, bar_tone: barTone(tone), projects_count: list.length, share_pct: pct(list.length, clean.length), total_budget: sumBy(list, (p) => p.budget), avg_progress: list.length ? Math.round(list.reduce((s, p) => s + (Number(p.progress) || 0), 0) / list.length) : 0, overdue_projects_count: list.filter((p) => isProjectOverdue(p, today)).length, overdue_tasks_count: list.reduce((s, p) => s + int0(p.overdue_tasks_count), 0) };
+		return { id: status, status, status_tone: tone, bar_tone: barTone(tone), projects_count: list.length, share_pct: pct(list.length, clean.length), total_budget: sumBy(list, (p) => p.budget), avg_progress: list.length ? Math.round(list.reduce((s, p) => s + (Number(p.progress) || 0), 0) / list.length) : 0, overdue_projects_count: list.filter((p) => isProjectOverdue(p, today)).length, overdue_tasks_count: sumInt(list, (p) => p.overdue_tasks_count) };
 	});
 }
 
@@ -89,7 +85,7 @@ export function buildLowStockReport(products = [], categories = []) {
 		const stock_qty = int0(p.stock_qty), min_stock_qty = int0(p.min_stock_qty);
 		if (stock_qty > min_stock_qty) return rows;
 		const is_out_of_stock = stock_qty === 0, deficit = Math.max(0, min_stock_qty - stock_qty), cost_price = round2(p.cost_price);
-		rows.push({ id: p.id, name: p.name || '', sku: p.sku || '', category_id: p.category_id || '', category_name: catById.get(p.category_id)?.name || '', stock_qty, min_stock_qty, is_out_of_stock, is_low_stock: !is_out_of_stock, stock_tone: is_out_of_stock ? 'error' : 'warning', deficit, stock_fill_pct: min_stock_qty > 0 ? Math.min(100, pct(stock_qty, min_stock_qty)) : 0, cost_price, replenishment_cost: round2(deficit * cost_price) });
+		rows.push({ id: p.id, name: p.name || '', sku: p.sku || '', category_id: p.category_id || '', category_name: catById.get(p.category_id)?.name || '', stock_qty, min_stock_qty, stock_state: is_out_of_stock ? 'out_of_stock' : 'low_stock', is_out_of_stock, is_low_stock: !is_out_of_stock, stock_tone: is_out_of_stock ? 'error' : 'warning', deficit, stock_fill_pct: min_stock_qty > 0 ? Math.min(100, pct(stock_qty, min_stock_qty)) : 0, cost_price, replenishment_cost: round2(deficit * cost_price) });
 		return rows;
 	}, []).sort((a, b) => (Number(b.is_out_of_stock) - Number(a.is_out_of_stock)) || (b.deficit - a.deficit) || (a.stock_qty - b.stock_qty) || String(a.name).localeCompare(String(b.name)));
 }

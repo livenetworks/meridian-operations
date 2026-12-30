@@ -9,6 +9,10 @@ export const round2 = (n) => {
 	const v = Number(n);
 	return Number.isFinite(v) ? Math.round((v + Number.EPSILON) * 100) / 100 : 0;
 };
+export const int0 = (v) => Math.max(0, Math.trunc(Number(v) || 0));
+export const pct = (part, total) => (total > 0 ? Math.round((part / total) * 100) : 0);
+export const sumBy = (list, fn) => round2((list || []).reduce((s, x) => s + (Number(fn(x)) || 0), 0));
+export const sumInt = (list, fn) => (list || []).reduce((s, x) => s + int0(fn(x)), 0);
 
 export const isBlank = (v) => v === '' || v == null || (typeof v === 'string' && !v.trim());
 
