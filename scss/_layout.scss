@@ -1,5 +1,11 @@
 @use 'theme/config/mixins' as *;
 
+#page-header {
+	@include sticky-top;
+	--sticky-z: calc(var(--z-sticky) + 2);
+	background: var(--page-header-bg, var(--bg-recessed));
+}
+
 :is(#customer-kpis, #product-kpis, #payment-kpis) {
 	@include grid-4(true);
 	@include p(var(--size-md));
